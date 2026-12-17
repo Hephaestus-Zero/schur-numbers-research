@@ -36,6 +36,37 @@ The numeral `word538` in the Lean file has the same digits as `schur6-538.word`.
 
 To check the partitions of the bounds for S(8), S(11) and S(13), run `python3 check_recursive_bounds.py` in the repository root. It needs no packages.
 
+## One-step extensions
+
+The `ClassicalSchur` library includes `ClassicalSchur.OneStepExtension`.
+For a proper colouring through `n`, its declaration
+`exists_extension_iff_pairs` states both directions between the existence of
+an extension through `n + 1` that preserves the positive prefix and the
+existence of a colour absent from every monochromatic complementary pair for
+`n + 1`. The pair range includes the midpoint when the endpoint is even.
+`no_extension_iff_all_colours_blocked` states both directions for failure of
+such an extension. The module also supplies specializations at 545 and 546.
+These declarations are separate from the core-only `SchurWitness538` theorem;
+they do not assert that its witness extends or that a global maximum has been
+reached.
+
+From the repository root, install the pinned Lean toolchain using
+[elan](https://github.com/leanprover/elan), then run:
+
+```sh
+cd lean
+lake exe cache get
+lake build
+```
+
+The added library uses mathlib at commit
+`c55e6e786f49471c72fbddbec5415808896aec1e`, the same pin as the source
+project, with Lean `v4.35.0-rc3`. The manifest records the full dependency
+closure. `lake build SchurSix538` remains available to build the original
+core-only theorem separately.
+
 ## License
 
-[CC BY 4.0](LICENSE).
+The files in `lean/ClassicalSchur/` come from Adam McKenna's `schur-numbers`
+project and are available under the [Apache License 2.0](LICENSE-APACHE).
+The original repository's material remains under [CC BY 4.0](LICENSE).

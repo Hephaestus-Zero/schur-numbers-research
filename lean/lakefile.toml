@@ -1,5 +1,5 @@
 name = "SchurSix538"
-defaultTargets = ["SchurSix538"]
+defaultTargets = ["SchurSix538", "ClassicalSchur"]
 
 [[lean_lib]]
 name = "SchurSix538"
@@ -8,3 +8,11 @@ name = "SchurSix538"
 #   lake build Challenge
 [[lean_lib]]
 name = "Challenge"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "c55e6e786f49471c72fbddbec5415808896aec1e"
+
+[[lean_lib]]
+name = "ClassicalSchur"

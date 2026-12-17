@@ -13,7 +13,7 @@ jobs:
   build:
     name: Build and print axioms
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -31,3 +31,9 @@ jobs:
           cat axioms.txt
           if grep -q sorryAx axioms.txt; then exit 1; fi
           grep -qF "'SchurWitness538.schur_six_538' depends on axioms: [propext, Quot.sound]" axioms.txt
+      - name: Check the axioms of the one-step extension declarations
+        working-directory: lean
+        run: |
+          lake env lean ClassicalSchur/AxiomAudit.lean > one-step-axioms.txt
+          cat one-step-axioms.txt
+          python3 check_one_step_axioms.py < one-step-axioms.txt

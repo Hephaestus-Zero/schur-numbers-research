@@ -1,0 +1,8 @@
+import ClassicalSchur.OneStepExtension
+
+#print axioms ClassicalSchur.OneStepExtension.blockerCount_eq_zero_iff
+#print axioms ClassicalSchur.OneStepExtension.exists_extension_iff_blockerCount
+#print axioms ClassicalSchur.OneStepExtension.exists_extension_iff_pairs
+#print axioms ClassicalSchur.OneStepExtension.no_extension_iff_all_colours_blocked
+#print axioms ClassicalSchur.OneStepExtension.extension_545_iff
+#print axioms ClassicalSchur.OneStepExtension.no_six_colour_extension_545_iff
