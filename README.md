@@ -1,6 +1,6 @@
 # Schur Numbers Research
 
-![Meme captioned Schur, Jan](assets/schurjan.jpg)
+<img src="assets/schurjan.jpg" alt="Meme captioned Schur, Jan" width="250">
 
 This repository contains research materials and Lean formalizations concerning classical Schur colorings. A Schur coloring assigns colors to positive integers without a monochromatic solution to x + y = z, including solutions with x = y.
 
