@@ -4,3 +4,4 @@ import ClassicalSchur.Family545
 import ClassicalSchur.Stronger545
 import ClassicalSchur.ClashTree
 import ClassicalSchur.FastVolume
+import ClassicalSchur.TriadRestriction
