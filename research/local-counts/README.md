@@ -26,9 +26,9 @@ A proper Schur colouring of $[1,n]$ has no monochromatic sum $a+b=c$
 in the interval, including doubles such as $2+2=4$. A partition forgets
 the names of the colours. For two words using the same $k$ colours put
 
-$$
+```math
 d([w],[v])=\min_{\pi\in S_k}\#\{i:w_i\ne\pi(v_i)\}.
-$$
+```
 
 A global swap of two colour names costs zero. Positions stay fixed.
 In particular the count does not identify words under dilation or reversal.
