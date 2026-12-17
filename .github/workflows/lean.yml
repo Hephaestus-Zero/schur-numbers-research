@@ -43,3 +43,9 @@ jobs:
           lake env lean ClassicalSchur/Family545AxiomAudit.lean > family545-axioms.txt
           cat family545-axioms.txt
           grep -qxF "'ClassicalSchur.Family545.many_partitions' depends on axioms: [propext, Classical.choice, Quot.sound]" family545-axioms.txt
+      - name: Check the axioms of the stronger 545 partition theorem
+        working-directory: lean
+        run: |
+          lake env lean ClassicalSchur/Stronger545AxiomAudit.lean > stronger545-axioms.txt
+          cat stronger545-axioms.txt
+          grep -qxF "'ClassicalSchur.Stronger545.many_partitions' depends on axioms: [propext, Classical.choice, Quot.sound]" stronger545-axioms.txt

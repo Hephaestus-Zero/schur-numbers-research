@@ -1,19 +1,32 @@
 # An independent-site family of 545-colorings
 
-## Lean lower bound
+## Latest counts
+
+**PROVEN.** [ClassicalSchur.Stronger545.many_partitions](../../lean/ClassicalSchur/Stronger545.lean)
+constructs a finite set of 11117 × 2⁸³ =
+107,517,026,693,246,660,281,668,468,736 distinct partitions of [1, 545].
+Every partition has a proper representative using all six colors. The proof
+checks 256 pairwise-disjoint independent-site products in Lean. The
+[product data and generator](stronger545/) are included here.
+
+**EMPIRICALLY VERIFIED.** A separate exact computation counts
+712,826,054,562,792,178,056,737,849,344 partitions that agree, up to color
+renaming, with at least one of 23 pairwise-incompatible locked cores. This
+count includes the earlier 3,072-product packing; it is not a count of all
+545-colorings. The full count has not been checked in Lean. See the
+[packing and locked-core checks](packing3072/) for their scope and artifacts.
+
+These are lower bounds on the total number of proper six-class partitions.
+The constructions may overlap, so their counts must not be added.
+
+## Earlier Lean bound
 
 **PROVEN.** [ClassicalSchur.Family545.many_partitions](../../lean/ClassicalSchur/Family545.lean)
 constructs a finite set of 135 × 2⁸⁶ =
-10,445,119,081,470,396,069,461,360,640 distinct partitions of [1, 545].
-Each partition has a proper six-color representative that uses all six
-colors. The proof constructs 60 disjoint products of independent choices,
-each with 9 × 2⁸⁴ partitions, using eight parent products.
-The [parent lists](families.txt) and [data generator](lean_data.py) reproduce
-the packed witness data used by the Lean proof.
-
-The theorem gives a lower bound; it does not claim to count every proper
-545-coloring. Its count should not be added to the counts below without
-checking overlap.
+10,445,119,081,470,396,069,461,360,640 distinct partitions. The proof uses
+60 disjoint products of independent choices, each with 9 × 2⁸⁴ partitions,
+from eight parent products. The [parent lists](families.txt) and
+[data generator](lean_data.py) reproduce its packed witness data.
 
 ## The original independent-site family
 
