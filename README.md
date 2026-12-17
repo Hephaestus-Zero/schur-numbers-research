@@ -13,7 +13,7 @@ The extension formalization was prompted by Onur Eşer's discussion of extendibl
 ## Repository contents
 
 - `lean/ClassicalSchur/` contains the extension theorems and their supporting definitions and proofs.
-- `research/` contains research data, including a collection of 545-coloring words.
+- `research/` contains a collection of 545-coloring words and the [independent-site family](research/independent-site-family/).
 - `docs/references/` contains the counting research note and links to Alana Goyal's [studying swarms](https://basecase.vc/notes/studying-swarms) article and its accompanying data.
 
 ## Build the Lean development
