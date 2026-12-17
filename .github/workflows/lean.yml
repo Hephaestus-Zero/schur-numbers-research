@@ -37,3 +37,9 @@ jobs:
           lake env lean ClassicalSchur/AxiomAudit.lean > one-step-axioms.txt
           cat one-step-axioms.txt
           python3 check_one_step_axioms.py < one-step-axioms.txt
+      - name: Check the axioms of the 545 partition theorem
+        working-directory: lean
+        run: |
+          lake env lean ClassicalSchur/Family545AxiomAudit.lean > family545-axioms.txt
+          cat family545-axioms.txt
+          grep -qxF "'ClassicalSchur.Family545.many_partitions' depends on axioms: [propext, Classical.choice, Quot.sound]" family545-axioms.txt

@@ -1,5 +1,22 @@
 # An independent-site family of 545-colorings
 
+## Lean lower bound
+
+**PROVEN.** [ClassicalSchur.Family545.many_partitions](../../lean/ClassicalSchur/Family545.lean)
+constructs a finite set of 135 × 2⁸⁶ =
+10,445,119,081,470,396,069,461,360,640 distinct partitions of [1, 545].
+Each partition has a proper six-color representative that uses all six
+colors. The proof constructs 60 disjoint products of independent choices,
+each with 9 × 2⁸⁴ partitions, using eight parent products.
+The [parent lists](families.txt) and [data generator](lean_data.py) reproduce
+the packed witness data used by the Lean proof.
+
+The theorem gives a lower bound; it does not claim to count every proper
+545-coloring. Its count should not be added to the counts below without
+checking overlap.
+
+## The original independent-site family
+
 **EMPIRICALLY VERIFIED.** The lists in [box.txt](box.txt) specify a family of
 9 × 2⁸⁸ = 2,785,365,088,392,105,618,523,029,504 distinct proper
 six-colorings of [1, 545], even after identifying colorings that differ only
@@ -35,5 +52,5 @@ complete enumeration. It may overlap the words in
 The certificate concerns length 545 and does not establish an upper bound on
 the sixth Schur number.
 
-The certificate and checker come from Adam McKenna's `schur-numbers` project
+The certificates, list data, and checkers come from Adam McKenna's `schur-numbers` project
 and are available under the [Apache License 2.0](../../LICENSE-APACHE).
