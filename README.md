@@ -24,7 +24,7 @@ lake exe cache get
 lake build
 ```
 
-The project uses Lean `v4.35.0-rc3` and Mathlib pinned at commit `c55e6e786f49471c72fbddbec5415808896aec1e`. The manifest records the full dependency versions. The GitHub Actions workflow builds the development and checks the axioms used by the one-step extension theorems.
+The project uses Lean `v4.37.0` and Mathlib pinned at commit `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`. The manifest records the full dependency versions. The GitHub Actions workflow builds the development and checks the axioms used by the one-step extension theorems.
 
 ## License
 

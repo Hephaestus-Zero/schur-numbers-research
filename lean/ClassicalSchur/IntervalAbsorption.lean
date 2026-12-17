@@ -192,7 +192,7 @@ theorem ncard_edgeSet_le_card_of_isVertexCover {G : SimpleGraph V} {M : G.Subgra
   have key : ∀ e ∈ M.edgeSet, ∃ v ∈ e, v ∈ C := by
     intro e he
     induction e using Sym2.ind with
-    | h v w =>
+    | mk v w =>
       rcases hC (M.adj_sub (SimpleGraph.Subgraph.mem_edgeSet.mp he)) with h | h
       · exact ⟨v, Sym2.mem_mk_left v w, h⟩
       · exact ⟨w, Sym2.mem_mk_right v w, h⟩
@@ -257,7 +257,7 @@ private theorem pairSubgraph_spec (G : SimpleGraph V) (P : Finset (V × V))
   · have hset : (pairSubgraph G P hP).edgeSet = (fun p : V × V => s(p.1, p.2)) '' (P : Set _) := by
       ext e
       induction e using Sym2.ind with
-      | h v w =>
+      | mk v w =>
         rw [SimpleGraph.Subgraph.mem_edgeSet]
         constructor
         · rintro (h | h)
@@ -676,9 +676,9 @@ theorem setAbsorption_counterexample :
       · rw [Set.ncard_le_one_iff hfin]
         intro e e' he he'
         induction e using Sym2.ind with
-        | h a b =>
+        | mk a b =>
         induction e' using Sym2.ind with
-        | h a' b' =>
+        | mk a' b' =>
         have h1 := setAbsorptionGraph_counterexample_adj
           (M.adj_sub (SimpleGraph.Subgraph.mem_edgeSet.mp he))
         have h2 := setAbsorptionGraph_counterexample_adj
