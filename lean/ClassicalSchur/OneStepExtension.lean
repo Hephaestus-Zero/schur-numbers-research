@@ -10,6 +10,13 @@ import ClassicalSchur.ColouringRules
 
 The endpoint can be added precisely when some colour has no blocker among the
 ordered positive complementary pairs. The test includes the central double.
+
+This formalization was prompted by Onur Eşer's discussion of extendible Schur
+colourings and the counting research note he shared, especially its prefix
+conflict-graph construction (page 2):
+docs/references/counting-schur-colourings.pdf. The results here give a general
+one-step criterion; they do not formalize the note's numerical or fixed-prefix
+claims.
 -/
 namespace ClassicalSchur.OneStepExtension
 

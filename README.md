@@ -8,6 +8,8 @@ The `ClassicalSchur.OneStepExtension` Lean module provides criteria for extendin
 
 The criteria apply to an individual coloring; they do not by themselves establish a global bound on Schur numbers.
 
+The extension formalization was prompted by Onur Eşer's discussion of extendible Schur colorings and the [counting research note he shared](docs/references/counting-schur-colourings.pdf), especially its prefix conflict-graph construction (page 2). The Lean results give a general one-step criterion; they do not formalize the note's numerical or fixed-prefix claims.
+
 ## Repository contents
 
 - `lean/ClassicalSchur/` contains the extension theorems and their supporting definitions and proofs.
