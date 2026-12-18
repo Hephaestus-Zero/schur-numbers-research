@@ -1,0 +1,12 @@
+import ClassicalSchur.ObstructionClosureProducers546
+import ClassicalSchur.ObstructionClosure546
+
+#print axioms ClassicalSchur.ObstructionClosure546.unique_row
+#print axioms ClassicalSchur.ObstructionClosure546.unique_word_row
+#print axioms ClassicalSchur.ObstructionClosure546.mem_word_mixedLabels
+#print axioms ClassicalSchur.ObstructionClosure546.proper_extendWord
+#print axioms ClassicalSchur.ObstructionClosure546.no_proper_of_row_exclusions
+#print axioms ClassicalSchur.ObstructionClosure546.no_proper_word_of_row_exclusions
+#print axioms ClassicalSchur.ObstructionClosure546.no_atMostThree
+#print axioms ClassicalSchur.ObstructionClosure546.no_outside18
+#print axioms ClassicalSchur.ObstructionClosure546.remaining_rows

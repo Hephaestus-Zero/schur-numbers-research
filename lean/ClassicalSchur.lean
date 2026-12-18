@@ -9,3 +9,6 @@ import ClassicalSchur.MatchedSupport545
 import ClassicalSchur.LockedDistance545
 import ClassicalSchur.CoverEight545
 import ClassicalSchur.NineCover545Universal
+import ClassicalSchur.ObstructionClosure546
+
+import ClassicalSchur.ObstructionClosureProducers546

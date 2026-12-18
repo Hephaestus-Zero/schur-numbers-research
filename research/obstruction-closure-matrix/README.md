@@ -32,7 +32,7 @@ x in 1…272 with w(x) ≠ w(546−x). The central split 182 is compulsory
 by doubling. The cases below concern such a word, even if its
 545-prefix resembles none of the known families.
 
-**PROVEN.** `ObstructionClosure546.unique_row`
+**PROVEN.** [`ObstructionClosure546.unique_row`](../../lean/ClassicalSchur/ObstructionClosure546.lean)
 puts every six-colouring of [1,546] in **exactly one** of the nine
 rows below. This requires neither properness nor any Schur or Ramsey
 bound. The support is the increasing list of actual split labels.
@@ -40,16 +40,32 @@ It has length at most 272. At length four, membership in the list
 of 18 separates the outside row from five disjoint groups of sizes
 13, 2, 1, 1 and 1. The other lengths have separate ranges.
 
+`unique_word_row` gives the same partition for finite words. The theorem
+`proper_extendWord` connects finite-word properness with the natural-number
+definition, including sums with equal summands. These results use only the
+standard Lean axioms.
+
 The theorem covers the row headings. For example, **all** five-split
 words enter the five-split row before any computational filter.
 `no_proper_of_row_exclusions` derives the upper bound once each row
 has been excluded for proper words. Those exclusions remain separate
-obligations. See the Lean check and axiom audit.
+obligations. The subdivisions by grid assignment and signature and the
+five-split computational filters require separate coverage proofs.
+
+**PROVEN, conditional on S(5) ≤ 160.** The producer
+[`no_atMostThree`](../../lean/ClassicalSchur/ObstructionClosureProducers546.lean)
+excludes the row with at most three splits for every proper six-colouring
+through 546. Under the additional premise R₅(3) ≤ 307, `no_outside18`
+excludes the four-split row outside the listed 18 supports. The theorem
+`remaining_rows` combines both exclusions with unique coverage. A proper
+colouring must then occupy one of the five listed four-split groups or
+have at least five splits. Both bounds are explicit hypotheses. The other
+rows remain to be excluded.
 
 | Branch | Status and dependencies | What remains |
 |---|---|---|
 | 0–3 splits | **PROVEN, conditional on S(5) ≤ 160.** Four-split lower bound | Retain the five-colour premise in the final proof. |
-| Exactly 4, outside the 18 supports | **PROVEN, conditional on S(5) ≤ 160.** Lean cover and low endpoints use the project's R₅(3) ≤ 307. | Recheck the later declarations under the pinned project toolchain. |
+| Exactly 4, outside the 18 supports | **PROVEN, conditional on S(5) ≤ 160 and R₅(3) ≤ 307.** The Lean producer rules out this row. | Eliminate the five listed groups. |
 | Exactly 4, thirteen of the 18 supports | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and R₄(3) ≤ 62.** Initial reduction to five | Certify the finite eliminations and representative coverage. |
 | Exactly 4, (14,182,196,231) or (56,105,182,238) | **EMPIRICALLY VERIFIED, conditional on the preceding inputs at 62.** Column count gives at most 536 matched sites against 537 required. | Lean task 15. |
 | Exactly 4, (56,182,231,238) | **EMPIRICALLY VERIFIED, conditional on the preceding inputs with R₄(3) ≤ 60.** Translation and equality test gives 1,247 against 1,248 required. | Lean task 17. This branch reopens at 62. |
