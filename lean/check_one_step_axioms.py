@@ -22,14 +22,14 @@ RECORD = re.compile(
 )
 
 
-def validate(output):
+def validate(output, expected=EXPECTED):
     seen = set()
     position = 0
     for match in RECORD.finditer(output):
         if output[position : match.start()].strip():
             raise ValueError("unexpected text in Lean output")
         name = match.group(1)
-        if name not in EXPECTED or name in seen:
+        if name not in expected or name in seen:
             raise ValueError(f"unexpected or duplicate declaration: {name}")
         seen.add(name)
         axioms = {item.strip() for item in (match.group(2) or "").split(",") if item.strip()}
@@ -38,7 +38,7 @@ def validate(output):
         position = match.end()
     if output[position:].strip():
         raise ValueError("unexpected text in Lean output")
-    if missing := EXPECTED - seen:
+    if missing := expected - seen:
         raise ValueError(f"missing declarations: {sorted(missing)}")
 
 
