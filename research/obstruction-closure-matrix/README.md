@@ -139,6 +139,10 @@ run leaves only splits 78,104,143,182,195 with terminal sites 78,195,546.
 The five-split check compares the matrix with replay data to verify the
 counts, nesting of keys and unchanged orientation masks.
 
+A [separate check](../five-splits-546/README.md) examines the last
+three-site vector above and links to a proposed exclusion of the full
+five-split row.
+
 ## Final four-split assignments
 
 **EMPIRICALLY VERIFIED, conditional on the grid signatures and overlap
