@@ -84,7 +84,6 @@ jobs:
           test ! -e .lake/build/lib/lean/SchurSixSolution.olean
 
       - name: Require the lower bound, unique row and both conditional closures to pass
-        id: closure
         run: |
           set -euo pipefail
           report="$RUNNER_TEMP/closure-comparator.json"
@@ -111,7 +110,3 @@ jobs:
               [.key, .value.output] | @json' "$report" | tail -c 4000
             exit 1
           }
-
-      - name: Audit the proved declarations and name every open input
-        if: ${{ !cancelled() && steps.closure.outcome == 'success' }}
-        run: lake env lean comparator/six/Audit.lean

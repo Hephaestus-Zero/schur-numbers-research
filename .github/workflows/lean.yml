@@ -10,6 +10,46 @@ permissions:
   contents: read
 
 jobs:
+  coverage:
+    name: Check obstruction evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check the obstruction receipts and regenerate the six-label formulas
+        run: |
+          python3 -I -B research/universal-obstruction/nine-deficiencies/check.py
+          python3 -I -B research/universal-obstruction/nine-deficiencies/seven_labels.py
+          python3 -I -B research/universal-obstruction/nine-deficiencies/projection_formulas.py --sample
+          python3 -I -B research/universal-obstruction/nine-deficiencies/six-cross.py --formulas
+
+  obstruction:
+    name: Check the 546 obstruction
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      LEAN_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test the obstruction-closure axiom checker
+        run: python3 -B -m unittest discover -s lean -p 'test_check_obstruction_closure_axioms.py'
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: lean
+          # Let the full build own the project's GitHub cache key.
+          use-github-cache: 'false'
+          build-args: "--log-level=error ClassicalSchur.ObstructionClosure546AxiomAudit"
+      - name: Check the axioms of the 546 obstruction-closure declarations
+        working-directory: lean
+        run: |
+          lake env lean ClassicalSchur/ObstructionClosure546AxiomAudit.lean > obstruction-closure-546-axioms.txt
+          cat obstruction-closure-546-axioms.txt
+          python3 check_obstruction_closure_axioms.py < obstruction-closure-546-axioms.txt
+
   build:
     name: Build and print axioms
     runs-on: ubuntu-24.04
@@ -21,27 +61,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Test the obstruction-closure axiom checker
-        run: python3 -B -m unittest discover -s lean -p 'test_check_obstruction_closure_axioms.py'
-      - name: Check the recorded four-label and five-label coverage
-        run: |
-          python3 -I -B research/universal-obstruction/nine-deficiencies/check.py
-          python3 -I -B research/universal-obstruction/nine-deficiencies/seven_labels.py
-      # Check the closure before building unrelated parts of the library.
-      # This target also builds any new imports of the audit module.
       - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
         with:
           lake-package-directory: lean
-          build-args: "--log-level=error ClassicalSchur.ObstructionClosure546AxiomAudit"
-      - name: Check the axioms of the 546 obstruction-closure declarations
+          build-args: "--log-level=error"
+      - name: Audit the S(6) dependencies and name every open input
         working-directory: lean
         run: |
-          lake env lean ClassicalSchur/ObstructionClosure546AxiomAudit.lean > obstruction-closure-546-axioms.txt
-          cat obstruction-closure-546-axioms.txt
-          python3 check_obstruction_closure_axioms.py < obstruction-closure-546-axioms.txt
-      - name: Build all default Lean targets
-        working-directory: lean
-        run: lake build --log-level=error
+          lake build --log-level=error SchurSixSolution
+          lake env lean comparator/six/Audit.lean
       - name: Check the eleven-site and seven-gap projection proofs
         working-directory: lean
         run: lake env lean ClassicalSchur/Projection182AxiomAudit.lean

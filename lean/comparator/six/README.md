@@ -59,10 +59,11 @@ rejection, a missing sandbox, or a changed target list fails CI.
 Manual dispatch defaults to `require_closed`, which also fails on the
 open outcome.
 
-After the solution is built, [`Audit.lean`](Audit.lean) checks axiom
-dependencies and identifies the reachable placeholders. A new placeholder
-outside the eight named inputs fails the audit. To run that audit and
-the report tests, use these commands from `lean/`.
+The separate [Lean workflow](../../../.github/workflows/lean.yml) builds
+the solution and runs [`Audit.lean`](Audit.lean) in its own checkout.
+The audit checks axiom dependencies and lists reachable placeholders.
+A new placeholder outside the eight named inputs fails the audit.
+To run the audit and report tests, use these commands from `lean/`.
 
 ```sh
 lake build SchurSixSolution
