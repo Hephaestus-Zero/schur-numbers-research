@@ -18,13 +18,13 @@ without an external four-colour Ramsey bound. The earlier replays of
 the last 85 four-split assignments retain their R₄(3) ≤ 60 premise.
 The computational exclusions still need certification.
 
-**EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160 and the shared
-mathematical deductions and mark data.** The [separate five-split
-calculation](../five-splits-546/README.md) gives a minimum of six
-splits without external R₄ or R₅ bounds. Independent coverage and
-alternate graph replays have passed; a complete independent audit of the
-shared deductions and mark data remains open. The case of six or more
-splits remains open.
+**EMPIRICALLY VERIFIED, conditional on S(5) ≤ 161 and the shared
+mathematical deductions and graph checks.** The [five-split calculation](../five-splits-546/README.md),
+with the [162-site extension](../five-split-strengthening/threshold.md),
+gives a minimum of six splits without external R₄ or R₅ bounds. Independent
+coverage and alternate graph replays have passed; a complete independent
+audit of the shared deductions and mark data remains open. The case of
+six or more splits remains open.
 
 The internal proof development has advanced beyond the files currently
 published here. Results below identified as internal have supporting Lean
@@ -82,14 +82,14 @@ remaining rows still require exclusion.
 
 | Branch | Status and dependencies | What remains |
 |---|---|---|
-| 0–3 splits | **PROVEN, conditional on S(5) ≤ 160.** Four-split lower bound | Retain the five-colour premise in the final proof. |
+| 0–3 splits | **PROVEN, conditional on S(5) ≤ 160.** Four-split lower bound in Lean. **EMPIRICALLY VERIFIED, conditional on the graph checks, without S(5).** The [independent calculation](../five-split-strengthening/README.md) excludes at most three splits. | Certify the new finite exclusions and their connection to actual words. |
 | Exactly 4, outside the 18 supports | **PROVEN, conditional on S(5) ≤ 160 and R₅(3) ≤ 307.** The Lean producer rules out this row. | Eliminate the five listed groups. |
 | Exactly 4, thirteen of the 18 supports | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and R₄(3) ≤ 62.** Initial reduction to five | Certify the finite eliminations and representative coverage. |
 | Exactly 4, (14,182,196,231) or (56,105,182,238) | **PROVEN, conditional on S(5) ≤ 160 and R₄(3) ≤ 62.** An audited internal Lean proof excludes both supports; it does not need R₅ or the low-endpoint premise. | Publish the supporting Lean files and audit. |
 | Exactly 4, (56,182,231,238) | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160 and the listed-support finite checks.** A newer internal replay excludes this support without an external Ramsey bound. The older translation and equality test uses R₄(3) ≤ 60. | Certify the newer replay; Lean task 17 concerns the older route. |
 | Exactly 4, (65,182,234,247) | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and R₄(3) ≤ 60.** Swapping marks excludes the last 13 assignments of signature 905. | Certify the larger-row profiles and recursion. |
 | Exactly 4, (26,182,195,208) | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and R₄(3) ≤ 60.** Price 12 eliminates 2149. Final replay excludes all 72 left under 3109 and 3237. | Lean tasks 16, 18 and 19. |
-| Exactly 5 | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and the internal finite reductions.** A later bounded-grid check retains **1,019 representative terminal vectors on 866 supports**, without external R₄. Earlier counts appear below. | Open in the internal Lean development; audit the separate proposed exclusion. |
+| Exactly 5 | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and the internal finite reductions.** A later bounded-grid check retains **1,019 representative terminal vectors on 866 supports**, without external R₄. All 1,019 [map to excluded graph cases](../five-split-bridge/README.md); the separate all-placement route above uses the weaker S(5) ≤ 161 input. | Open in the internal Lean development; certify the graph exclusions and their coverage. |
 | 6–272 splits | Open | Apply the [unrestricted conditions](../universal-obstruction/README.md) or prove a new global bound. Conditional deficiency bounds below do not close this row. |
 
 ## Restrictions across rows
