@@ -69,6 +69,13 @@ has been excluded for proper words. Those exclusions remain separate
 obligations. The subdivisions by grid assignment and signature and the
 five-split computational filters require separate coverage proofs.
 
+**PROVEN.** The two-exception graph theorem and its word-level bridge
+exclude 0–2 splits without a Schur or Ramsey premise:
+[`three_le_mixedLabels`](../../lean/ClassicalSchur/TwoExceptionBridge.lean).
+The case of exactly three splits still needs the graph exclusions described
+in the [Lean status](../five-split-strengthening/lean-status.md) to remove the
+five-colour premise.
+
 **PROVEN, conditional on S(5) ≤ 160.** The producer
 [`no_atMostThree`](../../lean/ClassicalSchur/ObstructionClosureProducers546.lean)
 excludes the row with at most three splits for every proper six-colouring
@@ -82,7 +89,7 @@ remaining rows still require exclusion.
 
 | Branch | Status and dependencies | What remains |
 |---|---|---|
-| 0–3 splits | **PROVEN, conditional on S(5) ≤ 160.** Four-split lower bound in Lean. **EMPIRICALLY VERIFIED, conditional on the graph checks, without S(5).** The [independent calculation](../five-split-strengthening/README.md) excludes at most three splits. | Certify the new finite exclusions and their connection to actual words. |
+| 0–3 splits | **PROVEN.** Lean excludes 0–2 splits without external bounds. **PROVEN, conditional on S(5) ≤ 160.** Lean also excludes three splits. **EMPIRICALLY VERIFIED, conditional on the graph checks, without S(5).** The [independent calculation](../five-split-strengthening/README.md) excludes at most three splits. | Certify the remaining graph exclusions for the unconditional four-split bound. |
 | Exactly 4, outside the 18 supports | **PROVEN, conditional on S(5) ≤ 160 and R₅(3) ≤ 307.** The Lean producer rules out this row. | Eliminate the five listed groups. |
 | Exactly 4, thirteen of the 18 supports | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and R₄(3) ≤ 62.** Initial reduction to five | Certify the finite eliminations and representative coverage. |
 | Exactly 4, (14,182,196,231) or (56,105,182,238) | **PROVEN, conditional on S(5) ≤ 160 and R₄(3) ≤ 62.** An audited internal Lean proof excludes both supports; it does not need R₅ or the low-endpoint premise. | Publish the supporting Lean files and audit. |

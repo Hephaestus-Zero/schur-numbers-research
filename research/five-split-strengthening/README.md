@@ -18,7 +18,8 @@ labels. The finite exclusions use two unmodified graph checkers from
 [Eşer's package at 164eb8b5](https://github.com/Hephaestus-Zero/schur-numbers-research/tree/164eb8b51208766d977239b4d5362db397e995bb/research/schur-546).
 There is also a [pen-and-paper proof for at most two splits](two.md).
 The [Lean status](lean-status.md) records the formalized lemmas, the
-unconditional three-split theorem, and the remaining graph obligations.
+unconditional lower bound of three mixed pairs, and the remaining graph
+obligations.
 
 ## The endpoint lemma
 

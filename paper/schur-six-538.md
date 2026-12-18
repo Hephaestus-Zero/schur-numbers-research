@@ -89,9 +89,9 @@ bad = [(x, y) for x in range(1, 270) for y in range(x, 539 - x)
 print(len(W), sorted(set(W)), bad)
 ```
 
-The existence of the partition is also checked in Lean 4, version v4.35.0-rc3.
-The file `lean/SchurSix538.lean` imports Lean core only and states, in the namespace
-`SchurWitness538`:
+The companion repository cited in Section 3 checks the existence of the partition
+in Lean 4, version v4.35.0-rc3. Its file `lean/SchurSix538.lean` imports Lean core
+only and states, in the namespace `SchurWitness538`:
 
 ```lean
 public theorem schur_six_538 :
