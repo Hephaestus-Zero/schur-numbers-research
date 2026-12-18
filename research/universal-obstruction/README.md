@@ -160,11 +160,16 @@ are matched and have the same colour; otherwise it is **deficient**.
 Reflection gives the same test for the opposite residue, and label 91 is
 its own negative and is counted once.
 
-**PROVEN (pen-and-paper).** If A ≠ L and B ≠ L, a proper six-colouring
-through 546 has at least seven deficient labels among 1,…,91. The counting
-proof for this restriction is not included in this note, and it is not
-formalized in Lean. It does not assert seven labels
-among 1,…,90, and it does not apply without the displayed hypotheses.
+**PROVEN (Lean).** If A ≠ L and B ≠ L, a proper six-colouring
+through 546 has at least seven deficient labels among 1,…,91. The Lean theorem
+is `ClassicalSchur.seven_le_deficient`, in a separate Lean development that is
+not part of this repository; it was built with Lean v4.37.0 and Mathlib
+v4.37.0, and its axioms are `propext`, `Classical.choice` and `Quot.sound`.
+Its hypotheses are a proper colouring of [1, 546] with six colours,
+w(182) ≠ w(546) and w(364) ≠ w(546); it uses no external bound, and its proof
+uses R(3,3,3) ≤ 17, which is proved in the same development. The counting
+proof is not included in this note. The statement does not assert seven
+labels among 1,…,90, and it does not apply without the displayed hypotheses.
 
 ## Scope of the constructions
 
