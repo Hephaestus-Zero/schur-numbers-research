@@ -5,3 +5,7 @@ import ClassicalSchur.Stronger545
 import ClassicalSchur.ClashTree
 import ClassicalSchur.FastVolume
 import ClassicalSchur.TriadRestriction
+import ClassicalSchur.MatchedSupport545
+import ClassicalSchur.LockedDistance545
+import ClassicalSchur.CoverEight545
+import ClassicalSchur.NineCover545Universal

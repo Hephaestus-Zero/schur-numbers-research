@@ -12,7 +12,23 @@ The criteria apply to an individual coloring; they do not by themselves establis
 
 The extension formalization was prompted by Onur Eşer's discussion of extendible Schur colorings and the [counting research note he shared](docs/references/counting-schur-colourings.pdf), especially its prefix conflict-graph construction (page 2). The Lean results give a general one-step criterion; they do not formalize the note's numerical or fixed-prefix claims.
 
+## Restrictions on six-colourings
+
+The [S(6) closure matrix](research/obstruction-closure-matrix/README.md)
+lists the cases a hypothetical proper colouring through 546 would have
+to satisfy and identifies the remaining proof obligations. The upper
+bound is open.
+
+**PROVEN in Lean.** For any completion of one of the 23 patterns in the
+[edit bound](research/edit-bound-545/README.md), reaching 546 requires
+at least 51 changes on fixed sites, even after relabelling. The same
+note gives a parity restriction for arbitrary proper 545-colourings and
+proves that any universal fixed test needs at least eight complementary
+pairs.
+
 ## Repository contents
+
+- [Local counts](research/local-counts/README.md) and the [reflection restriction](research/reflection-restriction/README.md) describe two further constraints on six-colourings.
 
 - `lean/ClassicalSchur/` contains the extension theorems and their supporting definitions and proofs.
 - `research/` contains [545-coloring words](research/all-545-words.txt), [additional words](research/all-545-words-2.txt), the [independent-site family](research/independent-site-family/), [neighborhood examples](research/neighborhood-545/), and a [note on a universal obstruction](research/universal-obstruction/).
