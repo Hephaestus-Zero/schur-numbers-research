@@ -26,38 +26,38 @@ namespace SchurWitness538
 
 /-- The word of the colouring. The `x`-th decimal digit from the left is the
 colour of `x`. -/
-def word538 : Nat := 1214532151415455221412131223442151413435231512441225413135322515141312233421314255522313123452214421513353131415524432213122432215151435332141216142453215141545512141216362141216145641516161626666141316564651614166626616161626666166616666666666666636616166666666666666666666666666666666666366666661666666161666666261666666266616666564656131416666261616156465416121412636121412156451415123542416121412335141515122342213122344255141313523151244122543213132255524131243322131415152235313145221442151325343141512443221312141225545141512354121
+private def word538 : Nat := 1214532151415455221412131223442151413435231512441225413135322515141312233421314255522313123452214421513353131415524432213122432215151435332141216142453215141545512141216362141216145641516161626666141316564651614166626616161626666166616666666666666636616166666666666666666666666666666666666366666661666666161666666261666666266616666564656131416666261616156465416121412636121412156451415123542416121412335141515122342213122344255141313523151244122543213132255524131243322131415152235313145221442151325343141512443221312141225545141512354121
 
 /-- The letter of the point `x` in a word `W` of `n` decimal digits: the `x`-th
 digit from the left. -/
-def letterAt (W n x : Nat) : Nat := W / 10 ^ (n - x) % 10
+private def letterAt (W n x : Nat) : Nat := W / 10 ^ (n - x) % 10
 
 /-- The bit mask of the class of colour `c`: bit `i` is set for each `i` with
 `1 ≤ i ≤ m` and `f i = c`. -/
-def classMask (f : Nat → Nat) (c : Nat) : Nat → Nat
+private def classMask (f : Nat → Nat) (c : Nat) : Nat → Nat
   | 0 => 0
   | m + 1 => classMask f c m ||| (bif f (m + 1) == c then 1 <<< (m + 1) else 0)
 
 /-- `noSum M m` checks each `x` with `1 ≤ x ≤ m`: if bit `x` of `M` is set, then
 `M` and `M` shifted left by `x` have no common bit. -/
-def noSum (M : Nat) : Nat → Bool
+private def noSum (M : Nat) : Nat → Bool
   | 0 => true
   | m + 1 =>
     (!M.testBit (m + 1) || (M &&& (M <<< (m + 1))) == 0) && noSum M m
 
 /-- `lettersInRange f m` checks `1 ≤ f x ≤ 6` for each `x` with `1 ≤ x ≤ m`. -/
-def lettersInRange (f : Nat → Nat) : Nat → Bool
+private def lettersInRange (f : Nat → Nat) : Nat → Bool
   | 0 => true
   | m + 1 => (Nat.ble 1 (f (m + 1)) && Nat.ble (f (m + 1)) 6) && lettersInRange f m
 
 /-- The checker: each letter of the word `W` of length `n` is in `1, …, 6`, and
 no colour class has `x`, `y`, `x + y` in it. -/
-def check (W n : Nat) : Bool :=
+private def check (W n : Nat) : Bool :=
   lettersInRange (letterAt W n) n &&
     [1, 2, 3, 4, 5, 6].all fun c => noSum (classMask (letterAt W n) c n) n
 
 /-- A point of the colour `c` has its bit set in the mask of `c`. -/
-theorem testBit_classMask {f : Nat → Nat} {c m i : Nat} (hi1 : 1 ≤ i) (him : i ≤ m)
+private theorem testBit_classMask {f : Nat → Nat} {c m i : Nat} (hi1 : 1 ≤ i) (him : i ≤ m)
     (hc : f i = c) : (classMask f c m).testBit i = true := by
   induction m with
   | zero => omega
@@ -71,7 +71,7 @@ theorem testBit_classMask {f : Nat → Nat} {c m i : Nat} (hi1 : 1 ≤ i) (him :
       simp [hc, Nat.testBit_shiftLeft]
 
 /-- Soundness of `noSum`. -/
-theorem noSum_spec {M m x : Nat} (h : noSum M m = true) (hx1 : 1 ≤ x) (hxm : x ≤ m)
+private theorem noSum_spec {M m x : Nat} (h : noSum M m = true) (hx1 : 1 ≤ x) (hxm : x ≤ m)
     (hbit : M.testBit x = true) : (M &&& (M <<< x)) = 0 := by
   induction m with
   | zero => omega
@@ -85,13 +85,13 @@ theorem noSum_spec {M m x : Nat} (h : noSum M m = true) (hx1 : 1 ≤ x) (hxm : x
 
 /-- A mask `M` with `M &&& (M <<< x) = 0` has no `y` with bits `y` and `x + y`
 both set. -/
-theorem not_both_of_land_eq_zero {M x y : Nat} (h : (M &&& (M <<< x)) = 0)
+private theorem not_both_of_land_eq_zero {M x y : Nat} (h : (M &&& (M <<< x)) = 0)
     (hy : M.testBit y = true) (hxy : M.testBit (x + y) = true) : False := by
   have hb := congrArg (fun K => Nat.testBit K (x + y)) h
   simp [Nat.testBit_and, Nat.testBit_shiftLeft, hy, hxy] at hb
 
 /-- Soundness of `lettersInRange`. -/
-theorem lettersInRange_spec {f : Nat → Nat} {m x : Nat} (h : lettersInRange f m = true)
+private theorem lettersInRange_spec {f : Nat → Nat} {m x : Nat} (h : lettersInRange f m = true)
     (hx1 : 1 ≤ x) (hxm : x ≤ m) : 1 ≤ f x ∧ f x ≤ 6 := by
   induction m with
   | zero => omega
@@ -106,7 +106,7 @@ theorem lettersInRange_spec {f : Nat → Nat} {m x : Nat} (h : lettersInRange f 
 /-- Soundness of the checker: if `check W n = true`, then the letters of `W` are
 in `1, …, 6` and the colouring of `[1, n]` by these letters has no monochromatic
 `x + y = z` (`x = y` is allowed). -/
-theorem check_sound {W n : Nat} (h : check W n = true) :
+private theorem check_sound {W n : Nat} (h : check W n = true) :
     (∀ x, 1 ≤ x → x ≤ n → 1 ≤ letterAt W n x ∧ letterAt W n x ≤ 6) ∧
     (∀ x y, 1 ≤ x → 1 ≤ y → x + y ≤ n →
       ¬ (letterAt W n x = letterAt W n y ∧ letterAt W n y = letterAt W n (x + y))) := by
@@ -128,29 +128,29 @@ theorem check_sound {W n : Nat} (h : check W n = true) :
     (testBit_classMask (by omega) hxyn (hmono.1.trans hmono.2).symm)
 
 /-- Kernel evaluation of the checker on the word. -/
-theorem check_word538 : check word538 538 = true := by
+private theorem check_word538 : check word538 538 = true := by
   decide +kernel
 
 /-- The numeral `word538` has 538 decimal digits. -/
-theorem word538_digits : 10 ^ 537 ≤ word538 ∧ word538 < 10 ^ 538 := by
+private theorem word538_digits : 10 ^ 537 ≤ word538 ∧ word538 < 10 ^ 538 := by
   decide +kernel
 
 /-- The colour of the point `x`: the `x`-th digit of `word538`. -/
-def letter (x : Nat) : Nat := letterAt word538 538 x
+private def letter (x : Nat) : Nat := letterAt word538 538 x
 
 /-- The digits of `word538` are in `1, …, 6` on `[1, 538]`, and no `x`, `y`,
 `x + y` in `[1, 538]` have one digit (`x = y` is allowed). -/
-theorem letter_schur :
+private theorem letter_schur :
     (∀ x, 1 ≤ x → x ≤ 538 → 1 ≤ letter x ∧ letter x ≤ 6) ∧
     (∀ x y, 1 ≤ x → 1 ≤ y → x + y ≤ 538 →
       ¬ (letter x = letter y ∧ letter y = letter (x + y))) :=
   check_sound check_word538
 
 /-- The colouring with values in `Fin 6`: the digit `d` gives the colour `d - 1`. -/
-def colouring538 (x : Nat) : Fin 6 := ⟨(letter x - 1) % 6, Nat.mod_lt _ (by decide)⟩
+private def colouring538 (x : Nat) : Fin 6 := ⟨(letter x - 1) % 6, Nat.mod_lt _ (by decide)⟩
 
 /-- On `[1, 538]`, the colour of `x` plus one is the `x`-th digit of `word538`. -/
-theorem colouring538_val (x : Nat) (hx1 : 1 ≤ x) (hx2 : x ≤ 538) :
+private theorem colouring538_val (x : Nat) (hx1 : 1 ≤ x) (hx2 : x ≤ 538) :
     (colouring538 x).val + 1 = letter x := by
   have hb := letter_schur.1 x hx1 hx2
   change (letter x - 1) % 6 + 1 = letter x
@@ -158,7 +158,7 @@ theorem colouring538_val (x : Nat) (hx1 : 1 ≤ x) (hx2 : x ≤ 538) :
 
 /-- `colouring538` has no monochromatic `x + y = z` on `[1, 538]` (`x = y` is
 allowed). -/
-theorem colouring538_no_mono (x y : Nat) (hx : 1 ≤ x) (hy : 1 ≤ y) (hxy : x + y ≤ 538) :
+private theorem colouring538_no_mono (x y : Nat) (hx : 1 ≤ x) (hy : 1 ≤ y) (hxy : x + y ≤ 538) :
     ¬ (colouring538 x = colouring538 y ∧ colouring538 y = colouring538 (x + y)) := by
   intro h
   have h1 := colouring538_val x hx (by omega)
@@ -168,13 +168,17 @@ theorem colouring538_no_mono (x y : Nat) (hx : 1 ≤ x) (hy : 1 ≤ y) (hxy : x 
   rw [← h.2, ← h.1] at h3
   exact letter_schur.2 x y hx hy hxy ⟨h1.symm.trans h2, h2.symm.trans h3⟩
 
+public section
+
 /-- **Main theorem.** There is a colouring of the natural numbers with 6 colours
 such that no `x`, `y`, `x + y` in `[1, 538]` have one colour. The case `x = y` is
 included. The statement uses no definition of this file. -/
-public theorem schur_six_538 :
+theorem schur_six_538 :
     ∃ c : Nat → Fin 6, ∀ x y : Nat, 1 ≤ x → 1 ≤ y → x + y ≤ 538 →
       ¬ (c x = c y ∧ c y = c (x + y)) :=
   ⟨colouring538, colouring538_no_mono⟩
+
+end
 
 end SchurWitness538
 
