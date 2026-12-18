@@ -6,10 +6,12 @@ on:
     paths:
       - 'lean/**'
       - '.github/workflows/six-comparator.yml'
+      - '.github/scripts/install-lean.sh'
   pull_request:
     paths:
       - 'lean/**'
       - '.github/workflows/six-comparator.yml'
+      - '.github/scripts/install-lean.sh'
   workflow_dispatch:
     inputs:
       require_closed:
@@ -44,15 +46,7 @@ jobs:
         run: python3 -B -m unittest discover -s comparator/six -v
 
       - name: Install the pinned Lean toolchain
-        run: |
-          set -euo pipefail
-          archive="$RUNNER_TEMP/elan.tar.gz"
-          curl --fail --silent --show-error --location --retry 3 -o "$archive" \
-            https://github.com/leanprover/elan/releases/download/v4.2.3/elan-x86_64-unknown-linux-gnu.tar.gz
-          echo "df0b2b3a439961ffcbb3985214365ffe40f49bc871df04dff268c7d8e21ca8b2  $archive" | sha256sum -c -
-          tar -xzf "$archive" -C "$RUNNER_TEMP" elan-init
-          "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain "$(cat lean-toolchain)"
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+        run: bash ../.github/scripts/install-lean.sh
 
       - name: Check the Linux sandbox
         run: |

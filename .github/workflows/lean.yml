@@ -37,12 +37,14 @@ jobs:
           persist-credentials: false
       - name: Test the obstruction-closure axiom checker
         run: python3 -B -m unittest discover -s lean -p 'test_check_obstruction_closure_axioms.py'
-      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
-        with:
-          lake-package-directory: lean
-          # Let the full build own the project's GitHub cache key.
-          use-github-cache: 'false'
-          build-args: "--log-level=error ClassicalSchur.ObstructionClosure546AxiomAudit"
+      - name: Install the pinned Lean toolchain
+        working-directory: lean
+        run: bash ../.github/scripts/install-lean.sh
+      - name: Build the obstruction audit
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build --log-level=error ClassicalSchur.ObstructionClosure546AxiomAudit
       - name: Check the axioms of the 546 obstruction-closure declarations
         working-directory: lean
         run: |
@@ -61,10 +63,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+      - name: Install the pinned Lean toolchain
+        working-directory: lean
+        run: bash ../.github/scripts/install-lean.sh
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25
         with:
-          lake-package-directory: lean
-          build-args: "--log-level=error"
+          path: lean/.lake
+          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain') }}-${{ hashFiles('lean/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain') }}-${{ hashFiles('lean/lake-manifest.json') }}-
+      - name: Build the full library
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build --log-level=error
       - name: Audit the S(6) dependencies and name every open input
         working-directory: lean
         run: |
