@@ -1,0 +1,22 @@
+{
+  "use_stdin": true,
+  "num_threads": 2,
+  "stack_size_bytes": 268435456,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "unpermitted_axiom_hard_error": true,
+  "nat_extension": true,
+  "string_extension": true,
+  "pp_declars": [
+    "ClassicalSchur.Row.five_le_mixedLabels",
+    "ClassicalSchur.Row.five_le_word"
+  ],
+  "pp_to_stdout": true,
+  "pp_options": {
+    "proofs": false
+  },
+  "print_success_message": true
+}
