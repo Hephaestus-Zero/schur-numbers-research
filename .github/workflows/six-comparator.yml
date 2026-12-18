@@ -1,0 +1,117 @@
+name: S(6) closure and Comparator
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lean/**'
+      - '.github/workflows/six-comparator.yml'
+  pull_request:
+    paths:
+      - 'lean/**'
+      - '.github/workflows/six-comparator.yml'
+  workflow_dispatch:
+    inputs:
+      require_closed:
+        description: 'Require Comparator to accept the unconditional equality'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  comparator:
+    name: Verify the closure and report the status of S(6) = 545
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: lean
+        shell: bash
+    env:
+      LEAN_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Test the Comparator report gate
+        run: python3 -B -m unittest discover -s comparator/six -v
+
+      - name: Install the pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/elan.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 -o "$archive" \
+            https://github.com/leanprover/elan/releases/download/v4.2.3/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo "df0b2b3a439961ffcbb3985214365ffe40f49bc871df04dff268c7d8e21ca8b2  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" elan-init
+          "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain "$(cat lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Check the Linux sandbox
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap apparmor-profiles
+          test "$(id -u)" != 0
+          probe=(bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all
+                 --die-with-parent --new-session -- /bin/true)
+          if ! "${probe[@]}"; then
+            # Ubuntu ships this opt-in profile separately. Keep the runner's
+            # system-wide restrictions on unprivileged namespaces in place.
+            sudo apparmor_parser --replace /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+            "${probe[@]}"
+          fi
+          lake --version
+
+      - name: Fetch pinned Mathlib dependencies in a fresh checkout
+        run: |
+          set -euo pipefail
+          test ! -e .lake
+          lake exe cache get
+          test -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
+          # No project objects may be restored or built before Comparator.
+          test ! -e .lake/build/lib/lean/ClassicalSchur
+          test ! -e .lake/build/lib/lean/ClassicalSchur.olean
+          test ! -e .lake/build/lib/lean/SchurSixSpec.olean
+          test ! -e .lake/build/lib/lean/SchurSixChallenge.olean
+          test ! -e .lake/build/lib/lean/SchurSixSolution.olean
+
+      - name: Require the lower bound, unique row and both conditional closures to pass
+        id: closure
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/closure-comparator.json"
+          status=0
+          lake comparator --config comparator/six/closure.json --json > "$report" || status=$?
+          python3 comparator/six/check_report.py "$report" "$status" --closure || {
+            jq -r '.report | to_entries[] | select(.value.judgement == "failure") |
+              [.key, .value.output] | @json' "$report" | tail -c 4000
+            exit 1
+          }
+
+      - name: Compare the unconditional equality and report any open proof
+        env:
+          REQUIRE_CLOSED: ${{ inputs.require_closed || false }}
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/six-comparator.json"
+          status=0
+          lake comparator --config comparator/six/config.json --json > "$report" || status=$?
+          args=()
+          if [[ "$REQUIRE_CLOSED" == true ]]; then args+=(--require-closed); fi
+          python3 comparator/six/check_report.py "$report" "$status" "${args[@]}" || {
+            jq -r '.report | to_entries[] | select(.value.judgement == "failure") |
+              [.key, .value.output] | @json' "$report" | tail -c 4000
+            exit 1
+          }
+
+      - name: Audit the proved declarations and name every open input
+        if: ${{ !cancelled() && steps.closure.outcome == 'success' }}
+        run: lake env lean comparator/six/Audit.lean

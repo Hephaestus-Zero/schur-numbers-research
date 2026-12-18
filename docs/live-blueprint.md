@@ -10,8 +10,8 @@
 spine rooted at: ClassicalSchur.schurNumber_six
 (this is a [publish] target_symbol — the claim being gated)
 approved axioms: core
-open: 10/638 node(s)
-spine source: 9750 line(s) of lean across 638 decl(s)
+open: 10/642 node(s)
+spine source: 9786 line(s) of lean across 642 decl(s)
 
 open obligations (8):
   💧 ClassicalSchur.BlueprintS6.noFive  [sorry]
@@ -26,7 +26,13 @@ open obligations (8):
 
 (open branches only — closed subtrees collapsed; --full for everything)
 └── ClassicalSchur.schurNumber_six  ⚓ 01a28745 (YOU) — Remaining work: six row exclusions and the NoFive and cited Ramsey inputs; finite search coverage and colouring bridges remain open.
-    ├── ClassicalSchur.BlueprintS6.no_proper546
+    ├── ClassicalSchur.BlueprintS6.noFive  [💧]
+    │   ├── sorryAx  [💧 sorry]
+    │   └── ✓ 1 closed dep(s)
+    ├── ClassicalSchur.BlueprintS6.ramseyFour60  [💧]
+    │   ├── sorryAx  [💧 sorry]
+    │   └── ✓ 1 closed dep(s)
+    ├── ClassicalSchur.BlueprintS6.remainingRows
     │   ├── ClassicalSchur.BlueprintS6.no_initial13  [💧]
     │   │   ├── sorryAx  [💧 sorry]
     │   │   └── ✓ 6 closed dep(s)
@@ -45,23 +51,34 @@ open obligations (8):
     │   ├── ClassicalSchur.BlueprintS6.no_sixTo272  [💧]
     │   │   ├── sorryAx  [💧 sorry]
     │   │   └── ✓ 5 closed dep(s)
-    │   └── ✓ 20 closed dep(s)
-    ├── ClassicalSchur.BlueprintS6.noFive  [💧]
-    │   ├── sorryAx  [💧 sorry]
-    │   └── ✓ 1 closed dep(s)
-    ├── ClassicalSchur.BlueprintS6.ramseyFour60  [💧]
-    │   ├── sorryAx  [💧 sorry]
-    │   └── ✓ 1 closed dep(s)
-    └── ✓ 5 closed dep(s)
+    │   └── ✓ 7 closed dep(s)
+    └── ✓ 2 closed dep(s)
 
 ❌ NOT kernel-complete — spine of `ClassicalSchur.schurNumber_six` has:
   - reaches sorry via 8 symbol(s)
   - unapproved axiom on spine: sorryAx (Total sorryAx == 8)
 
-unimported files (34 file(s), 233 symbol(s), 8 sorry — never reached by any lake import chain) — --full to list
+unimported files (25 file(s), 185 symbol(s), 8 sorry — never reached by any lake import chain) — --full to list
 
-name collisions: 1 fully-qualified name(s) declared in ≥2 files
-⚠  off-spine / identical-copy collisions (1):
+comparator packages exempt from the off-spine checks: 13 declaration(s), 5 sorry, in 2 file(s) (the challenge and solution modules of comparator/six/config.json)
+
+name collisions: 6 fully-qualified name(s) declared in ≥2 files
+⚠  off-spine / identical-copy collisions (6):
   ⚠ ClassicalSchur.Locked545.check  (2 distinct bodies across 2 files)
        ClassicalSchur/LockedCovers545.lean
        ClassicalSchur/LockedEdit545.lean
+  ⚠ SchurSixClaims.BlueprintS6.exists_schurColoring545  (2 distinct bodies across 2 files)
+       comparator/six/SchurSixChallenge.lean
+       comparator/six/SchurSixSolution.lean
+  ⚠ SchurSixClaims.ObstructionClosure546.unique_row  (2 distinct bodies across 2 files)
+       comparator/six/SchurSixChallenge.lean
+       comparator/six/SchurSixSolution.lean
+  ⚠ SchurSixClaims.schurNumber_six  (2 distinct bodies across 2 files)
+       comparator/six/SchurSixChallenge.lean
+       comparator/six/SchurSixSolution.lean
+  ⚠ SchurSixClaims.schurNumber_six_of_obligations  (2 distinct bodies across 2 files)
+       comparator/six/SchurSixChallenge.lean
+       comparator/six/SchurSixSolution.lean
+  ⚠ SchurSixClaims.schurNumber_six_of_rows  (2 distinct bodies across 2 files)
+       comparator/six/SchurSixChallenge.lean
+       comparator/six/SchurSixSolution.lean

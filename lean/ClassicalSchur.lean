@@ -25,6 +25,8 @@ import ClassicalSchur.FiveResidues
 import ClassicalSchur.TranslatedProjection182
 import ClassicalSchur.DestinationProjection182
 import ClassicalSchur.RainbowColumns182
+import ClassicalSchur.ElevenExceptionalEdges
+import ClassicalSchur.ElevenProjection182
 import ClassicalSchur.SubgroupSelector182
 import ClassicalSchur.StepBall
 import ClassicalSchur.SubgroupCycleBounds
@@ -49,6 +51,7 @@ import ClassicalSchur.NineCover545Universal
 import ClassicalSchur.ObstructionClosure546
 
 import ClassicalSchur.ObstructionClosureProducers546
+import ClassicalSchur.SixClosure
 
 import ClassicalSchur.Multiplier162
 import ClassicalSchur.Threshold162Closure

@@ -1,0 +1,15 @@
+{
+  "challenge_module": "SchurSixChallenge",
+  "solution_module": "SchurSixSolution",
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "theorem_names": [
+    "SchurSixClaims.ObstructionClosure546.unique_row",
+    "SchurSixClaims.BlueprintS6.exists_schurColoring545",
+    "SchurSixClaims.schurNumber_six_of_rows",
+    "SchurSixClaims.schurNumber_six_of_obligations"
+  ]
+}

@@ -1,0 +1,80 @@
+/-
+Copyright (c) 2026 Adam McKenna. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE-APACHE.
+Authors: Adam McKenna
+-/
+import SchurSixSpec
+import ClassicalSchur.BlueprintS6
+
+/-!
+# S(6) Comparator solution
+
+The equality uses the project's top-level theorem directly. The other
+four proofs do not use any of the open blueprint inputs.
+-/
+
+namespace SchurSixClaims
+
+theorem schurNumber_six : schurNumber 6 = 545 :=
+  ClassicalSchur.schurNumber_six
+
+namespace ObstructionClosure546
+
+/-- Match each independently declared row to its row in the proof. -/
+private def toProof : Row → ClassicalSchur.ObstructionClosure546.Row
+  | .atMostThree => .atMostThree
+  | .outside18 => .outside18
+  | .listed .initial13 => .listed .initial13
+  | .listed .sevenPair => .listed .sevenPair
+  | .listed .sevenLast => .listed .sevenLast
+  | .listed .signature905 => .listed .signature905
+  | .listed .otherSignatures => .listed .otherSignatures
+  | .exactlyFive => .exactlyFive
+  | .sixTo272 => .sixTo272
+
+private theorem aligned (c : Nat → Fin 6) (r : Row) :
+    InRow c r ↔ ClassicalSchur.ObstructionClosure546.InRow c (toProof r) := by
+  cases r with
+  | listed g => cases g <;> rfl
+  | _ => rfl
+
+theorem unique_row (c : Nat → Fin 6) :
+    ∃ r ∈ rows, InRow c r ∧ ∀ s, InRow c s → s = r := by
+  have onto (r : ClassicalSchur.ObstructionClosure546.Row) :
+      ∃ s ∈ rows, toProof s = r := by
+    cases r with
+    | listed g => cases g <;> decide
+    | _ => decide
+  have inj : ∀ s ∈ rows, ∀ t ∈ rows, toProof s = toProof t → s = t := by decide
+  obtain ⟨r, _, hr, hu⟩ := ClassicalSchur.ObstructionClosure546.unique_row c
+  obtain ⟨s, hs, rfl⟩ := onto r
+  refine ⟨s, hs, (aligned c s).mpr hr, ?_⟩
+  intro t ht
+  apply inj t _ s hs (hu _ ((aligned c t).mp ht))
+  cases t with
+  | listed g => cases g <;> decide
+  | _ => decide
+
+end ObstructionClosure546
+
+namespace BlueprintS6
+
+theorem exists_schurColoring545 : ∃ c : ℕ → Fin 6, SchurColoring 545 c :=
+  ClassicalSchur.BlueprintS6.exists_schurColoring545
+
+end BlueprintS6
+
+private theorem toRows (h : BlueprintS6.RemainingRows) : ClassicalSchur.BlueprintS6.RemainingRows :=
+  ⟨h.initial13, h.sevenLast, h.signature905, h.otherSignatures, h.exactlyFive, h.sixTo272⟩
+
+theorem schurNumber_six_of_rows (hfive : MixedPairCore.NoFive)
+    (hfour62 : TriangleRamsey 4 62) (hrows : BlueprintS6.RemainingRows) :
+    schurNumber 6 = 545 :=
+  ClassicalSchur.schurNumber_six_of_rows hfive hfour62 (toRows hrows)
+
+theorem schurNumber_six_of_obligations (hfive : MixedPairCore.NoFive)
+    (hfour60 : BlueprintS6.RamseyFour60) (hrows : BlueprintS6.RemainingRows) :
+    schurNumber 6 = 545 :=
+  ClassicalSchur.schurNumber_six_of_obligations hfive hfour60 (toRows hrows)
+
+end SchurSixClaims

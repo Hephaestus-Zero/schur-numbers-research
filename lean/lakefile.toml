@@ -9,6 +9,20 @@ name = "SchurSix538"
 [[lean_lib]]
 name = "Challenge"
 
+# Independent S(6) statements for Comparator. Keep the challenge out of
+# the default build and the solution's import graph.
+[[lean_lib]]
+name = "SchurSixSpec"
+srcDir = "comparator/six"
+
+[[lean_lib]]
+name = "SchurSixChallenge"
+srcDir = "comparator/six"
+
+[[lean_lib]]
+name = "SchurSixSolution"
+srcDir = "comparator/six"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"

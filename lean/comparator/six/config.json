@@ -1,0 +1,12 @@
+{
+  "challenge_module": "SchurSixChallenge",
+  "solution_module": "SchurSixSolution",
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "theorem_names": [
+    "SchurSixClaims.schurNumber_six"
+  ]
+}

@@ -241,8 +241,8 @@ theorem unique_word_row (w : Fin 546 → Fin 6) :
   unique_row (extendWord w)
 
 /-- Zero-based indices for a Schur triple satisfy `i+j+1 = k` in ℕ. -/
-def ProperWord (w : Fin 546 → Fin 6) : Prop :=
-  ∀ i j k : Fin 546, i.val + j.val + 1 = k.val → ¬ (w i = w j ∧ w j = w k)
+def ProperWord {n : Nat} (w : Fin n → Fin 6) : Prop :=
+  ∀ i j k : Fin n, i.val + j.val + 1 = k.val → ¬ (w i = w j ∧ w j = w k)
 
 theorem proper_extendWord (w : Fin 546 → Fin 6) :
     Proper (extendWord w) ↔ ProperWord w := by
@@ -261,8 +261,39 @@ theorem proper_extendWord (w : Fin 546 → Fin 6) :
 
 theorem no_proper_word_of_row_exclusions
     (exclude : ∀ r ∈ rows, ∀ c, Proper c → InRow c r → False) :
-    ∀ w, ¬ ProperWord w := by
+    ∀ w : Fin 546 → Fin 6, ¬ ProperWord w := by
   intro w hw
   exact no_proper_of_row_exclusions exclude (extendWord w) ((proper_extendWord w).mpr hw)
+
+/-- Read the first 546 positions without renumbering the word indices. -/
+def first546 {n : Nat} (hn : 546 ≤ n) (w : Fin n → Fin 6) (i : Fin 546) : Fin 6 :=
+  w ⟨i.val, Nat.lt_of_lt_of_le i.isLt hn⟩
+
+/-- Even for longer words the reflected pairs sum to 546 in one-based positions. -/
+theorem mem_first546_mixedLabels {n : Nat} (hn : 546 ≤ n) (w : Fin n → Fin 6) (s : Nat) :
+    s ∈ mixedLabels (extendWord (first546 hn w)) ↔
+      ∃ i : Fin 272, s = i.val + 1 ∧
+        w ⟨i.val, by omega⟩ ≠ w ⟨544 - i.val, by omega⟩ :=
+  mem_word_mixedLabels (first546 hn w) s
+
+theorem unique_first546_row {n : Nat} (hn : 546 ≤ n) (w : Fin n → Fin 6) :
+    let l := mixedLabels (extendWord (first546 hn w))
+    ∃ r ∈ rows, Matches l r ∧ ∀ s, Matches l s → s = r :=
+  unique_word_row (first546 hn w)
+
+theorem proper_first546 {n : Nat} (hn : 546 ≤ n) {w : Fin n → Fin 6}
+    (hw : ProperWord w) : ProperWord (first546 hn w) := by
+  intro i j k h
+  exact hw ⟨i.val, Nat.lt_of_lt_of_le i.isLt hn⟩
+    ⟨j.val, Nat.lt_of_lt_of_le j.isLt hn⟩ ⟨k.val, Nat.lt_of_lt_of_le k.isLt hn⟩ h
+
+/-- Excluding all nine rows at 546 also rules out every longer proper word. -/
+theorem no_proper_long_word_of_row_exclusions
+    (exclude : ∀ r ∈ rows, ∀ c, Proper c → InRow c r → False)
+    {n : Nat} (hn : 546 ≤ n) (w : Fin n → Fin 6) : ¬ ProperWord w := by
+  intro hw
+  obtain ⟨r, hr, hin, _⟩ := unique_first546_row hn w
+  exact exclude r hr (extendWord (first546 hn w))
+    ((proper_extendWord _).mpr (proper_first546 hn hw)) hin
 
 end ClassicalSchur.ObstructionClosure546

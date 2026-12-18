@@ -19,16 +19,28 @@ lists the cases a hypothetical proper colouring through 546 would have
 to satisfy and identifies the remaining proof obligations. The upper
 bound is open.
 
-The proof-blueprint target is `ClassicalSchur.schurNumber_six`, the statement
-S(6) = 545. Its proof uses the closure matrix coverage theorem and named,
-unfinished obligations for the remaining row exclusions and bound inputs.
-These `sorry` placeholders leave the target open; see the closure matrix for
-the status of the underlying work. The R₄(3) ≤ 60 input is stated as
+**CONJECTURED.** S(6) = 545 is the proof-blueprint target
+[`ClassicalSchur.schurNumber_six`](lean/ClassicalSchur/BlueprintS6.lean).
+It depends on eight open inputs, two bounds and six row exclusions.
+
+**PROVEN (Lean), conditional on those inputs.**
+[`schurNumber_six_of_obligations`](lean/ClassicalSchur/SixClosure.lean)
+combines the nine-row coverage proof with the 545 construction.
+The R₄(3) ≤ 60 input is stated as
 `BlueprintS6.RamseyFour60` and cites
-[Tatarević's repository](https://github.com/milostatarevic/r3333-upper-bound);
-its computational evidence has not been checked in this development. The
+[Tatarević's repository](https://github.com/milostatarevic/r3333-upper-bound).
+Its computational evidence has not been checked in this development. The
 blueprint derives the weaker Ramsey inputs from it and uses the known
 forced-endpoint restriction to narrow the listed-row obligations.
+
+The [S(6) Comparator checks](lean/comparator/six/README.md) separate the
+conditional proof from the unconditional equality. On pushes to main
+and pull requests affecting Lean, [CI](.github/workflows/six-comparator.yml)
+requires the lower bound, unique row and both conditional proofs to pass.
+It reports the equality as open while the eight inputs are unfinished.
+The manual workflow requires full acceptance by default. The separate
+[538 Comparator configuration](lean/comparator.json) remains available
+for its original Palomar preflight.
 
 The blueprint module is separate from the default library because it contains
 open placeholders. Build it explicitly, then initialize the local index and

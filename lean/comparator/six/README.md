@@ -1,0 +1,74 @@
+# Comparator checks for S(6)
+
+**CONJECTURED.** The sixth Schur number is 545. The [challenge](SchurSixChallenge.lean)
+states the equality with no assumptions. Its [definitions](SchurSixSpec.lean)
+import only Mathlib. The [solution](SchurSixSolution.lean) proves the
+Comparator declaration `SchurSixClaims.schurNumber_six` by applying
+[`ClassicalSchur.schurNumber_six`](../../ClassicalSchur/BlueprintS6.lean)
+directly. The separate namespace keeps the challenge's placeholders
+out of the project's proof graph.
+
+**PROVEN (Lean), conditional on the two bounds and six exclusions
+below.** [`schurNumber_six_of_obligations`](../../ClassicalSchur/SixClosure.lean)
+assembles the upper and lower bounds. The unconditional theorem applies
+this implication to the eight named inputs in the blueprint.
+
+| Input | Scope |
+|---|---|
+| `noFive` | No proper five-colouring through 161 |
+| `ramseyFour60` | R₄(3) ≤ 60, stated with a [reference to Tatarević](https://github.com/milostatarevic/r3333-upper-bound) |
+| `no_initial13`, `no_sevenLast`, `no_signature905`, `no_otherSignatures` | Four remaining groups of listed four-split supports, with the smaller endpoints other than 182 forced to the terminal colour |
+| `no_exactlyFive`, `no_sixTo272` | The last two split-count rows, with 182 among the splits |
+
+The other three rows are handled in the proof. The [closure matrix](../../../research/obstruction-closure-matrix/README.md)
+distinguishes formalized implications from empirical exclusions.
+
+**PROVEN (Lean), conditional on S(5) ≤ 160, R₄(3) ≤ 62 and the same
+six specialized exclusions.** [`schurNumber_six_of_rows`](../../ClassicalSchur/SixClosure.lean)
+uses the weaker Ramsey bound to derive R₅(3) ≤ 307 and exclude
+`sevenPair`. The blueprint still uses R₄(3) ≤ 60 when it supplies
+`sevenLast`, `signature905` and `otherSignatures`.
+
+## Running the checks
+
+Use Lean from [`lean-toolchain`](../../lean-toolchain) on Linux with
+Bubblewrap available to an unprivileged user. Start with a fresh checkout.
+From `lean/`, run the two configurations separately.
+
+```sh
+lake exe cache get
+lake comparator --config comparator/six/closure.json
+lake comparator --config comparator/six/config.json
+```
+
+* [`closure.json`](closure.json) requires the proper 545-colouring,
+  unique row for every word through 546, and the conditional equality
+  at each Ramsey threshold. All four must pass. The solution compares
+  the independently declared rows and the rows in the public proof.
+* [`config.json`](config.json) requires the unconditional equality.
+  While its proof depends on `sorryAx`, expect a rejection. Both
+  configurations permit only `propext`, `Quot.sound` and `Classical.choice`.
+
+The [workflow](../../../.github/workflows/six-comparator.yml) runs both
+checks on Lean or workflow changes. For the equality, the [report gate](check_report.py)
+accepts a successful sandboxed kernel replay or reports the proof as
+**open** if Lake matched the statement and rejected precisely `sorryAx`
+before replay. The latter outcome is a Comparator rejection. A green
+progress check alone does not prove S(6) = 545. A build error, a different
+rejection, a missing sandbox, or a changed target list fails CI.
+Manual dispatch defaults to `require_closed`, which also fails on the
+open outcome.
+
+After the solution is built, [`Audit.lean`](Audit.lean) checks axiom
+dependencies and identifies the reachable placeholders. A new placeholder
+outside the eight named inputs fails the audit. To run that audit and
+the report tests, use these commands from `lean/`.
+
+```sh
+lake build SchurSixSolution
+lake env lean comparator/six/Audit.lean
+uv run --no-project python -B -m unittest discover -s comparator/six -v
+```
+
+The [538 comparator](../../comparator.json) has its own challenge and
+Palomar workflow. Neither S(6) configuration changes that submission.
