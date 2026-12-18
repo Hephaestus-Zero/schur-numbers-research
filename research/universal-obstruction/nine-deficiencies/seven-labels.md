@@ -1,13 +1,13 @@
 # Seven restricted multiples at arbitrary step
 
-**EMPIRICALLY VERIFIED, conditional on the palettes and special sites
-below.** Let L, e, C and D be distinct colours, with L terminal and e
-the other colour at 182 and 364. For a step d in ℤ/182, consider the
-six lifts of each folded label {id, −id} in the following table. A
-majority requires at least two pairs {x, 546−x} in the specified
-colour at both ends. With v(546) = L and either order of L and e at
-182 and 364, these restrictions preclude a proper colouring of the
-selected sites for every folded step d = 1,…,90.
+**PROVEN (Lean), conditional on the palettes, majorities and special
+sites below.** Let L be the terminal colour and e the other colour at
+182 and 364. For each folded step d = 1,…,90 in ℤ/182, consider the
+six lifts of each folded label {id, −id} in the table. A majority
+requires at least two pairs {x, 546−x} in the indicated colour at
+both ends. With v(546) = L and either order of L and e at 182 and
+364, these restrictions preclude a proper colouring even on the
+selected sites alone.
 
 | Multiples i of d | Allowed colours on all six sites | Required majority |
 |---|---|---|
@@ -22,6 +22,29 @@ translated majority colours A and B and lying among the signed sums
 of good C labels has palette L, e, D. Exchanging C and D supplies
 the other palette. The obstruction then applies for any counts of
 deficient and available labels. [Projection setup](README.md#setup)
+
+## What Lean checks
+
+**PROVEN (Lean), conditional on the displayed hypotheses.**
+[`no_seven_restricted_multiples_on_sites`](../../../lean/ClassicalSchur/SevenRestrictedMultiples.lean)
+requires properness only when both summands and their sum are selected.
+The theorem allows any natural step, repeated rows and coincident
+colour parameters. For steps 0 and 91 modulo 182 the required second
+majority would lie in column zero, contradicting 182 + 182 = 364.
+The companion theorem `no_seven_restricted_multiples` applies to a
+proper word on the whole interval.
+
+Each of the [20 refutations](../../../lean/ClassicalSchur/SevenGapCertificates.lean)
+serves a range of actual steps in one special-colour order. Lean checks
+the retained clauses at **every** such step. A positive clause expresses
+a palette or the requirement that a majority meets any two of the three
+pairs. Each negative clause is an ordinary sum exclusion, possibly a
+double or a sum involving a special site. The
+[replay code](../../../lean/ClassicalSchur/SevenGapReplay.lean) turns
+unit propagation hints into proof terms checked by the kernel. The
+[generator](generate_seven.py) reproduces the traces. Checking the
+Lean files does not invoke a solver. Deriving the palettes for a
+specific intersection remains a separate step.
 
 ## Seven even gaps in an eleven-site intersection
 
@@ -169,9 +192,11 @@ Exactly one shape has every assignment covered by the 105 hits.
 Its key is `813993233b60db70b526063b711ac7395567d2d198665165a4a35d9052167edf`
 and its sites are 0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 178. Its sole
 assignment is a grade 1 hit at d = 1 with hues exchanged. The
-key already appears as `fast` in the 1001 checkpoint, so the
-arbitrary-step test adds zero shape exclusions to that checkpoint.
-[1001 checkpoint](nine-five-projection-1001.out)
+key already appears as `fast` in the [completed first pass](nine-five-projection-first-pass.out).
+The arbitrary-step test therefore adds zero shape exclusions to
+that checkpoint. Among the [81 open keys](five-open-81.keys) the test
+removes 50 gap assignments on 40 shapes. Every one of these shapes
+retains assignments after both filters.
 
 The extended hit rows record the shape key, gap word, grade, folded
 step and hue exchange flag. The ledger checker tests the palette

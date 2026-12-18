@@ -10,8 +10,11 @@ matched when it has the same colour as its reflection about 273.
 A label is good when at least two of its lifts are matched in one colour.
 That colour is its majority. Otherwise the label is deficient. Let H be the
 number of deficient labels in 1,…,90. Omit the antipode 91 even if it is
-deficient. A signed majority class contains d and −d for each of its
-good labels. Class sizes below count both signs.
+deficient. The signed classes in the census contain d and −d for
+each good label d in 1,…,90 of the specified colour. They omit
+0 and 91. Class sizes count both signs. The Lean definition
+`majority` also permits the antipode, so bounds on its translates
+apply to the census classes by containment.
 
 **PROVEN (Lean).** The [two-good rule](../../lean/ClassicalSchur/TranslatedProjection182.lean)
 excludes a majority colour from every positive lift through 546 of a
@@ -87,7 +90,7 @@ after the anchor test and none after movement (task 155).
 | Available labels for the pair | Required size of X | Status |
 |---:|---:|---|
 | 4 | ≥ 11 | Excluded subject to the four-label checks below |
-| 5 | ≥ 11 | [1,001 of 1,317 shapes covered](nine-deficiencies/README.md#five-available-labels) |
+| 5 | ≥ 11 | [1,236 of 1,317 shapes covered](nine-deficiencies/README.md#five-available-labels) |
 | 6 | ≥ 11 | [All seven displacement cases open](nine-deficiencies/README.md#six-available-labels) |
 | 7 | ≥ 12 | Open |
 | 8 | ≥ 14 | Open |
@@ -120,14 +123,21 @@ census and the solver proofs requires the original audit artifacts.
 **EMPIRICALLY VERIFIED, conditional on the same rules and the five-label
 census.** With exactly five available labels, the diagonal and coset
 checks cover 57 shapes. The projected pilot covers 39 and the first
-pass covers 864 others. Ordinary lifts exclude 53, including twelve
-of the pilot shapes. The [five-label ledger](nine-deficiencies/README.md#five-available-labels)
-therefore leaves 316 shapes open. Larger availability and larger
-deficiency counts remain open.
+pass covers 1,094 others. The exact-deficiency retry closes three
+more. Ordinary lifts exclude 55, including twelve of the pilot
+shapes. The [five-label ledger](nine-deficiencies/README.md#five-available-labels)
+therefore leaves [81 shapes open](nine-deficiencies/five-open-81.keys)
+after the first pass.
 
-**EMPIRICALLY VERIFIED, conditional on the projection rules and block
-classification.** Each site in the five-label case has at most seven
-good neighbours. The [seven-label restriction](nine-deficiencies/seven-labels.md)
-excludes the remaining arrangement with eight. The calculation uses
-majorities on multiples 2 and 9 and works for any noncentral step.
-It still requires the palette on multiple 8.
+**PROVEN (Lean), conditional on the specified lift palettes, special
+sites and majorities.** The [seven-label restriction](nine-deficiencies/seven-labels.md)
+needs majorities on multiples 2 and 9 and works for any step. It
+still requires the palette on multiple 8.
+
+**EMPIRICALLY VERIFIED, conditional on the projection rules, the
+eleven-site edge bound, the block census and the finite lift checks.**
+For at most six available labels and at most three odd, each site in
+an eleven-site intersection has at most seven good neighbours.
+The [34 lift checks](nine-deficiencies/six-cross.md) rule out eight.
+Step 91 counts as exceptional. This leaves intersections satisfying
+the degree bound open.

@@ -167,8 +167,10 @@ The uniform intersection test excludes seven and the fourth-class
 anchor count excludes eight, with no split budget.
 
 **EMPIRICALLY VERIFIED, conditional on the projection, two-good,
-diagonal and five-residue rules and finite checks.** At nine noncentral
-deficiencies including at most three odd labels,
+diagonal and five-residue rules and finite checks.** The census assumes
+w(546) ∈ {w(182), w(364)} and takes signed good classes on the labels
+1,…,90, excluding 0 and 91. At nine noncentral deficiencies including
+at most three odd labels,
 the [four-label census](../universal-obstruction/nine-deficiencies/README.md)
 excludes all 48 eleven-site shapes. A translated pair with exactly four
 available labels therefore has at most ten sites in its intersection.
@@ -177,23 +179,38 @@ available labels therefore has at most ten sites in its intersection.
 census.** At nine noncentral deficiencies with at most three odd and
 exactly five available labels, the
 [five-label ledger](../universal-obstruction/nine-deficiencies/README.md#five-available-labels)
-accounts for **1,001 of 1,317** eleven-site shapes. The diagonal and
+accounts for **1,236 of 1,317** eleven-site shapes. The diagonal and
 coset tests cover 57, the projected pilot 39, the projected first
-pass 864 and the ordinary-lift checks 53. Twelve keys have both
-pilot and ordinary-lift exclusions. At this checkpoint **316 remain
-open**, including two order-26 shapes. The
-[six-label pilot](../universal-obstruction/nine-deficiencies/README.md#six-available-labels)
-left all seven displacement cases unresolved.
-[Higher availability cases](../universal-obstruction/projection-182.md)
-also remain open.
+pass 1,094, exact-deficiency retries three and ordinary lifts 55.
+Twelve pilot keys also have lift exclusions. All 66 order-26 shapes
+are covered. The [81 open keys](../universal-obstruction/nine-deficiencies/five-open-81.keys)
+comprise five pilot cases and 76 first-pass cases. The seven-label
+test removes 50 assignments on 40 of these keys. All 81 retain
+assignments. [Replay instructions](../universal-obstruction/nine-deficiencies/README.md#ledger-replay)
 
-**EMPIRICALLY VERIFIED, conditional on the same rules and the four-site
-block classification.** In this five-label case each site has at most
-seven good neighbours. The [seven-label check](../universal-obstruction/nine-deficiencies/seven-labels.md)
-works for arbitrary noncentral steps with majority required only on
-multiples 2 and 9. It eliminates 105 gap assignments on 95 shapes.
-The one shape losing all its assignments is already counted in the
-projected first pass.
+**PROVEN (Lean), conditional on a proper word through 546 in the
+four-majority branch and nonspecial colours A,B.** The
+[marker theorem](../../lean/ClassicalSchur/ProjectionMarkers182.lean)
+chooses one marker per sign pair, witnessed by a lift of either
+sign. On a deficient representative in 1,…,90, the marker lies
+outside A,B precisely when
+that label is available. The remaining [projection constraints](../universal-obstruction/nine-deficiencies/projection-formulas.md)
+also require the compatible census word and the projection rules.
+
+**PROVEN (Lean), conditional on the seven palettes, special sites and
+two majorities.** The [seven-label theorem](../../lean/ClassicalSchur/SevenRestrictedMultiples.lean)
+excludes a proper partial colouring for any step. Only multiples 2
+and 9 require a majority. The [census comparison](../universal-obstruction/nine-deficiencies/seven-labels.md)
+counts individual assignment exclusions separately.
+
+**EMPIRICALLY VERIFIED, conditional on the four-majority projection,
+two-good, five-residue, diagonal and eleven-site rules and the finite
+checks.** With at most six available noncentral labels, at most three
+odd, each site in an eleven-site translated intersection has at most
+seven good neighbours. The [block and lift checks](../universal-obstruction/nine-deficiencies/six-cross.md)
+count step 91 as exceptional. Configurations satisfying this degree
+bound remain open. The [six-label pilot](../universal-obstruction/nine-deficiencies/README.md#six-available-labels)
+left all seven displacement cases unresolved.
 
 **PROVEN (Lean), conditional on w(182) = L or w(364) = L.**
 Any eleven distinct sites in translates of two distinct majority classes

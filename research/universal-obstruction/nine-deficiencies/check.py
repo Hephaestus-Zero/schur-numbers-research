@@ -3,7 +3,8 @@
 
 from collections import Counter
 from hashlib import sha256
-from itertools import combinations
+from itertools import combinations, islice
+from lzma import decompress
 from math import gcd
 from pathlib import Path
 from re import fullmatch
@@ -183,7 +184,10 @@ def check_five_labels(cosets):
     covered = len(shapes | cosets)
     print(f"Five labels: {covered} initial diagonal and coset exclusions")
     hit_keys = check_seven_hits(keys)
-    check_projection(keys, hit_keys)
+    evidence = check_projection(keys, hit_keys)
+    panel = read_five_census()
+    remaining = check_assignments(panel, evidence, cosets)
+    check_first_pass(panel, evidence, remaining)
 
 
 def fold(x):
@@ -230,13 +234,13 @@ def gap_rules(word):
     return good, banned
 
 
-def diagonal_rejects(word, banned):
-    for restricted in banned:
+def diagonal_witness(word, banned):
+    for hue, restricted in enumerate(banned, 1):
         for a, b in combinations(sorted(restricted), 2):
             u, v = fold(a+b), b-a
             if u in restricted and v in restricted and (word[u-1] in "12" or word[v-1] in "12"):
-                return True
-    return False
+                return a, b, u, v, hue
+    return None
 
 
 def seven_witness(good, banned):
@@ -258,6 +262,110 @@ def seven_witness(good, banned):
     return min(candidates, default=None)
 
 
+def read_five_census():
+    """Read the archived normalized assignments and recompute their shape keys."""
+    hashes = read_hashes("five-complete.sha256")
+    census = (ROOT / "five-complete.census").read_bytes()
+    patterns = decompress((ROOT / "five-complete.patterns.xz").read_bytes())
+    for name, data in (("census", census), ("patterns", patterns)):
+        require(sha256(data).hexdigest() == hashes["five-complete." + name], name + " digest")
+    header, *rows = census.decode("ascii").splitlines()
+    require(header.split()[:-2] == (
+        "shards 512 of 512 orbit 34039 186525 390646 390646 records 92570 shapes 1317"
+    ).split(), "complete five-label census header")
+    assignments = iter(patterns.decode("ascii").splitlines())
+    previous, panel = (), {}
+    for row in rows:
+        key, records, count, *xs = row.split()
+        sites = tuple(map(int, xs))
+        require(len(set(sites)) == len(sites) == 11 and previous < sites == normalize(sites),
+                "strictly ordered normalized eleven-site sets")
+        previous = sites
+        require(key not in panel and 0 < int(count) <= int(records), "distinct shape and counts")
+        words = []
+        for line in islice(assignments, int(count)):
+            k, word = line.split()
+            require(k == key and len(word) == ANTIPODE and set(word) <= set("01245"),
+                    "gap word belongs to current shape")
+            words.append(word)
+        require(len(words) == int(count) and words == sorted(set(words)), "sorted gap words")
+        payload = " ".join(xs) + "\n" + "\n".join(words)
+        require(sha256(payload.encode()).hexdigest() == key, "normalized shape digest")
+        panel[key] = (sites, int(records), words)
+    require(next(assignments, None) is None, "no extra gap words")
+    require(len(panel) == 1317 and sum(n for _, n, _ in panel.values()) == 92570 and
+            sum(len(w) for _, _, w in panel.values()) == 30039, "complete panel totals")
+    return panel
+
+
+def check_assignments(panel, evidence, cosets):
+    """Recompute both filters, including the first witness for each rejected word."""
+    exchange = str.maketrans("1245", "2154")
+    diagonal = []
+    closed = []
+    extended = []
+    original = []
+    touched, remaining, orders = Counter(), {}, {}
+    for key, (sites, count, words) in panel.items():
+        orders[key] = MODULUS // gcd(MODULUS, *sites)
+        edges = {x: [fold(x-y) for y in sites if x != y] for x in sites}
+        gaps = {g for row in edges.values() for g in row}
+        rejected = 0
+        for word in words:
+            require(word <= word.translate(exchange), "canonical colour exchange")
+            require(gaps == {i for i, c in enumerate(word, 1) if c != "0"}, "exact gap set")
+            bad = {i for i in gaps if i != ANTIPODE and word[i-1] in "45"}
+            require(len(bad) <= 5 and sum(i % 2 for i in bad) <= 3 and word[-1] in "045",
+                    "available noncentral labels and antipode")
+            degrees = [sum(word[g-1] in "12" for g in row) for row in edges.values()]
+            require(sum(degrees) <= 110 - 44, "eleven-site exceptional edge bound")
+            good, banned = gap_rules(word)
+            failure = diagonal_witness(word, banned)
+            if failure:
+                diagonal.append(" ".join(map(str, ("reject", key, word, *failure))))
+                rejected += 1
+            witness = seven_witness(good, banned)
+            require(max(degrees) < 8 or (max(degrees) == 8 and witness and witness[0] == 0),
+                    "eight good neighbours implies an original seven-label hit")
+            if witness:
+                grade, step, flip = witness
+                require(not failure, "disjoint diagonal and seven-label rejections")
+                extended.append(f"{key} {word} {grade} {step} {flip}")
+                if grade == 0:
+                    original.append(f"{key} {word} {max(degrees)} {step//2} {flip}")
+                touched[key] += 1
+        remaining[key] = len(words) - rejected
+        if not remaining[key]:
+            closed.append(" ".join(map(str, ("shape", key, count, rejected, *sites))))
+            diagonal.append(closed[-1])
+    summary = f"summary {len(panel)} {len(closed)} 30039 {len(diagonal) - len(closed)}"
+    output = "\n".join([*diagonal, summary, ""]).encode()
+    require(sha256(output).hexdigest() == read_hashes("five-complete.sha256")["five-complete.diagonal"],
+            "replayed diagonal witnesses")
+    require([*closed, summary] == (ROOT / "five-diagonal-closed.out").read_text().splitlines(),
+            "all diagonal exclusions")
+    for filename, hits in (("six-label-next.hits", extended), ("five-blocks-close.hits", original)):
+        require(hits == (ROOT / filename).read_text().splitlines(), f"exact hits in {filename}")
+    require(evidence.keys() <= panel.keys(), "every covered key belongs to the census")
+    require({panel[k][0] for k, tags in evidence.items() if "coset" in tags} == cosets,
+            "seven exact coset keys")
+    order26 = {k for k, order in orders.items() if order == 26}
+    actual = {k for k, tags in evidence.items() if "actual" in tags}
+    require(len(order26) == 66 and order26 == actual | {k for k in order26 if not remaining[k]},
+            "eleven diagonal and 55 actual-lift keys of order 26")
+    full = {k for k in touched if touched[k] == remaining[k]}
+    require(len(full) == 1 and all(evidence.get(k) == ("fast",) for k in full),
+            "the sole fully covered seven-label shape was already excluded")
+    pending = panel.keys() - evidence.keys()
+    require(sorted(pending) == (ROOT / "five-open-81.keys").read_text().splitlines(),
+            "exact set of outstanding keys")
+    require(Counter(orders[k] for k in pending) == {91: 45, 182: 36}, "remaining orders")
+    require(len(pending & touched.keys()) == 40 and sum(touched[k] for k in pending) == 50,
+            "partial seven-label hits on open keys")
+    print("Replayed 30,039 assignments, 382 diagonal and 105 seven-label exclusions")
+    return remaining
+
+
 def check_extension():
     rows = (ROOT / "five-blocks-close.hits").read_text().splitlines()
     original = {tuple(row.split()[:2]) for row in rows}
@@ -268,7 +376,7 @@ def check_extension():
         require(len(word) == 91 and set(word) <= set("01245"), "extended gap alphabet")
         witness = (int(grade), int(step), int(flip))
         good, banned = gap_rules(word)
-        require(not diagonal_rejects(word, banned), "diagonal overlap")
+        require(not diagonal_witness(word, banned), "diagonal overlap")
         require(seven_witness(good, banned) == witness, "first applicable seven-label test")
         hits[key, word] = witness[0]
     require(Counter(hits.values()) == {0: 53, 1: 42, 2: 10}, "seven-label grades")
@@ -279,24 +387,30 @@ def check_extension():
     return keys
 
 
-def read_checkpoint(name, diagonal, pilot, fast, counts):
+def read_checkpoint(name, diagonal, pilot, fast, counts, *, unknown=0, retry=None):
     ordinary, projected, shared = counts
     lines = (ROOT / name).read_text().splitlines()
     require(lines[0] == "pilot ('UNKNOWN', 9) ('VERIFIED', 39)", "pilot header")
-    require(lines[1] == f"fast ('VERIFIED', {fast})", "first-pass header")
-    summary = lines[2].split()
+    unfinished = f" ('UNKNOWN', {unknown})" if unknown else ""
+    require(lines[1] == f"fast{unfinished} ('VERIFIED', {fast})", "first-pass header")
+    headers = 2
+    if retry is not None:
+        require(lines[2] == "retry ('UNKNOWN', 7) ('VERIFIED', 3)", "retry header")
+        headers += 1
+    summary = lines[headers].split()
     evidence = {}
-    for line in lines[3:]:
+    for line in lines[headers + 1:]:
         key, *methods = line.split()
         require(is_digest(key) and key not in evidence, "unique checkpoint key")
         evidence[key] = tuple(methods)
-    require(
-        Counter(evidence.values()) == {
-            ("diagonal",): 50, ("coset",): 7, ("actual",): ordinary,
-            ("pilot",): projected, ("actual", "pilot"): shared, ("fast",): fast,
-        },
-        "disjoint method counts",
-    )
+    expected = {
+        ("diagonal",): 50, ("coset",): 7, ("actual",): ordinary,
+        ("pilot",): projected, ("actual", "pilot"): shared, ("fast",): fast,
+    }
+    if retry is not None:
+        expected[("retry",)] = len(retry)
+        require({k for k, m in evidence.items() if "retry" in m} == retry, "verified retries")
+    require(Counter(evidence.values()) == expected, "disjoint method counts")
     require({k for k, m in evidence.items() if "diagonal" in m} == diagonal, "diagonal keys")
     require(
         {k for k, m in evidence.items() if "pilot" in m} ==
@@ -314,6 +428,29 @@ def read_checkpoint(name, diagonal, pilot, fast, counts):
     return evidence
 
 
+def check_exact_manifest(cases, pending, digest):
+    """Bind every checked order-26 pair to a CNF and a DRAT receipt."""
+    name = "nine-five-lifts.exact.sha256"
+    require(sha256((ROOT / name).read_bytes()).hexdigest() == digest, "exact-lift manifest")
+    files = read_hashes(name)
+    expected = {(k, f"{a}-{b}") for k in cases for a in (1, 2, 3) for b in range(a, 4)
+                if f"{a}-{b}" not in pending.get(k, ())}
+    recorded = set()
+    for filename in files:
+        # The original single-shape run used the short directory name exact-dbe0.
+        match = fullmatch(r"actual-lifts-full/exact-(?:(?:batch|tail)/([a-f0-9]{12})|(dbe0))"
+                          r"/joint-([123]-[123])/case\.(cnf|drat)", filename)
+        require(match is not None, "ordinary-lift artifact name")
+        prefix, single, pair, extension = match.groups()
+        keys = [k for k in cases if k.startswith(prefix or single)]
+        require(len(keys) == 1, "unambiguous ordinary-lift key prefix")
+        if extension == "cnf":
+            require(filename[:-3] + "drat" in files, "DRAT receipt paired with CNF")
+            recorded.add((keys[0], pair))
+    require(len(files) == 638 and len(recorded) == 319 and recorded == expected,
+            "exactly the 319 resolved ordinary-lift cases")
+
+
 def check_lifts(evidence):
     digests = read_hashes("nine-five-lifts.sha256")
     census = read_hashes("five-complete.sha256")
@@ -327,7 +464,7 @@ def check_lifts(evidence):
     extra = (ROOT / "nine-five-lifts.interval.closed").read_text().split()
     require(len(exact) == 51 and len(extra) == 2, "exact and interval lift counts")
     actual = {k for k, methods in evidence.items() if "actual" in methods}
-    require(set(exact + extra) == actual and len(actual) == 53, "distinct ordinary lifts")
+    require(len(set(exact + extra)) == 53, "distinct exact and interval lifts")
     pending = {}
     for line in (ROOT / "nine-five-lifts.open.tsv").read_text().splitlines():
         key, pairs = line.split()
@@ -337,9 +474,10 @@ def check_lifts(evidence):
         require(len(pending[key]) == len(set(pending[key])), "distinct pending cases")
     require(len(pending) == 4 and not set(exact) & pending.keys(), "55 post-diagonal keys")
     require(sum(map(len, pending.values())) == 11, "319 of 330 exact cases recorded")
+    check_exact_manifest(set(exact) | pending.keys(), pending,
+                         digests["actual-lifts-full/exact.sha256"])
     require(set(extra) <= pending.keys(), "interval closures refine the exact cases")
     left = pending.keys() - set(extra)
-    require(not left & evidence.keys(), "two open shapes at the 1001 checkpoint")
     expected = {(k[:12], p) for k in left for p in pending[k]}
     recorded = []
     for row in (ROOT / "nine-five-lifts.final-receipt").read_text().splitlines():
@@ -350,39 +488,144 @@ def check_lifts(evidence):
             recorded.append(match.groups())
     require(len(recorded) == len(expected) == 5 and set(recorded) == expected,
             "five unresolved exact cases after the interval check")
+    # The last two keys were resolved after the five recorded timeouts.
+    closed = (ROOT / "nine-five-lifts.coupled.closed").read_text().split()
+    require(len(closed) == 2 and set(closed) == left, "both coupled-lift keys")
+    require(actual == set(exact + extra + closed), "all 55 ordinary-lift keys")
+    manifest = read_hashes("nine-five-lifts.coupled.sha256")
+    require(manifest["actual-lifts-coupled/closed"] ==
+            sha256((ROOT / "nine-five-lifts.coupled.closed").read_bytes()).hexdigest(),
+            "coupled lift ledger hash")
+    require(all(manifest[k] == v for k, v in digests.items() if k in manifest),
+            "common lift input hashes")
+    proofs = {f"actual-lifts-coupled/full-5410/pattern-{i:02}/case" for i in range(2, 8)}
+    proofs.update(f"actual-lifts-coupled/full-f082/pattern-{i:02}/case" for i in range(12))
+    proofs.update(f"actual-lifts-coupled/exact-{a}{b}/joint-{a}-{b}/case"
+                  for a, b in combinations((1, 2, 3), 2))
+    proofs.update(f"actual-lifts-full/exact-tail/{k[:12]}/joint-{a}-{a}/case"
+                  for k in left for a in (1, 2, 3))
+    for ext in (".cnf", ".drat"):
+        require({k.removesuffix(ext) for k in manifest if k.endswith(ext)} == proofs,
+                "paired formula and proof hashes for 18 subgroup and nine exact checks")
+    require(len(read_hashes("nine-five-lifts.coupled.audit.sha256")) == 2,
+            "independent coupled-lift audit receipt")
+
+
+def read_results(stem, verified, unknown, *, keys=None):
+    if keys is None:
+        keys = (ROOT / f"{stem}.keys").read_text().splitlines()
+    require(len(keys) == len(set(keys)) == verified + unknown, f"{stem} keys")
+    results = {}
+    for row in (ROOT / f"{stem}.out").read_text().splitlines():
+        key, status, *digests = row.split()
+        require(is_digest(key) and key not in results, f"unique {stem} receipt")
+        require(len(digests) == {"VERIFIED": 2, "UNKNOWN": 1}.get(status), f"{stem} status")
+        require(all(map(is_digest, digests)), f"{stem} formula and proof digests")
+        results[key] = status
+    require(set(keys) == results.keys(), f"all {stem} cases have receipts")
+    require(Counter(results.values()) == {"VERIFIED": verified, "UNKNOWN": unknown},
+            f"{stem} outcomes")
+    return results
+
+
+def check_retries(pilot):
+    stem = "nine-five-tighten-retry"
+    hashes = read_hashes(stem + ".sha256")
+    for ext, name in (("keys", "keys"), ("meta", "formulas.tsv"), ("out", "receipts")):
+        require(sha256((ROOT / f"{stem}.{ext}").read_bytes()).hexdigest() == hashes[name],
+                f"retry digest for {name}")
+    retry = read_results(stem, 3, 7)
+    inputs = {}
+    for row in (ROOT / f"{stem}.meta").read_text().splitlines():
+        key, options, variables, clauses = row.split()
+        require(key not in inputs and 0 < int(options) < int(variables) < int(clauses),
+                "unique retry formula and positive dimensions")
+        inputs[key] = int(options)
+    require(retry.keys() == inputs.keys(), "all ten retries have formula entries")
+    sampled = pilot.keys() & retry.keys()
+    require(len(sampled) == 5 and all(pilot[k] == retry[k] == "UNKNOWN" for k in sampled),
+            "five unresolved pilot retries")
+    # The later shared-displacement constraints did not resolve any of the seven.
+    unknown = {k for k, status in retry.items() if status == "UNKNOWN"}
+    meta = (ROOT / "nine-five-shared-retry.meta").read_text().splitlines()
+    results = (ROOT / "nine-five-shared-retry.out").read_text().splitlines()
+    require(len(meta) == len(results) == len(unknown), "seven shared-displacement retries")
+    require({row.split()[0] for row in meta} == {row.split()[0] for row in results} == unknown,
+            "same seven unresolved inputs")
+    for row in meta:
+        key, options, _, _, exclusions = row.split()
+        require(inputs[key] == int(options) and int(exclusions) >= 0, "shared retry options")
+    for row in results:
+        _, status, digest = row.split()
+        require(status == "UNKNOWN" and is_digest(digest), "shared retry timeout")
+    return {k for k, status in retry.items() if status == "VERIFIED"}
 
 
 def check_projection(diagonal, hit_keys):
     """Count each key once, preserving multiple reasons for an exclusion."""
-    keys = (ROOT / "nine-five-projection-pilot.keys").read_text().splitlines()
-    require(len(keys) == len(set(keys)) == 48, "pilot keys")
-    pilot = {}
-    for row in (ROOT / "nine-five-projection-pilot.out").read_text().splitlines():
-        key, status, *digests = row.split()
-        require(is_digest(key) and key not in pilot, "unique pilot receipt")
-        require(len(digests) == {"VERIFIED": 2, "UNKNOWN": 1}.get(status), "pilot status")
-        require(all(map(is_digest, digests)), "pilot formula and proof digests")
-        pilot[key] = status
-    require(set(keys) == pilot.keys(), "all pilot cases have receipts")
-    require(Counter(pilot.values()) == {"VERIFIED": 39, "UNKNOWN": 9}, "pilot outcomes")
-
+    pilot = read_results("nine-five-projection-pilot", 39, 9)
+    retry = check_retries(pilot)
     first = read_checkpoint("nine-five-projection-checkpoint.out", diagonal, pilot, 192,
                             (32, 29, 10))
-    evidence = read_checkpoint("nine-five-projection-1001.out", diagonal, pilot, 864,
-                               (41, 27, 12))
-    require(all(set(methods) <= set(evidence.get(k, ())) for k, methods in first.items()),
-            "no lost exclusions across checkpoints")
+    middle = read_checkpoint("nine-five-projection-1001.out", diagonal, pilot, 864,
+                             (41, 27, 12))
+    previous = read_checkpoint("nine-five-projection-1126.out", diagonal, pilot, 986,
+                               (41, 27, 12), unknown=38, retry=retry)
+    evidence = read_checkpoint("nine-five-projection-first-pass.out", diagonal, pilot, 1094,
+                               (43, 27, 12), unknown=79, retry=retry)
+    for old, new in ((first, middle), (middle, previous), (previous, evidence)):
+        require(all(set(methods) <= set(new.get(k, ())) for k, methods in old.items()),
+                "no lost exclusions across checkpoints")
     check_lifts(evidence)
     require(Counter(evidence.get(k) for k, s in pilot.items() if s == "UNKNOWN") ==
-            {None: 7, ("actual",): 2}, "two pilot timeouts covered by independent lifts")
+            {None: 5, ("actual",): 4}, "four pilot timeouts covered by independent lifts")
     require(Counter(first.get(k) for k in hit_keys) == {("pilot",): 3, ("fast",): 1, None: 49},
             "earlier overlap with the original assignment hits")
     extended = check_extension()
-    require(Counter(evidence.get(k) for k in extended) == {("pilot",): 5, ("fast",): 19, None: 71},
+    require(Counter(evidence.get(k) for k in extended) ==
+            {("pilot",): 5, ("fast",): 47, ("retry",): 3, None: 40},
             "overlap with the extended assignment hits")
     key = "813993233b60db70b526063b711ac7395567d2d198665165a4a35d9052167edf"
     require(key in extended and evidence[key] == ("fast",), "reported whole shape already counted")
     print(f"Five labels: {len(evidence)} of 1317 shapes covered, {1317 - len(evidence)} open")
+    return evidence
+
+
+def check_first_pass(panel, evidence, remaining):
+    """Bind each first-pass receipt to one census key and check the open partition."""
+    pilot = read_results("nine-five-projection-pilot", 39, 9)
+    keys = {k for k, (sites, _, _) in panel.items()
+            if remaining[k] and gcd(MODULUS, *sites) in (1, 2) and k not in pilot}
+    fast = read_results("nine-five-fast", 1094, 79, keys=keys)
+    hashes = read_hashes("nine-five-fast.sha256")
+    for name in ("nine-five-fast.meta", "nine-five-fast.out"):
+        require(sha256((ROOT / name).read_bytes()).hexdigest() == hashes[name],
+                f"first-pass digest for {name}")
+    require(sorted(keys) == list(fast), "sorted first-pass results")
+    require({k for k, status in fast.items() if status == "VERIFIED"} ==
+            {k for k, methods in evidence.items() if "fast" in methods},
+            "exact set of first-pass exclusions")
+    retry = set((ROOT / "nine-five-tighten-retry.keys").read_text().splitlines())
+    require(all(fast.get(k, pilot.get(k)) == "UNKNOWN" for k in retry),
+            "only retry unresolved cases")
+    for name, expected in (("nine-five-fast", keys), ("nine-five-projection-pilot", pilot.keys()),
+                           ("nine-five-tighten-retry", retry)):
+        seen = set()
+        for row in (ROOT / f"{name}.meta").read_text().splitlines():
+            key, options, variables, clauses = row.split()
+            require(key in panel and key not in seen, "distinct formula key in the census")
+            # The options table precedes the diagonal and seven-label filters.
+            require(len(panel[key][2]) == int(options) < int(variables) < int(clauses),
+                    "formula dimensions and number of normalized words")
+            seen.add(key)
+        require(seen == expected, f"complete formula table for {name}")
+    for source, cases, count in (("first pass", fast, 76), ("pilot", pilot, 5)):
+        pending = cases.keys() - evidence.keys()
+        require(len(pending) == count and all(cases[k] == "UNKNOWN" for k in pending),
+                f"{source} timeouts still open")
+    require(panel.keys() - evidence.keys() <= fast.keys() | pilot.keys(),
+            "all open keys appeared in a projection run")
+    print("First pass and pilot account for 76 and 5 unresolved shapes respectively")
 
 
 def check_displacements():
@@ -412,8 +655,14 @@ def check():
         "five-complete.sha256", "five-diagonal-closed.out",
         "five-blocks-close.hits", "five-blocks-close.sha256", "row-nine.models",
         "nine-five-projection-checkpoint.out", "nine-five-projection-pilot.keys",
-        "nine-five-projection-pilot.out",
+        "nine-five-projection-pilot.out", "nine-five-projection-pilot.meta",
         "nine-five-projection-1001.out", "six-label-next.hits",
+        "nine-five-projection-1126.out", "nine-five-tighten-retry.keys",
+        "nine-five-tighten-retry.meta", "nine-five-tighten-retry.out",
+        "nine-five-tighten-retry.sha256", "nine-five-projection-first-pass.out",
+        "nine-five-lifts.coupled.closed", "nine-five-lifts.coupled.sha256",
+        "nine-five-lifts.coupled.audit.sha256",
+        "nine-five-shared-retry.meta", "nine-five-shared-retry.out",
         "nine-five-lifts.closed", "nine-five-lifts.interval.closed",
         "nine-five-lifts.open.tsv", "nine-five-lifts.final-receipt",
         "nine-five-lifts.sha256", "nine-five-displacement-pilot.out",
