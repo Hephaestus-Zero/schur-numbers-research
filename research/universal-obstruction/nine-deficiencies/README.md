@@ -91,37 +91,58 @@ The ten-site cap above applies to four available labels.
 
 **EMPIRICALLY VERIFIED, conditional on the same rules and the block
 classification.** The [seven-label test](seven-labels.md) bounds the
-number of good neighbours of any site by seven. It rejects 53 further
-assignments across 53 shapes. Four of those shapes are subsequently
-excluded by the projection tests. The 53 hits count assignments only.
+number of good neighbours of any site by seven. Allowing arbitrary
+steps and requiring only two good labels extends the original 53
+assignment exclusions to [105 on 95 shapes](six-label-next.hits).
+Twenty-four of these shapes have independent exclusions in the
+checkpoint below. Only one shape loses every assignment to this test,
+and its key already occurs in the projected first pass.
 
 **EMPIRICALLY VERIFIED, conditional on the projection, parity, two-good,
 diagonal and five-residue rules, the census and the recorded finite
-checks.** The [combined checkpoint](nine-five-projection-checkpoint.out)
-of 18 December covers **320 of 1,317 shapes** and leaves **997 open**.
+checks.** The [1,001-key checkpoint](nine-five-projection-1001.out)
+of 18 December covers **1,001 of 1,317 shapes** and leaves **316 open**.
+It retains all 320 keys and reasons from the
+[earlier checkpoint](nine-five-projection-checkpoint.out).
 The table counts each shape key once.
 
 | Recorded exclusions | Distinct shapes |
 |---|---:|
 | Diagonal test | 50 |
 | Coset capacity | 7 |
-| Projected pilot only | 29 |
-| Projected first pass | 192 |
-| Ordinary lifts only | 32 |
-| Both projected pilot and ordinary lifts | 10 |
+| Projected pilot only | 27 |
+| Projected first pass | 864 |
+| Ordinary lifts only | 41 |
+| Both projected pilot and ordinary lifts | 12 |
 
 The projected test places a marker on each label, flags colours absent
 from all its lifts and enforces the five-label availability bound.
 The [48 pilot keys](nine-five-projection-pilot.keys) have
 [39 checked LRAT refutations and nine timeouts](nine-five-projection-pilot.out).
-The first pass tests other keys outside the order-26 subgroup.
+Of those nine, two have separate lift exclusions and seven remain open.
+The first pass tests 1,173 other keys outside the order-26 subgroup.
 
-The ordinary-lift test keeps the positions in the subgroup together
-with exterior rows modulo seven, their doubles and both signs.
-It tests exact placements of the two translated copies in six pairs
-of exterior rows up to sign and exchange. For each of 42 shapes all
-six cases have recorded refutations. Of these shapes, ten are also
-among the 39 projected pilot refutations.
+Of the 66 order-26 shapes, 11 fail the diagonal test. The ordinary-lift
+test uses six pairs of exterior rows modulo seven for each of the
+remaining 55 shapes. The audit records 319 checked refutations in 330
+cases. This closes [51 shapes](nine-five-lifts.closed) and leaves
+[11 cases on four shapes](nine-five-lifts.open.tsv). A one-row
+interval argument excludes all remaining distinct-row cases on
+[two further shapes](nine-five-lifts.interval.closed). For the other
+two, `541048f9ea79` and `f082d9121354`, the [five remaining cases](nine-five-lifts.final-receipt)
+timed out. The [hashes](nine-five-lifts.sha256) identify the inputs
+and the supporting audit files.
+
+## Six available labels
+
+**EMPIRICALLY VERIFIED, conditional on the four-majority projection,
+parity and the finite checks.** At nine deficiencies with at most
+three odd, there are 11,448,477 six-label masks up to units. A
+translated intersection of size at least eleven would have nonzero
+displacement because the two classes are disjoint. The 72 units
+modulo 182 partition the 181 nonzero displacements into seven orbits
+represented by 1, 2, 7, 13, 14, 26 and 91. The [pilot](nine-five-displacement-pilot.out)
+with availability at most six left all seven cases unresolved.
 
 ## Ledger replay
 
@@ -140,18 +161,16 @@ rows against the panel and reconstructs the order-26 progression
 shape hash from its seven recorded assignments. It computes coverage
 from the disjoint groups and the archived receipts.
 
-For both mask sizes the checker counts orbits by averaging fixed
-subsets over units modulo 182. For five labels it verifies the totals
-on the 50 fully rejected shapes, enumerates the seven coset shapes
-and checks disjointness using coordinates. The shape hashes depend
-on assignment words, which can change between censuses. The checker
-does not reconstruct the full list of 30,039 assignments or replay
-the reported diagonal rejections. It checks the pilot receipts,
-reconciles the checkpoint by shape key and checks the conditions on
-the 53 recorded gap words. The seven-label program separately solves
-the 72 ordinary restrictions and compares its 24 partial words with
-the independent enumeration. The full projected and ordinary-lift
-proof packets are needed to repeat their proof checks.
+The checker counts mask orbits for four, five and six available labels
+by averaging fixed subsets over units modulo 182. For five labels it
+verifies the totals on the 50 fully rejected shapes, enumerates the
+seven coset shapes and checks disjointness by coordinates. It also
+checks the projected and ordinary-lift key lists, the unresolved
+cases and all 105 seven-label witnesses. The separate seven-label
+program solves 72 ordinary restrictions, compares its 24 control
+words with the independent enumeration and verifies the transfer to
+all 90 noncentral steps. Repeating the projected and ordinary-lift
+proof checks requires their full proof packets.
 
 The [panel](nine-four.panel) gives the shape hash, record count,
 distinct gap-assignment count and eleven coordinates per row. The

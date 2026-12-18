@@ -211,23 +211,145 @@ def check_seven_hits(diagonal_keys):
         require(d in dilations and flip in ("0", "1"), "unit and exchange")
         gaps = {i for i, c in enumerate(word, 1) if c != "0"}
         require(gcd(MODULUS, *gaps) == 2, "order-91 difference subgroup")
-        good = [{i for i, c in enumerate(word, 1) if c == hue} for hue in "12"]
-        if flip == "1":
-            good.reverse()
-        c, other = good
+        good, banned = gap_rules(word)
+        c, other = good[int(flip)], good[1 - int(flip)]
         require({fold(16*d), fold(18*d)} <= c and fold(4*d) in other, "three good rows")
-        # The two-good rule excludes the hue on signed sums in the gap set.
-        for hue, rows in zip(good, ((1, 2, 3), (4, 5, 8, 9)), strict=True):
-            banned = gaps & {fold(x + sign*y) for x in hue for y in hue for sign in (-1, 1)}
-            require({fold(2*d*i) for i in rows} <= banned, "seven palettes")
-            # No word recorded here fails the earlier diagonal rule.
-            for a, b in combinations(sorted(banned), 2):
-                u, v = fold(a+b), b-a
-                if u in banned and v in banned:
-                    require(word[u-1] not in "12" and word[v-1] not in "12", "diagonal overlap")
+        for i, rows in enumerate(((1, 2, 3), (4, 5, 8, 9))):
+            require({fold(2*d*j) for j in rows} <= banned[i ^ int(flip)], "seven palettes")
     require(degrees == {6: 18, 7: 32, 8: 3}, "recorded maximum degrees")
     print(f"Seven-label test: {len(keys)} recorded exclusions, disjoint from the diagonal test")
     return keys
+
+
+def gap_rules(word):
+    """The two good classes and the gaps where each class is forbidden."""
+    gaps = {i for i, c in enumerate(word, 1) if c != "0"}
+    good = [{i for i, c in enumerate(word, 1) if c == hue} for hue in "12"]
+    banned = [gaps & {fold(a + sign*b) for a in hue for b in hue for sign in (-1, 1)}
+              for hue in good]
+    return good, banned
+
+
+def diagonal_rejects(word, banned):
+    for restricted in banned:
+        for a, b in combinations(sorted(restricted), 2):
+            u, v = fold(a+b), b-a
+            if u in restricted and v in restricted and (word[u-1] in "12" or word[v-1] in "12"):
+                return True
+    return False
+
+
+def seven_witness(good, banned):
+    """Return the first applicable grade, folded step and hue exchange."""
+    candidates = []
+    for flip in (0, 1):
+        for r in range(1, ANTIPODE):
+            if fold(2*r) not in good[1-flip] or fold(9*r) not in good[flip]:
+                continue
+            if not all(fold(i*r) in banned[flip] for i in (1, 2, 3)):
+                continue
+            if not all(fold(i*r) in banned[1-flip] for i in (4, 5, 8, 9)):
+                continue
+            if fold(8*r) in good[flip]:
+                grade = 0 if gcd(r, MODULUS) == 2 else 1
+            else:
+                grade = 2
+            candidates.append((grade, r, flip))
+    return min(candidates, default=None)
+
+
+def check_extension():
+    rows = (ROOT / "five-blocks-close.hits").read_text().splitlines()
+    original = {tuple(row.split()[:2]) for row in rows}
+    hits = {}
+    for row in (ROOT / "six-label-next.hits").read_text().splitlines():
+        key, word, grade, step, flip = row.split()
+        require(is_digest(key) and (key, word) not in hits, "unique graded assignment")
+        require(len(word) == 91 and set(word) <= set("01245"), "extended gap alphabet")
+        witness = (int(grade), int(step), int(flip))
+        good, banned = gap_rules(word)
+        require(not diagonal_rejects(word, banned), "diagonal overlap")
+        require(seven_witness(good, banned) == witness, "first applicable seven-label test")
+        hits[key, word] = witness[0]
+    require(Counter(hits.values()) == {0: 53, 1: 42, 2: 10}, "seven-label grades")
+    require({kw for kw, g in hits.items() if g == 0} == original, "original 53 assignments")
+    keys = {k for k, _ in hits}
+    require(len(keys) == 95, "distinct shapes touched by the seven-label rule")
+    print(f"All steps: {len(hits)} assignment exclusions on {len(keys)} shape keys")
+    return keys
+
+
+def read_checkpoint(name, diagonal, pilot, fast, counts):
+    ordinary, projected, shared = counts
+    lines = (ROOT / name).read_text().splitlines()
+    require(lines[0] == "pilot ('UNKNOWN', 9) ('VERIFIED', 39)", "pilot header")
+    require(lines[1] == f"fast ('VERIFIED', {fast})", "first-pass header")
+    summary = lines[2].split()
+    evidence = {}
+    for line in lines[3:]:
+        key, *methods = line.split()
+        require(is_digest(key) and key not in evidence, "unique checkpoint key")
+        evidence[key] = tuple(methods)
+    require(
+        Counter(evidence.values()) == {
+            ("diagonal",): 50, ("coset",): 7, ("actual",): ordinary,
+            ("pilot",): projected, ("actual", "pilot"): shared, ("fast",): fast,
+        },
+        "disjoint method counts",
+    )
+    require({k for k, m in evidence.items() if "diagonal" in m} == diagonal, "diagonal keys")
+    require(
+        {k for k, m in evidence.items() if "pilot" in m} ==
+        {k for k, status in pilot.items() if status == "VERIFIED"},
+        "verified pilot keys",
+    )
+    overlap = sum(len(methods) - 1 for methods in evidence.values())
+    covered = len(evidence)
+    require(
+        summary == ["checked", str(covered), "open", str(1317 - covered), "overlap", str(overlap)],
+        "projection checkpoint totals",
+    )
+    require(list(evidence) == sorted(evidence), "sorted checkpoint")
+    require(all(k not in pilot for k, m in evidence.items() if "fast" in m), "pilot partition")
+    return evidence
+
+
+def check_lifts(evidence):
+    digests = read_hashes("nine-five-lifts.sha256")
+    census = read_hashes("five-complete.sha256")
+    for f in ("five-complete.census", "five-complete.patterns", "five-complete.diagonal"):
+        require(digests[f] == census[f], "lift census hashes")
+    for local, original in (("closed", "exact.closed"), ("open.tsv", "exact.open.tsv")):
+        digest = sha256((ROOT / f"nine-five-lifts.{local}").read_bytes()).hexdigest()
+        require(digests[f"actual-lifts-full/{original}"] == digest, "lift key list hashes")
+
+    exact = (ROOT / "nine-five-lifts.closed").read_text().split()
+    extra = (ROOT / "nine-five-lifts.interval.closed").read_text().split()
+    require(len(exact) == 51 and len(extra) == 2, "exact and interval lift counts")
+    actual = {k for k, methods in evidence.items() if "actual" in methods}
+    require(set(exact + extra) == actual and len(actual) == 53, "distinct ordinary lifts")
+    pending = {}
+    for line in (ROOT / "nine-five-lifts.open.tsv").read_text().splitlines():
+        key, pairs = line.split()
+        require(is_digest(key) and key not in pending, "unique unresolved exact lift")
+        pending[key] = pairs.split(",")
+        require(set(pending[key]) <= {"1-2", "1-3", "2-3"}, "distinct exterior rows")
+        require(len(pending[key]) == len(set(pending[key])), "distinct pending cases")
+    require(len(pending) == 4 and not set(exact) & pending.keys(), "55 post-diagonal keys")
+    require(sum(map(len, pending.values())) == 11, "319 of 330 exact cases recorded")
+    require(set(extra) <= pending.keys(), "interval closures refine the exact cases")
+    left = pending.keys() - set(extra)
+    require(not left & evidence.keys(), "two open shapes at the 1001 checkpoint")
+    expected = {(k[:12], p) for k in left for p in pending[k]}
+    recorded = []
+    for row in (ROOT / "nine-five-lifts.final-receipt").read_text().splitlines():
+        if " UNKNOWN " in row:
+            match = fullmatch(r"actual-lifts-full/exact-reduced/([a-f0-9]{12})\.out:"
+                              r"joint-([123]-[123]) UNKNOWN [0-9.]+s -", row)
+            require(match is not None, "valid timeout receipt")
+            recorded.append(match.groups())
+    require(len(recorded) == len(expected) == 5 and set(recorded) == expected,
+            "five unresolved exact cases after the interval check")
 
 
 def check_projection(diagonal, hit_keys):
@@ -244,38 +366,40 @@ def check_projection(diagonal, hit_keys):
     require(set(keys) == pilot.keys(), "all pilot cases have receipts")
     require(Counter(pilot.values()) == {"VERIFIED": 39, "UNKNOWN": 9}, "pilot outcomes")
 
-    lines = (ROOT / "nine-five-projection-checkpoint.out").read_text().splitlines()
-    summary = lines[2].split()
-    evidence = {}
-    for line in lines[3:]:
-        key, *methods = line.split()
-        require(is_digest(key) and key not in evidence, "unique checkpoint key")
-        evidence[key] = tuple(methods)
-    require(
-        Counter(evidence.values()) == {
-            ("diagonal",): 50, ("coset",): 7, ("actual",): 32,
-            ("pilot",): 29, ("actual", "pilot"): 10, ("fast",): 192,
-        },
-        "disjoint method counts",
-    )
-    require({k for k, m in evidence.items() if "diagonal" in m} == diagonal, "diagonal keys")
-    require(
-        {k for k, m in evidence.items() if "pilot" in m} ==
-        {k for k, status in pilot.items() if status == "VERIFIED"},
-        "verified pilot keys",
-    )
-    overlap = sum(len(methods) - 1 for methods in evidence.values())
-    covered = len(evidence)
-    require(
-        summary == ["checked", str(covered), "open", str(1317 - covered), "overlap", str(overlap)],
-        "projection checkpoint totals",
-    )
-    require(
-        Counter(evidence[k] for k in hit_keys & evidence.keys()) ==
-        {("pilot",): 3, ("fast",): 1},
-        "separate shape exclusions among assignment hits",
-    )
-    print(f"Five labels: {covered} of 1317 shapes covered, {1317 - covered} open")
+    first = read_checkpoint("nine-five-projection-checkpoint.out", diagonal, pilot, 192,
+                            (32, 29, 10))
+    evidence = read_checkpoint("nine-five-projection-1001.out", diagonal, pilot, 864,
+                               (41, 27, 12))
+    require(all(set(methods) <= set(evidence.get(k, ())) for k, methods in first.items()),
+            "no lost exclusions across checkpoints")
+    check_lifts(evidence)
+    require(Counter(evidence.get(k) for k, s in pilot.items() if s == "UNKNOWN") ==
+            {None: 7, ("actual",): 2}, "two pilot timeouts covered by independent lifts")
+    require(Counter(first.get(k) for k in hit_keys) == {("pilot",): 3, ("fast",): 1, None: 49},
+            "earlier overlap with the original assignment hits")
+    extended = check_extension()
+    require(Counter(evidence.get(k) for k in extended) == {("pilot",): 5, ("fast",): 19, None: 71},
+            "overlap with the extended assignment hits")
+    key = "813993233b60db70b526063b711ac7395567d2d198665165a4a35d9052167edf"
+    require(key in extended and evidence[key] == ("fast",), "reported whole shape already counted")
+    print(f"Five labels: {len(evidence)} of 1317 shapes covered, {1317 - len(evidence)} open")
+
+
+def check_displacements():
+    expected = {1, 2, 7, 13, 14, 26, 91}
+    orbits = {g: {g*u % MODULUS for u in UNITS} for g in expected}
+    require(all(t in orbits[gcd(t, MODULUS)] for t in range(1, MODULUS)),
+            "seven displacement representatives under multiplication by units")
+    require(sum(map(len, orbits.values())) == MODULUS - 1, "disjoint displacement orbits")
+    rows = (ROOT / "nine-five-displacement-pilot.out").read_text().splitlines()
+    keys = set()
+    for row in rows:
+        key, result, digest = row.split()
+        require(is_digest(key) and is_digest(digest) and result == "UNKNOWN", "displacement pilot")
+        keys.add(key)
+    require(len(rows) == len(keys) == 7, "seven distinct displacement timeouts")
+    require(mask_orbits(6) == 11_448_477, "six-label masks")
+    print("Six labels: 7 displacement cases, all unresolved by the pilot")
 
 
 def check():
@@ -289,6 +413,10 @@ def check():
         "five-blocks-close.hits", "five-blocks-close.sha256", "row-nine.models",
         "nine-five-projection-checkpoint.out", "nine-five-projection-pilot.keys",
         "nine-five-projection-pilot.out",
+        "nine-five-projection-1001.out", "six-label-next.hits",
+        "nine-five-lifts.closed", "nine-five-lifts.interval.closed",
+        "nine-five-lifts.open.tsv", "nine-five-lifts.final-receipt",
+        "nine-five-lifts.sha256", "nine-five-displacement-pilot.out",
         *individual_receipts, *shape_receipts,
     )
     for name in copies:
@@ -417,6 +545,7 @@ def check():
         print(f"{len(keys):2}  {label}")
     print(f"{len(covered)} of {len(panel)} covered in the audit")
     check_five_labels({panel[key] for key in by_order[13] | by_order[14]})
+    check_displacements()
 
 
 if __name__ == "__main__":

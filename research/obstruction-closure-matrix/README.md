@@ -177,19 +177,23 @@ available labels therefore has at most ten sites in its intersection.
 census.** At nine noncentral deficiencies with at most three odd and
 exactly five available labels, the
 [five-label ledger](../universal-obstruction/nine-deficiencies/README.md#five-available-labels)
-accounts for **320 of 1,317** eleven-site shapes. The diagonal and
+accounts for **1,001 of 1,317** eleven-site shapes. The diagonal and
 coset tests cover 57, the projected pilot 39, the projected first
-pass 192 and the ordinary-lift checks 42. Ten pilot keys also have
-ordinary-lift exclusions. The other 997 and the
-[higher availability cases](../universal-obstruction/projection-182.md)
-remain open.
+pass 864 and the ordinary-lift checks 53. Twelve keys have both
+pilot and ordinary-lift exclusions. At this checkpoint **316 remain
+open**, including two order-26 shapes. The
+[six-label pilot](../universal-obstruction/nine-deficiencies/README.md#six-available-labels)
+left all seven displacement cases unresolved.
+[Higher availability cases](../universal-obstruction/projection-182.md)
+also remain open.
 
 **EMPIRICALLY VERIFIED, conditional on the same rules and the four-site
 block classification.** In this five-label case each site has at most
 seven good neighbours. The [seven-label check](../universal-obstruction/nine-deficiencies/seven-labels.md)
-works with majority on just halved rows 2 and 9. The original test
-eliminated 53 gap assignments across 53 shapes. Those are individual
-assignments and add no shape exclusions to the total.
+works for arbitrary noncentral steps with majority required only on
+multiples 2 and 9. It eliminates 105 gap assignments on 95 shapes.
+The one shape losing all its assignments is already counted in the
+projected first pass.
 
 **PROVEN (Lean), conditional on w(182) = L or w(364) = L.**
 Any eleven distinct sites in translates of two distinct majority classes

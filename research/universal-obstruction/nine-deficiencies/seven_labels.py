@@ -1,4 +1,4 @@
-"""Replay the seven-label restriction using ordinary sums, including doubles."""
+"""Replay the seven-label restriction and verify transfer to every step."""
 
 from collections import Counter
 from itertools import combinations_with_replacement, product
@@ -14,6 +14,11 @@ def hue(row):
     return D if row <= 3 else C
 
 
+def row_pairs(step, period, row):
+    residue = row * step % period
+    return [(x, 3 * period - x) for x in range(residue, 3 * period, period)]
+
+
 def restricted_words(d, order, omit=None, required=(9,)):
     """Generate solutions with the specified majorities, possibly with duplicates."""
     # Sites remain ordinary positive integers. Only residue labels are scaled.
@@ -22,8 +27,7 @@ def restricted_words(d, order, omit=None, required=(9,)):
     for r in ROWS:
         if r == omit:
             continue
-        side = [(r * d) % 91 + 91 * j for j in range(3)]
-        pairs[r] = [(x, 273 - x) for x in side]
+        pairs[r] = row_pairs(d, 91, r)
         for x, y in pairs[r]:
             if x in domains or y in domains:
                 raise ValueError("overlap between rows")
@@ -105,6 +109,50 @@ def verify_word(d, order, word, omit=None):
     return matched, occurrences
 
 
+def verify_pullbacks():
+    """Check that actual words pull back to checked generic restrictions."""
+    representatives = {}
+    for k in DILATIONS:
+        representatives.setdefault(tuple(row * k // 91 for row in ROWS), k)
+
+    step_orders = Counter()
+    for d in range(1, 91):
+        floors = tuple(row * d // 182 for row in ROWS)
+        if floors not in representatives:
+            raise ValueError(f"no generic representative for step {d}")
+        k = representatives[floors]
+        image = {91: 182, 182: 364, 273: 546}
+        for row, floor in zip(ROWS, floors, strict=True):
+            mapped_pairs = set()
+            for height, (x, y) in enumerate(row_pairs(k, 91, row)):
+                target = row * d + 182 * (height - floor)
+                reflection = 546 - target
+                image[x], image[y] = target, reflection
+                mapped_pairs.add(tuple(sorted((target, reflection))))
+
+            residues = {row * d % 182, -row * d % 182}
+            if residues & {0, 91}:
+                raise ValueError(f"special residue in row {row} at step {d}")
+            actual_pairs = {
+                (z, 546 - z) for z in range(1, 273) if z % 182 in residues
+            }
+            if len(actual_pairs) != 3 or mapped_pairs != actual_pairs:
+                raise ValueError(f"incorrect reflection pairs in row {row} at step {d}")
+
+        # The images may coincide across different rows. Every source sum must
+        # still map to an ordinary sum in the actual restriction.
+        if len(image) != 45:
+            raise ValueError(f"incorrect generic domain at step {d}")
+        for x, y in combinations_with_replacement(image, 2):
+            if x + y in image and image[x] + image[y] != image[x + y]:
+                raise ValueError(f"sum {x} + {y} failed to map at step {d}")
+        step_orders[182 // gcd(d, 182)] += 1
+
+    if step_orders != {7: 3, 13: 6, 14: 3, 26: 6, 91: 36, 182: 36}:
+        raise ValueError(f"incorrect coverage by step order: {step_orders}")
+    return sum(step_orders.values())
+
+
 def check():
     if len(DILATIONS) != 36:
         raise ValueError("wrong number of units modulo sign")
@@ -143,7 +191,9 @@ def check():
     if len(rows) != 24 or recorded != models:
         raise ValueError("disagreement with the independent SAT enumeration")
     print("Row 9 majority alone: 24 partial words, all at d=22 with v(91)=L")
-    print("Rows 2 and 9 good: no partial word in 72 cases")
+    print("Rows 2 and 9 good: no partial word in 72 generic cases")
+    steps = verify_pullbacks()
+    print(f"Rows 2 and 9 good: all {steps} folded steps 1 through 90 excluded in both orders")
 
 
 if __name__ == "__main__":

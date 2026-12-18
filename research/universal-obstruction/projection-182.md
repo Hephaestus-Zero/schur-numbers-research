@@ -87,8 +87,8 @@ after the anchor test and none after movement (task 155).
 | Available labels for the pair | Required size of X | Status |
 |---:|---:|---|
 | 4 | ≥ 11 | Excluded subject to the four-label checks below |
-| 5 | ≥ 11 | [320 of 1,317 shapes covered](nine-deficiencies/README.md#five-available-labels) |
-| 6 | ≥ 11 | Open |
+| 5 | ≥ 11 | [1,001 of 1,317 shapes covered](nine-deficiencies/README.md#five-available-labels) |
+| 6 | ≥ 11 | [All seven displacement cases open](nine-deficiencies/README.md#six-available-labels) |
 | 7 | ≥ 12 | Open |
 | 8 | ≥ 14 | Open |
 | 9 | ≥ 15 | Open |
@@ -120,14 +120,14 @@ census and the solver proofs requires the original audit artifacts.
 **EMPIRICALLY VERIFIED, conditional on the same rules and the five-label
 census.** With exactly five available labels, the diagonal and coset
 checks cover 57 shapes. The projected pilot covers 39 and the first
-pass covers 192 others. Ordinary lifts exclude 42, including ten of
-the pilot shapes. The [five-label ledger](nine-deficiencies/README.md#five-available-labels)
-therefore leaves 997 shapes open. Larger availability and larger
+pass covers 864 others. Ordinary lifts exclude 53, including twelve
+of the pilot shapes. The [five-label ledger](nine-deficiencies/README.md#five-available-labels)
+therefore leaves 316 shapes open. Larger availability and larger
 deficiency counts remain open.
 
 **EMPIRICALLY VERIFIED, conditional on the projection rules and block
 classification.** Each site in the five-label case has at most seven
 good neighbours. The [seven-label restriction](nine-deficiencies/seven-labels.md)
-excludes the remaining arrangement with eight. Its ordinary lift
-calculation needs majority on halved rows 2 and 9 only. Row 8 still
-has a three-colour palette.
+excludes the remaining arrangement with eight. The calculation uses
+majorities on multiples 2 and 9 and works for any noncentral step.
+It still requires the palette on multiple 8.
