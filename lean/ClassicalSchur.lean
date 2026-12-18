@@ -27,6 +27,7 @@ import ClassicalSchur.DestinationProjection182
 import ClassicalSchur.RainbowColumns182
 import ClassicalSchur.ElevenExceptionalEdges
 import ClassicalSchur.ElevenProjection182
+import ClassicalSchur.SevenRestrictedMultiples
 import ClassicalSchur.SubgroupSelector182
 import ClassicalSchur.StepBall
 import ClassicalSchur.SubgroupCycleBounds
