@@ -20,11 +20,16 @@ run_cmd do
   for n in #[``unique_row, ``unique_first546_row, ``proper_first546,
       ``no_proper_long_word_of_row_exclusions, ``no_atMostThree, ``no_outside18,
       ``BlueprintS6.no_sevenPair_of_bounds, ``BlueprintS6.no_sevenPair,
-      ``BlueprintS6.exists_schurColoring545,
+      ``BlueprintS6.exists_schurColoring545, ``schurNumber_six_lower,
+      ``schurNumber_le_iff_noProper_succ, ``noFive_iff_schurNumber_le,
+      ``schurNumber_six_of_bounds,
       ``BlueprintS6.no_proper546_of_rows, ``schurNumber_six_of_rows,
       ``BlueprintS6.no_proper546_of_obligations, ``schurNumber_six_of_obligations,
       ``SchurSixClaims.ObstructionClosure546.unique_row,
       ``SchurSixClaims.BlueprintS6.exists_schurColoring545,
+      ``SchurSixClaims.schurNumber_six_lower,
+      ``SchurSixClaims.noFive_iff_schurNumber_le,
+      ``SchurSixClaims.schurNumber_six_of_bounds,
       ``SchurSixClaims.schurNumber_six_of_rows,
       ``SchurSixClaims.schurNumber_six_of_obligations] do
     let axioms ← collectAxioms n

@@ -8,9 +8,9 @@ import SchurSixSpec
 /-!
 # Comparator statements for the sixth Schur number
 
-The first target asks for S(6) = 545 with no hypotheses. The other four
-check row coverage, the lower bound and the implications from the six
-remaining exclusions with Ramsey bounds at 62 and 60.
+The first target asks for S(6) = 545 with no hypotheses. The remaining targets
+check row coverage, both forms of the lower bound, the five-colour premise,
+and the implications from the six exclusions at Ramsey thresholds 62 and 60.
 -/
 
 namespace SchurSixClaims
@@ -33,6 +33,17 @@ theorem exists_schurColoring545 : ∃ c : ℕ → Fin 6, SchurColoring 545 c := 
   sorry
 
 end BlueprintS6
+
+theorem schurNumber_six_lower : 545 ≤ schurNumber 6 := by
+  sorry
+
+theorem noFive_iff_schurNumber_le : MixedPairCore.NoFive ↔ schurNumber 5 ≤ 160 := by
+  sorry
+
+theorem schurNumber_six_of_bounds (hfive : schurNumber 5 ≤ 160)
+    (hfour62 : TriangleRamsey 4 62) (hrows : BlueprintS6.RemainingRows) :
+    schurNumber 6 = 545 := by
+  sorry
 
 theorem schurNumber_six_of_rows (hfive : MixedPairCore.NoFive)
     (hfour62 : TriangleRamsey 4 62) (hrows : BlueprintS6.RemainingRows) :

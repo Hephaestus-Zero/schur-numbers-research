@@ -9,8 +9,8 @@ import ClassicalSchur.BlueprintS6
 /-!
 # S(6) Comparator solution
 
-The equality uses the project's top-level theorem directly. The other
-four proofs do not use any of the open blueprint inputs.
+The equality uses the project's top-level theorem directly. The seven
+closure proofs are independent of all open blueprint inputs.
 -/
 
 namespace SchurSixClaims
@@ -66,6 +66,17 @@ end BlueprintS6
 
 private theorem toRows (h : BlueprintS6.RemainingRows) : ClassicalSchur.BlueprintS6.RemainingRows :=
   ⟨h.initial13, h.sevenLast, h.signature905, h.otherSignatures, h.exactlyFive, h.sixTo272⟩
+
+theorem schurNumber_six_lower : 545 ≤ schurNumber 6 :=
+  ClassicalSchur.schurNumber_six_lower
+
+theorem noFive_iff_schurNumber_le : MixedPairCore.NoFive ↔ schurNumber 5 ≤ 160 :=
+  ClassicalSchur.noFive_iff_schurNumber_le
+
+theorem schurNumber_six_of_bounds (hfive : schurNumber 5 ≤ 160)
+    (hfour62 : TriangleRamsey 4 62) (hrows : BlueprintS6.RemainingRows) :
+    schurNumber 6 = 545 :=
+  ClassicalSchur.schurNumber_six_of_bounds hfive hfour62 (toRows hrows)
 
 theorem schurNumber_six_of_rows (hfive : MixedPairCore.NoFive)
     (hfour62 : TriangleRamsey 4 62) (hrows : BlueprintS6.RemainingRows) :

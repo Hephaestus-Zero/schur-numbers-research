@@ -128,21 +128,47 @@ theorem exists_schurColoring545 : ∃ c : ℕ → Fin 6, SchurColoring 545 c := 
 
 end BlueprintS6
 
+/-- An upper bound on the supremum can be tested at the next interval.
+This includes doubled summands and works also for the empty palette. -/
+theorem schurNumber_le_iff_noProper_succ (k n : ℕ) :
+    schurNumber k ≤ n ↔ ∀ c : ℕ → Fin k, ¬ MixedPairCore.Proper (n + 1) c := by
+  constructor
+  · intro h c hc
+    have hcol : SchurColoring (n + 1) c := by
+      intro x y hx hy hxy h₁ h₂
+      exact hc x y hx hy hxy ⟨h₁, h₁.symm.trans h₂.symm⟩
+    have hle : n + 1 ≤ schurNumber k :=
+      le_csSup (bddAbove_schurColoring k) ⟨c, hcol⟩
+    exact Nat.not_succ_le_self n (hle.trans h)
+  · intro h
+    apply csSup_le'
+    rintro m ⟨c, hc⟩
+    by_contra hm
+    have hnext := hc.mono (show n + 1 ≤ m by omega)
+    apply h c
+    intro x y hx hy hxy hmono
+    exact hnext x y hx hy hxy hmono.1 (hmono.1.trans hmono.2).symm
+
+/-- The first blueprint input expressed as a bound on the fifth Schur number. -/
+theorem noFive_iff_schurNumber_le : MixedPairCore.NoFive ↔ schurNumber 5 ≤ 160 :=
+  (schurNumber_le_iff_noProper_succ 5 160).symm
+
+/-- The certified 545-colouring gives an unconditional numerical lower bound. -/
+theorem schurNumber_six_lower : 545 ≤ schurNumber 6 :=
+  le_csSup (bddAbove_schurColoring 6) BlueprintS6.exists_schurColoring545
+
 /-- The equality once the six rows are excluded, using the Ramsey bound at 62. -/
 theorem schurNumber_six_of_rows (hfive : MixedPairCore.NoFive)
     (hfour62 : TriangleRamsey 4 62) (hrows : BlueprintS6.RemainingRows) :
     schurNumber 6 = 545 := by
-  unfold schurNumber
-  apply le_antisymm
-  · refine csSup_le ⟨545, BlueprintS6.exists_schurColoring545⟩ ?_
-    intro N hN
-    obtain ⟨c, hc⟩ := hN
-    by_contra hle
-    have h546 := hc.mono (show 546 ≤ N by omega)
-    apply BlueprintS6.no_proper546_of_rows hfive hfour62 hrows c
-    intro x y hx hy hxy hmono
-    exact h546 x y hx hy hxy hmono.1 (hmono.1.trans hmono.2).symm
-  · exact le_csSup (bddAbove_schurColoring 6) BlueprintS6.exists_schurColoring545
+  refine le_antisymm ((schurNumber_le_iff_noProper_succ 6 545).mpr ?_) schurNumber_six_lower
+  exact BlueprintS6.no_proper546_of_rows hfive hfour62 hrows
+
+/-- The same six-row implication with the numerical five-colour bound. -/
+theorem schurNumber_six_of_bounds (hfive : schurNumber 5 ≤ 160)
+    (hfour62 : TriangleRamsey 4 62) (hrows : BlueprintS6.RemainingRows) :
+    schurNumber 6 = 545 :=
+  schurNumber_six_of_rows (noFive_iff_schurNumber_le.mpr hfive) hfour62 hrows
 
 /-- The assembly of the S(6) proof from the eight open inputs. -/
 theorem schurNumber_six_of_obligations (hfive : MixedPairCore.NoFive)

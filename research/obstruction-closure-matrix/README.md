@@ -37,6 +37,12 @@ records. The [public Lean blueprint](../../lean/ClassicalSchur/BlueprintS6.lean)
 has eight open obligations, consisting of the five-colour input,
 R₄(3) ≤ 60, and six remaining split-row exclusions.
 
+**PROVEN (Lean).** The [numerical bounds](../../lean/ClassicalSchur/SixClosure.lean)
+include `schurNumber_six_lower`, giving 545 ≤ S(6). The theorem
+`noFive_iff_schurNumber_le` proves both directions between S(5) ≤ 160
+and the absence of a proper five-colouring through 161. The five-colour
+bound itself remains an input.
+
 **PROVEN (Lean), conditional on those eight inputs.**
 [`schurNumber_six_of_obligations`](../../lean/ClassicalSchur/SixClosure.lean)
 combines the nine rows with the 545 construction. The [Comparator
@@ -53,7 +59,7 @@ The internal proof of that group is public here as
 Its only bound inputs are `NoFive` and `TriangleRamsey 4 62`.
 The blueprint still invokes 60 in the three open rows `sevenLast`,
 `signature905` and `otherSignatures`. [Comparator](../../lean/comparator/six/README.md)
-checks both conditional statements separately.
+also checks `schurNumber_six_of_bounds` with S(5) ≤ 160 directly.
 
 ## What would settle the question
 

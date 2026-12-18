@@ -10,8 +10,8 @@
 spine rooted at: ClassicalSchur.schurNumber_six
 (this is a [publish] target_symbol — the claim being gated)
 approved axioms: core
-open: 10/642 node(s)
-spine source: 9786 line(s) of lean across 642 decl(s)
+open: 10/644 node(s)
+spine source: 9801 line(s) of lean across 644 decl(s)
 
 open obligations (8):
   💧 ClassicalSchur.BlueprintS6.noFive  [sorry]
@@ -60,10 +60,10 @@ open obligations (8):
 
 unimported files (25 file(s), 185 symbol(s), 8 sorry — never reached by any lake import chain) — --full to list
 
-comparator packages exempt from the off-spine checks: 13 declaration(s), 5 sorry, in 2 file(s) (the challenge and solution modules of comparator/six/config.json)
+comparator packages exempt from the off-spine checks: 19 declaration(s), 8 sorry, in 2 file(s) (the challenge and solution modules of comparator/six/config.json)
 
-name collisions: 6 fully-qualified name(s) declared in ≥2 files
-⚠  off-spine / identical-copy collisions (6):
+name collisions: 9 fully-qualified name(s) declared in ≥2 files
+⚠  off-spine / identical-copy collisions (9):
   ⚠ ClassicalSchur.Locked545.check  (2 distinct bodies across 2 files)
        ClassicalSchur/LockedCovers545.lean
        ClassicalSchur/LockedEdit545.lean
@@ -73,7 +73,16 @@ name collisions: 6 fully-qualified name(s) declared in ≥2 files
   ⚠ SchurSixClaims.ObstructionClosure546.unique_row  (2 distinct bodies across 2 files)
        comparator/six/SchurSixChallenge.lean
        comparator/six/SchurSixSolution.lean
+  ⚠ SchurSixClaims.noFive_iff_schurNumber_le  (2 distinct bodies across 2 files)
+       comparator/six/SchurSixChallenge.lean
+       comparator/six/SchurSixSolution.lean
   ⚠ SchurSixClaims.schurNumber_six  (2 distinct bodies across 2 files)
+       comparator/six/SchurSixChallenge.lean
+       comparator/six/SchurSixSolution.lean
+  ⚠ SchurSixClaims.schurNumber_six_lower  (2 distinct bodies across 2 files)
+       comparator/six/SchurSixChallenge.lean
+       comparator/six/SchurSixSolution.lean
+  ⚠ SchurSixClaims.schurNumber_six_of_bounds  (2 distinct bodies across 2 files)
        comparator/six/SchurSixChallenge.lean
        comparator/six/SchurSixSolution.lean
   ⚠ SchurSixClaims.schurNumber_six_of_obligations  (2 distinct bodies across 2 files)

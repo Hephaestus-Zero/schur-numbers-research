@@ -8,6 +8,12 @@ Comparator declaration `SchurSixClaims.schurNumber_six` by applying
 directly. The separate namespace keeps the challenge's placeholders
 out of the project's proof graph.
 
+**PROVEN (Lean).** [The numerical lower bound](../../ClassicalSchur/SixClosure.lean)
+is 545 ≤ S(6). For any k and n, S(k) ≤ n rules out a proper
+k-colouring through n + 1. Conversely, ruling out that interval
+gives the numerical upper bound by restriction. This identifies
+`NoFive` with S(5) ≤ 160 and leaves the five-colour input open.
+
 **PROVEN (Lean), conditional on the two bounds and six exclusions
 below.** [`schurNumber_six_of_obligations`](../../ClassicalSchur/SixClosure.lean)
 assembles the upper and lower bounds. The unconditional theorem applies
@@ -41,10 +47,13 @@ lake comparator --config comparator/six/closure.json
 lake comparator --config comparator/six/config.json
 ```
 
-* [`closure.json`](closure.json) requires the proper 545-colouring,
-  unique row for every word through 546, and the conditional equality
-  at each Ramsey threshold. All four must pass. The solution compares
-  the independently declared rows and the rows in the public proof.
+* [`closure.json`](closure.json) requires seven successes. It checks
+  the unique row for every word through 546, the proper 545-colouring,
+  545 ≤ S(6), the five-colour premise in both directions, and three
+  conditional equalities. At the Ramsey threshold 62 it checks
+  both `NoFive` and S(5) ≤ 160 as inputs. At 60 it checks the
+  blueprint implication. The solution compares the independently
+  declared rows with the rows in the public proof.
 * [`config.json`](config.json) requires the unconditional equality.
   While its proof depends on `sorryAx`, expect a rejection. Both
   configurations permit only `propext`, `Quot.sound` and `Classical.choice`.

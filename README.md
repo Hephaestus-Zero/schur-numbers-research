@@ -36,7 +36,8 @@ forced-endpoint restriction to narrow the listed-row obligations.
 The [S(6) Comparator checks](lean/comparator/six/README.md) separate the
 conditional proof from the unconditional equality. On pushes to main
 and pull requests affecting Lean, [CI](.github/workflows/six-comparator.yml)
-requires the lower bound, unique row and both conditional proofs to pass.
+requires seven checks covering the lower bound, the unique row, the
+five-colour premise and the conditional equalities at both Ramsey thresholds.
 It reports the equality as open while the eight inputs are unfinished.
 The manual workflow requires full acceptance by default. The separate
 [538 Comparator configuration](lean/comparator.json) remains available

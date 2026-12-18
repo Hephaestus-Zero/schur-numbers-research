@@ -83,6 +83,15 @@ class ReportTests(unittest.TestCase):
                     with self.assertRaisesRegex(ReportError, field):
                         validate(lake_report(config=config), 0, closure=True)
 
+    def test_every_strict_target_is_required(self):
+        config = checked_in_config("closure.json")
+        for index, name in enumerate(config["theorem_names"]):
+            with self.subTest(name=name):
+                altered = checked_in_config("closure.json")
+                del altered["theorem_names"][index]
+                with self.assertRaisesRegex(ReportError, "theorem_names"):
+                    validate(lake_report(config=altered), 0, closure=True)
+
     def test_statement_mismatch(self):
         report = lake_report(open_proof=True)
         report["report"]["compare_statements"] = string_step("failure", "Different type")
@@ -195,7 +204,7 @@ class CliTests(unittest.TestCase):
         accepted = lake_report(config=config)
         result, summary = self.run_gate(json.dumps(accepted), 0, "--closure")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Lake comparator accepted all 4 S(6) closure targets.", result.stdout)
+        self.assertIn("Lake comparator accepted all 7 S(6) closure targets.", result.stdout)
         self.assertEqual(summary, "")
 
         rejected = lake_report(open_proof=True, config=config)
