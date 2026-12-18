@@ -24,7 +24,9 @@ jobs:
       - name: Test the obstruction-closure axiom checker
         run: python3 -B -m unittest discover -s lean -p 'test_check_obstruction_closure_axioms.py'
       - name: Check the recorded four-label and five-label coverage
-        run: python3 -I -B research/universal-obstruction/nine-deficiencies/check.py
+        run: |
+          python3 -I -B research/universal-obstruction/nine-deficiencies/check.py
+          python3 -I -B research/universal-obstruction/nine-deficiencies/seven_labels.py
       # Check the closure before building unrelated parts of the library.
       # This target also builds any new imports of the audit module.
       - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9

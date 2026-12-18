@@ -175,12 +175,21 @@ available labels therefore has at most ten sites in its intersection.
 
 **EMPIRICALLY VERIFIED, conditional on the same rules and the five-label
 census.** At nine noncentral deficiencies with at most three odd and
-exactly five available labels, 50 eleven-site shapes fail the diagonal
-test and seven more fail the coset bound. The
+exactly five available labels, the
 [five-label ledger](../universal-obstruction/nine-deficiencies/README.md#five-available-labels)
-accounts for 57 of 1,317 shapes. The other 1,260 and the
+accounts for **320 of 1,317** eleven-site shapes. The diagonal and
+coset tests cover 57, the projected pilot 39, the projected first
+pass 192 and the ordinary-lift checks 42. Ten pilot keys also have
+ordinary-lift exclusions. The other 997 and the
 [higher availability cases](../universal-obstruction/projection-182.md)
 remain open.
+
+**EMPIRICALLY VERIFIED, conditional on the same rules and the four-site
+block classification.** In this five-label case each site has at most
+seven good neighbours. The [seven-label check](../universal-obstruction/nine-deficiencies/seven-labels.md)
+works with majority on just halved rows 2 and 9. The original test
+eliminated 53 gap assignments across 53 shapes. Those are individual
+assignments and add no shape exclusions to the total.
 
 **PROVEN (Lean), conditional on w(182) = L or w(364) = L.**
 Any eleven distinct sites in translates of two distinct majority classes

@@ -86,8 +86,42 @@ census. In [50 shapes](five-diagonal-closed.out) all assignments are
 rejected. Those shapes account for 80 of the 382 rejections. The seven
 shapes in cosets of order 13 or 14 are disjoint from the 50. The coset
 argument uses the deficiency budget and five-residue bound and works
-for any number of available labels. This accounts for 57 shapes and
-leaves 1,260 open. The ten-site cap above applies to four available labels.
+for any number of available labels. These two tests cover 57 shapes.
+The ten-site cap above applies to four available labels.
+
+**EMPIRICALLY VERIFIED, conditional on the same rules and the block
+classification.** The [seven-label test](seven-labels.md) bounds the
+number of good neighbours of any site by seven. It rejects 53 further
+assignments across 53 shapes. Four of those shapes are subsequently
+excluded by the projection tests. The 53 hits count assignments only.
+
+**EMPIRICALLY VERIFIED, conditional on the projection, parity, two-good,
+diagonal and five-residue rules, the census and the recorded finite
+checks.** The [combined checkpoint](nine-five-projection-checkpoint.out)
+of 18 December covers **320 of 1,317 shapes** and leaves **997 open**.
+The table counts each shape key once.
+
+| Recorded exclusions | Distinct shapes |
+|---|---:|
+| Diagonal test | 50 |
+| Coset capacity | 7 |
+| Projected pilot only | 29 |
+| Projected first pass | 192 |
+| Ordinary lifts only | 32 |
+| Both projected pilot and ordinary lifts | 10 |
+
+The projected test places a marker on each label, flags colours absent
+from all its lifts and enforces the five-label availability bound.
+The [48 pilot keys](nine-five-projection-pilot.keys) have
+[39 checked LRAT refutations and nine timeouts](nine-five-projection-pilot.out).
+The first pass tests other keys outside the order-26 subgroup.
+
+The ordinary-lift test keeps the positions in the subgroup together
+with exterior rows modulo seven, their doubles and both signs.
+It tests exact placements of the two translated copies in six pairs
+of exterior rows up to sign and exchange. For each of 42 shapes all
+six cases have recorded refutations. Of these shapes, ten are also
+among the 39 projected pilot refutations.
 
 ## Ledger replay
 
@@ -95,6 +129,7 @@ Run from this directory with Python 3.10 or later.
 
 ```sh
 uv run --offline --no-project python -I -B check.py
+uv run --offline --no-project python -I -B seven_labels.py
 ```
 
 The checker compares the archived copies with their recorded SHA-256
@@ -111,7 +146,12 @@ on the 50 fully rejected shapes, enumerates the seven coset shapes
 and checks disjointness using coordinates. The shape hashes depend
 on assignment words, which can change between censuses. The checker
 does not reconstruct the full list of 30,039 assignments or replay
-the reported diagonal rejections.
+the reported diagonal rejections. It checks the pilot receipts,
+reconciles the checkpoint by shape key and checks the conditions on
+the 53 recorded gap words. The seven-label program separately solves
+the 72 ordinary restrictions and compares its 24 partial words with
+the independent enumeration. The full projected and ordinary-lift
+proof packets are needed to repeat their proof checks.
 
 The [panel](nine-four.panel) gives the shape hash, record count,
 distinct gap-assignment count and eleven coordinates per row. The

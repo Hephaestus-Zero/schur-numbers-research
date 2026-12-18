@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the archived panel and classify the shapes covered by the receipts."""
 
+from collections import Counter
 from hashlib import sha256
 from itertools import combinations
 from math import gcd
@@ -180,7 +181,101 @@ def check_five_labels(cosets):
     require(all_cosets == cosets and len(cosets) == 7, "order-13 and order-14 shapes")
     require(shapes.isdisjoint(cosets), "diagonal shapes disjoint from coset shapes")
     covered = len(shapes | cosets)
-    print(f"Five labels: {covered} of 1317 recorded exclusions, {1317 - covered} open")
+    print(f"Five labels: {covered} initial diagonal and coset exclusions")
+    hit_keys = check_seven_hits(keys)
+    check_projection(keys, hit_keys)
+
+
+def fold(x):
+    return min(x % MODULUS, -x % MODULUS)
+
+
+def check_seven_hits(diagonal_keys):
+    """Validate the recorded words without assuming that their list is exhaustive."""
+    dilations = {d for d in range(1, 46) if gcd(d, 91) == 1}
+    require(
+        set(read_hashes("five-blocks-close.sha256")) == {
+            f"case-{order}-{d:02}.{ext}"
+            for order in (0, 1) for d in dilations for ext in ("cnf", "drat")
+        },
+        "72 formula and proof receipts",
+    )
+    keys, degrees = set(), Counter()
+    for row in (ROOT / "five-blocks-close.hits").read_text().splitlines():
+        key, word, degree, step, flip = row.split()
+        require(is_digest(key) and key not in keys | diagonal_keys, "fresh shape key")
+        require(len(word) == 91 and set(word) <= set("01245"), "gap alphabet")
+        keys.add(key)
+        degrees[int(degree)] += 1
+        d = int(step)
+        require(d in dilations and flip in ("0", "1"), "unit and exchange")
+        gaps = {i for i, c in enumerate(word, 1) if c != "0"}
+        require(gcd(MODULUS, *gaps) == 2, "order-91 difference subgroup")
+        good = [{i for i, c in enumerate(word, 1) if c == hue} for hue in "12"]
+        if flip == "1":
+            good.reverse()
+        c, other = good
+        require({fold(16*d), fold(18*d)} <= c and fold(4*d) in other, "three good rows")
+        # The two-good rule excludes the hue on signed sums in the gap set.
+        for hue, rows in zip(good, ((1, 2, 3), (4, 5, 8, 9)), strict=True):
+            banned = gaps & {fold(x + sign*y) for x in hue for y in hue for sign in (-1, 1)}
+            require({fold(2*d*i) for i in rows} <= banned, "seven palettes")
+            # No word recorded here fails the earlier diagonal rule.
+            for a, b in combinations(sorted(banned), 2):
+                u, v = fold(a+b), b-a
+                if u in banned and v in banned:
+                    require(word[u-1] not in "12" and word[v-1] not in "12", "diagonal overlap")
+    require(degrees == {6: 18, 7: 32, 8: 3}, "recorded maximum degrees")
+    print(f"Seven-label test: {len(keys)} recorded exclusions, disjoint from the diagonal test")
+    return keys
+
+
+def check_projection(diagonal, hit_keys):
+    """Count each key once, preserving multiple reasons for an exclusion."""
+    keys = (ROOT / "nine-five-projection-pilot.keys").read_text().splitlines()
+    require(len(keys) == len(set(keys)) == 48, "pilot keys")
+    pilot = {}
+    for row in (ROOT / "nine-five-projection-pilot.out").read_text().splitlines():
+        key, status, *digests = row.split()
+        require(is_digest(key) and key not in pilot, "unique pilot receipt")
+        require(len(digests) == {"VERIFIED": 2, "UNKNOWN": 1}.get(status), "pilot status")
+        require(all(map(is_digest, digests)), "pilot formula and proof digests")
+        pilot[key] = status
+    require(set(keys) == pilot.keys(), "all pilot cases have receipts")
+    require(Counter(pilot.values()) == {"VERIFIED": 39, "UNKNOWN": 9}, "pilot outcomes")
+
+    lines = (ROOT / "nine-five-projection-checkpoint.out").read_text().splitlines()
+    summary = lines[2].split()
+    evidence = {}
+    for line in lines[3:]:
+        key, *methods = line.split()
+        require(is_digest(key) and key not in evidence, "unique checkpoint key")
+        evidence[key] = tuple(methods)
+    require(
+        Counter(evidence.values()) == {
+            ("diagonal",): 50, ("coset",): 7, ("actual",): 32,
+            ("pilot",): 29, ("actual", "pilot"): 10, ("fast",): 192,
+        },
+        "disjoint method counts",
+    )
+    require({k for k, m in evidence.items() if "diagonal" in m} == diagonal, "diagonal keys")
+    require(
+        {k for k, m in evidence.items() if "pilot" in m} ==
+        {k for k, status in pilot.items() if status == "VERIFIED"},
+        "verified pilot keys",
+    )
+    overlap = sum(len(methods) - 1 for methods in evidence.values())
+    covered = len(evidence)
+    require(
+        summary == ["checked", str(covered), "open", str(1317 - covered), "overlap", str(overlap)],
+        "projection checkpoint totals",
+    )
+    require(
+        Counter(evidence[k] for k in hit_keys & evidence.keys()) ==
+        {("pilot",): 3, ("fast",): 1},
+        "separate shape exclusions among assignment hits",
+    )
+    print(f"Five labels: {covered} of 1317 shapes covered, {1317 - covered} open")
 
 
 def check():
@@ -191,6 +286,9 @@ def check():
         "nine-four.panel", "prefix11.replay", "nine-window.sha256",
         "nine-fibres.sha256", "nine-order26.replay", "nine-order26-ap.replay",
         "five-complete.sha256", "five-diagonal-closed.out",
+        "five-blocks-close.hits", "five-blocks-close.sha256", "row-nine.models",
+        "nine-five-projection-checkpoint.out", "nine-five-projection-pilot.keys",
+        "nine-five-projection-pilot.out",
         *individual_receipts, *shape_receipts,
     )
     for name in copies:
