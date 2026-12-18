@@ -1,5 +1,6 @@
 import ClassicalSchur.ObstructionClosureProducers546
 import ClassicalSchur.ObstructionClosure546
+import ClassicalSchur.Reflection546Force
 
 #print axioms ClassicalSchur.ObstructionClosure546.unique_row
 #print axioms ClassicalSchur.ObstructionClosure546.unique_word_row
@@ -8,5 +9,9 @@ import ClassicalSchur.ObstructionClosure546
 #print axioms ClassicalSchur.ObstructionClosure546.no_proper_of_row_exclusions
 #print axioms ClassicalSchur.ObstructionClosure546.no_proper_word_of_row_exclusions
 #print axioms ClassicalSchur.ObstructionClosure546.no_atMostThree
+#print axioms ClassicalSchur.Reflection546.four_pair_support18_of_noFive
+#print axioms ClassicalSchur.Reflection546.four_pair_low_endpoint18_of_noFive
+#print axioms ClassicalSchur.ObstructionClosure546.no_outside18_of_noFive
+#print axioms ClassicalSchur.ObstructionClosure546.remaining_rows_of_noFive
 #print axioms ClassicalSchur.ObstructionClosure546.no_outside18
 #print axioms ClassicalSchur.ObstructionClosure546.remaining_rows

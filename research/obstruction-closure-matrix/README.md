@@ -79,18 +79,21 @@ five-colour premise.
 **PROVEN, conditional on S(5) ≤ 160.** The producer
 [`no_atMostThree`](../../lean/ClassicalSchur/ObstructionClosureProducers546.lean)
 excludes the row with at most three splits for every proper six-colouring
-through 546. Under the additional premise R₅(3) ≤ 307, `no_outside18`
-excludes the four-split row outside the listed 18 supports. The theorem
-`remaining_rows` combines both exclusions with unique coverage. A proper
-colouring must then occupy one of the five listed four-split groups or
-have at least five splits. Both bounds are explicit hypotheses. An internal
-Lean proof also excludes the pair of four-split supports listed below; the
-remaining rows still require exclusion.
+through 546. Under the same hypothesis, `no_outside18_of_noFive` excludes
+the four-split row outside the listed 18 supports. The [degree argument](../../lean/ClassicalSchur/Reflection546NoFive.lean)
+eliminates three of the 21 candidate supports without a Ramsey bound.
+By `remaining_rows_of_noFive`, a proper colouring must occupy one of the
+five listed four-split groups or have at least five splits. With exactly
+four splits, [`four_pair_low_endpoint18_of_noFive`](../../lean/ClassicalSchur/Reflection546Force.lean)
+also forces the three low endpoints other than 182 to have colour L.
+
+An internal Lean proof also excludes the pair of four-split supports
+listed below. The remaining rows still require exclusion.
 
 | Branch | Status and dependencies | What remains |
 |---|---|---|
 | 0–3 splits | **PROVEN.** Lean excludes 0–2 splits without external bounds. **PROVEN, conditional on S(5) ≤ 160.** Lean also excludes three splits. **EMPIRICALLY VERIFIED, conditional on the graph checks, without S(5).** The [independent calculation](../five-split-strengthening/README.md) excludes at most three splits. | Certify the remaining graph exclusions for the unconditional four-split bound. |
-| Exactly 4, outside the 18 supports | **PROVEN, conditional on S(5) ≤ 160 and R₅(3) ≤ 307.** The Lean producer rules out this row. | Eliminate the five listed groups. |
+| Exactly 4, outside the 18 supports | **PROVEN, conditional on S(5) ≤ 160.** The Lean producer rules out this row. | Eliminate the five listed groups. |
 | Exactly 4, thirteen of the 18 supports | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and R₄(3) ≤ 62.** Initial reduction to five | Certify the finite eliminations and representative coverage. |
 | Exactly 4, (14,182,196,231) or (56,105,182,238) | **PROVEN, conditional on S(5) ≤ 160 and R₄(3) ≤ 62.** An audited internal Lean proof excludes both supports; it does not need R₅ or the low-endpoint premise. | Publish the supporting Lean files and audit. |
 | Exactly 4, (56,182,231,238) | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160 and the listed-support finite checks.** A newer internal replay excludes this support without an external Ramsey bound. The older translation and equality test uses R₄(3) ≤ 60. | Certify the newer replay; Lean task 17 concerns the older route. |
