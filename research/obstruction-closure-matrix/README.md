@@ -82,6 +82,8 @@ excludes the row with at most three splits for every proper six-colouring
 through 546. Under the same hypothesis, `no_outside18_of_noFive` excludes
 the four-split row outside the listed 18 supports. The [degree argument](../../lean/ClassicalSchur/Reflection546NoFive.lean)
 eliminates three of the 21 candidate supports without a Ramsey bound.
+The [six witnesses](../../lean/ClassicalSchur/Reflection546NoFive.lean#L223-L232)
+list the selected sites, multiplier and marked residues for each orientation.
 By `remaining_rows_of_noFive`, a proper colouring must occupy one of the
 five listed four-split groups or have at least five splits. With exactly
 four splits, [`four_pair_low_endpoint18_of_noFive`](../../lean/ClassicalSchur/Reflection546Force.lean)
@@ -104,9 +106,9 @@ listed below. The remaining rows still require exclusion.
 
 ## Restrictions across rows
 
-**PROVEN, conditional on S(5) ≤ 160.** Internal Lean proves that in each
-of the five listed four-split groups the three low split sites other than
-182 have colour L. Its supporting source is not yet published here.
+**PROVEN, conditional on S(5) ≤ 160.** In each of the five listed
+four-split groups, the three low endpoints other than 182 have colour L.
+See [`four_pair_low_endpoint18_of_noFive`](../../lean/ClassicalSchur/Reflection546Force.lean).
 
 **PROVEN, conditional on the internal intersection and integer
 certificates.** If both 182 and 364 avoid L, at least 18 noncentral
