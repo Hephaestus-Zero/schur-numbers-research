@@ -26,12 +26,31 @@ coverage and alternate graph replays have passed; a complete independent
 audit of the shared deductions and mark data remains open. The case of
 six or more splits remains open.
 
-The internal proof development has advanced beyond the files currently
-published here. Results below identified as internal have supporting Lean
-files or computational records that are not yet in this repository.
-Its current S(6) blueprint has eight open obligations: the five-colour
-input, R₄(3) ≤ 60, and six remaining split-row exclusions. The
-computational six-split result has not yet discharged those Lean goals.
+**PROVEN (Lean), conditional on S(5) ≤ 161 and two graph certificates.**
+[`six_le_mixedLabels_of_graph_certificates`](../../lean/ClassicalSchur/Threshold162Closure.lean)
+reduces the six-split minimum to `NoFive162`, `Old161GraphCertificate`
+and `New162GraphCertificate`. The [Lean status](../five-split-strengthening/lean-status.md)
+lists what the graph replays still have to supply.
+
+Some results below still rely on internal Lean files or computational
+records. The [public Lean blueprint](../../lean/ClassicalSchur/BlueprintS6.lean)
+has eight open obligations, consisting of the five-colour input,
+R₄(3) ≤ 60, and six remaining split-row exclusions.
+
+**PROVEN (Lean), conditional on those eight inputs.**
+[`schurNumber_six_of_obligations`](../../lean/ClassicalSchur/SixClosure.lean)
+combines the nine rows with the 545 construction. The [Comparator
+challenge](../../lean/comparator/six/SchurSixChallenge.lean) states both
+the implication and the unconditional equality. The implication,
+unique-row and lower-bound proofs are complete. The equality is open.
+
+**PROVEN (Lean), conditional on S(5) ≤ 160, R₄(3) ≤ 62 and the six
+specialized row exclusions.** Once those exclusions are supplied,
+[`schurNumber_six_of_rows`](../../lean/ClassicalSchur/SixClosure.lean)
+uses 62 to derive R₅(3) ≤ 307 and handle the `sevenPair` group. The
+blueprint still invokes 60 in the three open rows `sevenLast`,
+`signature905` and `otherSignatures`. [Comparator](../../lean/comparator/six/README.md)
+checks both conditional statements separately.
 
 ## What would settle the question
 
@@ -57,16 +76,19 @@ It has length at most 272. At length four, membership in the list
 of 18 separates the outside row from five disjoint groups of sizes
 13, 2, 1, 1 and 1. The other lengths have separate ranges.
 
-`unique_word_row` gives the same partition for finite words. The theorem
-`proper_extendWord` connects finite-word properness with the natural-number
-definition, including sums with equal summands. These results use only the
-standard Lean axioms.
+`unique_word_row` gives the same partition for finite words of length 546.
+For any length n ≥ 546, `unique_first546_row` classifies the first 546
+sites. Their split pairs still sum to 546. Theorems `proper_first546` and
+`proper_extendWord` transfer properness from the longer word to this
+prefix and then to the natural-number formulation, including doubled
+summands. These results use only the standard Lean axioms.
 
 The theorem covers the row headings. For example, **all** five-split
 words enter the five-split row before any computational filter.
-`no_proper_of_row_exclusions` derives the upper bound once each row
-has been excluded for proper words. Those exclusions remain separate
-obligations. The subdivisions by grid assignment and signature and the
+`no_proper_of_row_exclusions` rules out a proper colouring through 546
+once each row is excluded. Under the same nine exclusions,
+`no_proper_long_word_of_row_exclusions` rules out every proper finite word
+of length n ≥ 546. The subdivisions by grid assignment and signature and the
 five-split computational filters require separate coverage proofs.
 
 **PROVEN.** The two-exception graph theorem and its word-level bridge
@@ -83,34 +105,50 @@ through 546. Under the additional premise R₅(3) ≤ 307, `no_outside18`
 excludes the four-split row outside the listed 18 supports. The theorem
 `remaining_rows` combines both exclusions with unique coverage. A proper
 colouring must then occupy one of the five listed four-split groups or
-have at least five splits. Both bounds are explicit hypotheses. An internal
-Lean proof also excludes the pair of four-split supports listed below; the
-remaining rows still require exclusion.
+have at least five splits. The pair of four-split supports has a separate
+Lean exclusion under the premises in its row below.
+
+**PROVEN (Lean), conditional on S(5) ≤ 160.** The
+[reviewed revision of PR #2](../../docs/skeptic-pr-2-four-splits-2026-12-18.md)
+derives the 18-support reduction and the low-endpoint restriction
+without R₅(3) ≤ 307. The table tracks the theorems on the main branch
+while [PR #2](https://github.com/mysticflounder/schur-numbers-research/pull/2)
+is open.
 
 | Branch | Status and dependencies | What remains |
 |---|---|---|
 | 0–3 splits | **PROVEN.** Lean excludes 0–2 splits without external bounds. **PROVEN, conditional on S(5) ≤ 160.** Lean also excludes three splits. **EMPIRICALLY VERIFIED, conditional on the graph checks, without S(5).** The [independent calculation](../five-split-strengthening/README.md) excludes at most three splits. | Certify the remaining graph exclusions for the unconditional four-split bound. |
-| Exactly 4, outside the 18 supports | **PROVEN, conditional on S(5) ≤ 160 and R₅(3) ≤ 307.** The Lean producer rules out this row. | Eliminate the five listed groups. |
+| Exactly 4, outside the 18 supports | **PROVEN, conditional on S(5) ≤ 160 and R₅(3) ≤ 307.** The Lean producer rules out this row. | Discharge the two premises for this row. |
 | Exactly 4, thirteen of the 18 supports | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and R₄(3) ≤ 62.** Initial reduction to five | Certify the finite eliminations and representative coverage. |
-| Exactly 4, (14,182,196,231) or (56,105,182,238) | **PROVEN, conditional on S(5) ≤ 160 and R₄(3) ≤ 62.** An audited internal Lean proof excludes both supports; it does not need R₅ or the low-endpoint premise. | Publish the supporting Lean files and audit. |
+| Exactly 4, (14,182,196,231) or (56,105,182,238) | **PROVEN, conditional on S(5) ≤ 160 and R₄(3) ≤ 62.** [`support0_excluded` and `support1_excluded`](../../lean/ClassicalSchur/SevenFullExclusions.lean) use `NoFive` and `TriangleRamsey 4 62` as their only bound hypotheses and derive the low-endpoint colours in the proof. See the [independent review](../../docs/skeptic-universal-obstruction-2026-12-17.md). | Discharge the two premises for this row. |
 | Exactly 4, (56,182,231,238) | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160 and the listed-support finite checks.** A newer internal replay excludes this support without an external Ramsey bound. The older translation and equality test uses R₄(3) ≤ 60. | Certify the newer replay; Lean task 17 concerns the older route. |
 | Exactly 4, (65,182,234,247) | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and R₄(3) ≤ 60.** Swapping marks excludes the last 13 assignments of signature 905. | Certify the larger-row profiles and recursion. |
 | Exactly 4, (26,182,195,208) | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and R₄(3) ≤ 60.** Price 12 eliminates 2149. Final replay excludes all 72 left under 3109 and 3237. | Lean tasks 16, 18 and 19. |
 | Exactly 5 | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and the internal finite reductions.** A later bounded-grid check retains **1,019 representative terminal vectors on 866 supports**, without external R₄. All 1,019 [map to excluded graph cases](../five-split-bridge/README.md); the separate all-placement route above uses the weaker S(5) ≤ 161 input. | Open in the internal Lean development; certify the graph exclusions and their coverage. |
-| 6–272 splits | Open | Apply the [unrestricted conditions](../universal-obstruction/README.md) or prove a new global bound. Conditional deficiency bounds below do not close this row. |
+| 6–272 splits | Open | The [projection bounds](../universal-obstruction/projection-182.md) constrain both choices of the special colours. Neither branch has a complete exclusion. |
 
 ## Restrictions across rows
 
-**PROVEN, conditional on S(5) ≤ 160.** Internal Lean proves that in each
-of the five listed four-split groups the three low split sites other than
-182 have colour L. Its supporting source is not yet published here.
+**PROVEN, conditional on S(5) ≤ 160.** In each of the five listed
+four-split groups, the smaller endpoints of the three split pairs with
+labels other than 182 have colour L. With the additional premise
+R₅(3) ≤ 307, the same restriction applies to any proper word with exactly
+four splits. See [`listed_row_low_endpoint18` and `four_pair_low_endpoint18`](../../lean/ClassicalSchur/Reflection546Force.lean)
+and the [independent review](../../docs/skeptic-universal-obstruction-2026-12-17.md).
 
-**PROVEN, conditional on the internal intersection and integer
-certificates.** If both 182 and 364 avoid L, at least 18 noncentral
-deficient sign pairs are necessary. With the additional four- and
-five-point and placement certificates, at least 19 are necessary through
-16 splits. These are internal proof records, not a published end-to-end
-Lean exclusion, and they do not close a row of the matrix.
+**PROVEN.** Every site of colour L below 546 in a proper word belongs to a
+split pair. [`endpoint_colour_is_mixed`](../../lean/ClassicalSchur/Reflection546Force.lean#L15)
+
+**PROVEN (Lean), conditional on w(182) ≠ L and w(364) ≠ L.**
+At least [16 of the labels 1,…,90 are deficient](../../lean/ClassicalSchur/DestinationProjection182.lean).
+The [rainbow column count plus the split count](../../lean/ClassicalSchur/RainbowColumns182.lean)
+is at least 17.
+
+**EMPIRICALLY VERIFIED, conditional on the same branch and the internal
+intersection certificates.** The [projection calculation](../universal-obstruction/projection-182.md)
+raises the minimum to 18 noncentral deficiencies. With the additional
+four- and five-point and placement checks, it raises the minimum to 19
+through 16 splits. The full calculation still needs independent review.
 
 **EMPIRICALLY VERIFIED, conditional on the internal diagonal rule and
 finite census.** Exactly five even deficient sign pairs force at least
@@ -118,26 +156,49 @@ finite census.** Exactly five even deficient sign pairs force at least
 deficiencies and at least 18 noncentral ones. The internal check excludes
 all 12,498 recorded assignments at odd budget 13.
 
-**EMPIRICALLY VERIFIED, conditional on S(4) ≤ 44, the internal
-diagonal rule, profile bounds and mask coverage.** When one of 182 and
-364 has colour L, at least eight noncentral deficiencies are necessary.
-The seven-deficiency search covered 11,444,878 masks in 512 shards and
-checked UNSAT proofs for the four normalized cases. At eight deficiencies
-a conditional cap of eleven on the relevant intersections excludes the
-104 combinations retained under that cap; proving the cap or excluding larger
-intersections remains open. These records are not yet published here.
+**EMPIRICALLY VERIFIED, conditional on S(4) ≤ 44, the four-majority
+projection, the diagonal rule and finite checks.** When one of 182 and
+364 has colour L, at least nine noncentral deficiencies are necessary.
+The uniform intersection test excludes seven and the fourth-class
+anchor count excludes eight, with no split budget.
+
+**EMPIRICALLY VERIFIED, conditional on the projection, two-good,
+diagonal and five-residue rules and finite checks.** At nine noncentral
+deficiencies including at most three odd labels,
+the [four-label census](../universal-obstruction/nine-deficiencies/README.md)
+excludes all 48 eleven-site shapes. A translated pair with exactly four
+available labels therefore has at most ten sites in its intersection.
+
+**EMPIRICALLY VERIFIED, conditional on the same rules and the five-label
+census.** At nine noncentral deficiencies with at most three odd and
+exactly five available labels, 50 eleven-site shapes fail the diagonal
+test and seven more fail the coset bound. The
+[five-label ledger](../universal-obstruction/nine-deficiencies/README.md#five-available-labels)
+accounts for 57 of 1,317 shapes. The other 1,260 and the
+[higher availability cases](../universal-obstruction/projection-182.md)
+remain open.
+
+**PROVEN (Lean), conditional on w(182) = L or w(364) = L.**
+Any eleven distinct sites in translates of two distinct majority classes
+have [at least 22 exceptional edges](../../lean/ClassicalSchur/ElevenProjection182.lean)
+when they lie in the intersection. The proof derives the local graph
+rules from properness. Step 91 always counts. Every other exceptional
+edge has an available deficient label. The [abstract graph rules](../../lean/ClassicalSchur/ElevenExceptionalEdges.lean)
+permit equality.
 
 **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and
 the joint and blocker checks.** For four splits the edge test
 excludes (26,156,182,208), (52,130,182,234) and (78,104,182,260)
 among the initial thirteen without using R₄.
 
-**PROVEN, conditional on S(5) ≤ 160 and R₄(3) ≤ 60.** If the
-terminal colour occurs exactly twice then there are at least
-16 splits, by the stronger internal argument; internal Lean supplies
-the earlier bound of 14.
-Its earlier site x must be a multiple of six at most 161.
+**PROVEN (Lean), conditional on S(5) ≤ 160.** If the terminal colour
+occurs exactly twice, its earlier site x must be a multiple of six at
+most 161. Adding R₄(3) ≤ 60 forces at least 14 splits. See
+[`terminal_step_dvd_and_bound` and `fourteen_le_splits`](../../lean/ClassicalSchur/SparseTerminalRuns.lean).
 This restriction does not require the four-split computations.
+
+**PROVEN, conditional on S(5) ≤ 160 and R₄(3) ≤ 60.** The stronger
+internal argument for the same two-site case gives at least 16 splits.
 Under the same premises and the Schur bounds through four colours,
 the prefix argument
 raises the minimum to 17 by the internal argument. The earlier prefix
@@ -252,7 +313,7 @@ added to the exclusions in the split table. See also the related
 | Six direct pairs | **EMPIRICALLY VERIFIED.** [Family checks](../edit-bound-545/README.md) and separate sample checks | Prove every colour has a pair summing to 546 on every proper 545-word. Restriction to [216,330] is optional. |
 | Five colours with one common gap | **PROVEN.** FiveWitness proves nonextension from the witnesses. | Prove the witnesses exist universally. Task 3 allows separate blockers. |
 | Prefix forcing | **EMPIRICALLY VERIFIED.** Pinning through 158 and branching at 286 works on the recorded families. | Task 5 checks deductions. A proof must cover uncatalogued prefixes too. |
-| Projection modulo 182 | **PROVEN.** Internal Lean task 62 gives at least sixteen deficient labels among 1…90 when neither 182 nor 364 has colour L, without an external R₄ input. The public overview states the earlier bound of seven among 1…91. | Publish the stronger Lean proof; the count and other deficiency restrictions do not yet imply a contradiction. |
+| Projection modulo 182 | **PROVEN, conditional on w(182) ≠ L and w(364) ≠ L.** [`Translated182.sixteen_le_deficient`](../../lean/ClassicalSchur/DestinationProjection182.lean#L29) gives at least sixteen deficient labels among 1…90 in a proper word through 546. Lean derives the four-colour bound of 66 used in the proof. See the [independent review](../../docs/skeptic-universal-obstruction-2026-12-17.md). | Derive a contradiction from the deficiency restrictions. |
 
 ## Proof dependencies and checks
 
@@ -261,8 +322,9 @@ added to the exclusions in the split table. See also the related
 * **PROVEN.** S(4) = 44 has a kernel-checked Lean proof in the internal
   development. Its supporting files are not yet published here; the
   conditional statement above retains the explicit bound for clarity.
-* The [Tatarevic preprint](https://arxiv.org/abs/2610.36648v2)
-  supplies R₄(3) ≤ 60. Its computation has not been independently
+* The [Tatarević preprint](https://arxiv.org/abs/2610.36648v2)
+  and [accompanying repository](https://github.com/milostatarevic/r3333-upper-bound)
+  report R₄(3) ≤ 60. The computation has not been independently
   audited here. The separate Ramsey matrix
   tracks work to discharge this dependence. The older matched-neighbourhood
   route retains three supports with just 62; the later internal
@@ -282,7 +344,7 @@ the underlying exclusions.
 | 1–2 | Projection modulo 182 and the earlier seven-deficiency count |
 | 3 | Independent blockers for individual colours |
 | 5 | Checking propagation certificates |
-| 15 | Column count for multiples of 7; the two corresponding supports are excluded in internal Lean, publication pending |
+| 15 | Column count for multiples of 7 and the [Lean exclusions of the two corresponding supports](../../lean/ClassicalSchur/SevenFullExclusions.lean) under `NoFive` and `TriangleRamsey 4 62` |
 | 16 | Certificates for the remaining finite exclusions |
 | 17 | Charging after translation and classifying equality |
 | 18 | Larger rows in the 42-cycle |
@@ -291,5 +353,6 @@ the underlying exclusions.
 | 21 | Maximal terminal colour classes and triangle marks |
 | 22 | Rigidity of the folded projection |
 | 24 | Edge choices in the 42-cycle |
-| 62 | Stronger sixteen-deficiency count in internal Lean; publication pending |
+| 33 | [Lean restriction on the low endpoints](../../lean/ClassicalSchur/Reflection546Force.lean) in each listed four-split group under `NoFive` |
+| 62 | [Lean bound of sixteen noncentral deficient labels](../../lean/ClassicalSchur/DestinationProjection182.lean#L29) when both 182 and 364 avoid L |
 

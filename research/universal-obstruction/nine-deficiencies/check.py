@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""Check the archived panel and classify the shapes covered by the receipts."""
+
+from hashlib import sha256
+from itertools import combinations
+from math import gcd
+from pathlib import Path
+from re import fullmatch
+
+
+ROOT = Path(__file__).resolve().parent
+MODULUS = 182
+ANTIPODE = MODULUS // 2
+UNITS = tuple(u for u in range(1, MODULUS) if gcd(u, MODULUS) == 1)
+
+
+def require(condition, description):
+    if not condition:
+        raise SystemExit(f"Ledger check failed: {description}")
+
+
+def is_digest(value):
+    return fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def read_hashes(name):
+    hashes = {}
+    for line in (ROOT / name).read_text().splitlines():
+        digest, artifact = line.split()
+        require(is_digest(digest), f"invalid hash in {name}")
+        require(artifact not in hashes, f"duplicate artifact in {name}")
+        hashes[artifact] = digest
+    return hashes
+
+
+def read_individual_keys(name):
+    keys = []
+    for line in (ROOT / name).read_text().splitlines():
+        fields = line.split()
+        require(len(fields) == 5, f"individual receipt field count in {name}")
+        require(all(map(is_digest, fields)), f"individual receipt digests in {name}")
+        keys.append(fields[0])
+    require(keys and len(keys) == len(set(keys)), f"distinct individual keys in {name}")
+    return keys
+
+
+def read_shape_key(name):
+    artifacts = [Path(path) for path in read_hashes(name)]
+    extensions = {".cnf", ".control", ".sat", ".drat"}
+    proof_files = [path for path in artifacts if path.suffix in extensions]
+    require(
+        len(proof_files) == len(extensions) and {path.suffix for path in proof_files} == extensions,
+        f"complete shape receipt in {name}",
+    )
+    stems = {path.with_suffix("") for path in proof_files}
+    require(len(stems) == 1, f"common shape key in {name}")
+    key = stems.pop().name
+    require(is_digest(key), f"shape digest in {name}")
+    return key
+
+
+def read_order26_progression(panel_rows):
+    row, shard_receipt, _, *results = (ROOT / "nine-order26-ap.replay").read_text().splitlines()
+    key, records, assignments, *coordinates = row.split()
+    require(row in panel_rows and records == assignments == "7", "order-26 progression panel row")
+    require(shard_receipt == "shards verified 7", "order-26 progression source record count")
+    words = []
+    for result in results:
+        word, *fields = result.split()
+        maximal_c, maximal_d, unions, minimum, after_total, after_parity = map(int, fields)
+        require(
+            len(word) == 10 and set(word) <= set("1245") and sum(c in "45" for c in word) == 4,
+            "order-26 progression gap assignment",
+        )
+        require(
+            0 < unions <= maximal_c * maximal_d and 0 <= after_total <= unions
+            and (minimum > 5) == (after_total == 0) and after_parity == 0,
+            "order-26 progression exclusion summary",
+        )
+        words.append(word)
+    require(
+        len(words) == 7 and words == sorted(set(words)),
+        "seven distinct progression assignments",
+    )
+    # The panel hashes 91 labels. The ten entries here are at labels 7, 14, ..., 70.
+    expanded = ["".join("000000" + c for c in word) + "0" * 21 for word in words]
+    body = " ".join(coordinates) + "\n" + "\n".join(expanded)
+    require(sha256(body.encode()).hexdigest() == key, "order-26 progression assignment digest")
+    return key
+
+
+def normalize(sites):
+    # The least sorted representative starts at zero, so translate an
+    # occupied site to zero before each multiplication. Units include -1.
+    return min(
+        tuple(sorted((u * (x - origin)) % MODULUS for x in sites))
+        for origin in sites
+        for u in UNITS
+    )
+
+
+def is_window_shape(sites, step):
+    # Reduction modulo 91 identifies the two sites in each antipodal column.
+    # Test every unit and each start that would include the first column.
+    offsets = tuple(step * i for i in range(6))
+    for u in UNITS:
+        columns = {(u * x) % ANTIPODE for x in sites}
+        anchor = (u * sites[0]) % ANTIPODE
+        for offset in offsets:
+            start = anchor - offset
+            if all((column - start) % ANTIPODE in offsets for column in columns):
+                return True
+    return False
+
+
+def fibre_spacing(sites):
+    # A difference coprime to 26 can be mapped to 1 by a unit.
+    # GCD 2 is the separate spacing-two case.
+    columns = {x % 26 for x in sites}
+    if len(columns) == 2:
+        first, second = columns
+        return gcd(second - first, 26)
+    return None
+
+
+def mask_orbits(size):
+    """Average the numbers of fixed masks with at most three odd labels."""
+    total = 0
+    for unit in UNITS:
+        # A fixed mask is a union of cycles on unsigned noncentral labels.
+        unseen = set(range(1, ANTIPODE))
+        choices = {(0, 0): 1}
+        while unseen:
+            start = min(unseen)
+            label = start
+            length = 0
+            while label in unseen:
+                unseen.remove(label)
+                length += 1
+                r = unit * label % MODULUS
+                label = min(r, MODULUS - r)
+            require(label == start, "unit permutation on labels")
+            for (used, odd), count in list(choices.items()):
+                # Every unit is odd, so a cycle has constant parity.
+                key = used + length, odd + (start % 2) * length
+                if key[0] <= size and key[1] <= 3:
+                    choices[key] = choices.get(key, 0) + count
+        total += sum(choices.get((size, odd), 0) for odd in range(4))
+    require(total % len(UNITS) == 0, "integral orbit count")
+    return total // len(UNITS)
+
+
+def check_five_labels(cosets):
+    require(
+        set(read_hashes("five-complete.sha256")) ==
+        {f"five-complete.{tag}" for tag in ("shards", "census", "patterns", "diagonal")},
+        "five-label census receipts",
+    )
+    *rows, summary = (ROOT / "five-diagonal-closed.out").read_text().splitlines()
+    require(summary == "summary 1317 50 30039 382", "five-label summary")
+    shapes, keys = set(), set()
+    rejected = 0
+    for row in rows:
+        tag, key, records, assignments, *coordinates = row.split()
+        sites = tuple(map(int, coordinates))
+        require(tag == "shape" and is_digest(key) and key not in keys, "diagonal shape key")
+        require(len(sites) == len(set(sites)) == 11, "eleven sites in each diagonal row")
+        require(sites == normalize(sites) and sites not in shapes, "unique normalized shape")
+        require(0 < int(assignments) <= int(records), "diagonal assignment count")
+        keys.add(key)
+        shapes.add(sites)
+        rejected += int(assignments)
+    require(len(shapes) == 50 and rejected == 80, "fully rejected shapes and assignments")
+    # A shape hash also commits to assignment words. Compare sites across censuses.
+    all_cosets = {
+        normalize(sites)
+        for order in (13, 14)
+        for sites in combinations(range(0, MODULUS, MODULUS // order), 11)
+    }
+    require(all_cosets == cosets and len(cosets) == 7, "order-13 and order-14 shapes")
+    require(shapes.isdisjoint(cosets), "diagonal shapes disjoint from coset shapes")
+    covered = len(shapes | cosets)
+    print(f"Five labels: {covered} of 1317 recorded exclusions, {1317 - covered} open")
+
+
+def check():
+    hashes = read_hashes("source.sha256")
+    individual_receipts = sorted(name for name in hashes if name.endswith(".individual.replay"))
+    shape_receipts = sorted(name for name in hashes if name.endswith(".shape.sha256"))
+    copies = (
+        "nine-four.panel", "prefix11.replay", "nine-window.sha256",
+        "nine-fibres.sha256", "nine-order26.replay", "nine-order26-ap.replay",
+        "five-complete.sha256", "five-diagonal-closed.out",
+        *individual_receipts, *shape_receipts,
+    )
+    for name in copies:
+        digest = sha256((ROOT / name).read_bytes()).hexdigest()
+        require(digest == hashes.get(name), f"snapshot hash for {name}")
+
+    header, *rows = (ROOT / "nine-four.panel").read_text().splitlines()
+    fields = header.split()
+    summary = dict(zip(fields[::2], fields[1::2], strict=True))
+    require(summary["size"] == "11" and summary["shards"] == "128", "panel scope")
+    require(len(rows) == int(summary["shapes"]) == 48, "panel shape count")
+    require(
+        all(summary[name] == "0" for name in ("order13", "order14", "order26", "paired")),
+        "panel collection filters",
+    )
+
+    panel = {}
+    record_total = 0
+    by_order = {13: set(), 14: set(), 26: set()}
+    by_spacing = {1: set(), 2: set()}
+    windows = {1: set(), 7: set()}
+    last_sites = ()
+    for row in rows:
+        key, records, assignments, *coordinates = row.split()
+        require(is_digest(key) and key not in panel, "unique shape key")
+        sites = tuple(map(int, coordinates))
+        require(len(set(sites)) == len(sites) == 11, f"eleven distinct sites for {key}")
+        require(all(0 <= x < MODULUS for x in sites), f"coordinate range for {key}")
+        require(sites == normalize(sites) and sites > last_sites, f"normalization for {key}")
+        require(0 < int(assignments) <= int(records), f"assignment count for {key}")
+        panel[key] = sites
+        last_sites = sites
+        record_total += int(records)
+
+        for order, keys in by_order.items():
+            index = MODULUS // order
+            if len({x % index for x in sites}) == 1:
+                keys.add(key)
+        for step, keys in windows.items():
+            if is_window_shape(sites, step):
+                standard_window = {i * step + lift for i in range(6) for lift in (0, ANTIPODE)}
+                require(set(sites) <= standard_window, f"recorded window position for {key}")
+                keys.add(key)
+        if key in windows[1]:
+            require(int(assignments) == 28, f"unit-step window assignment count for {key}")
+            require(len({x % 7 for x in sites}) == 6, f"unit-step window residues for {key}")
+        if key in windows[7]:
+            require(int(assignments) == 8, f"order-26 window assignment count for {key}")
+            require(key in by_order[26], f"order-26 window is contained in a coset for {key}")
+        spacing = fibre_spacing(sites)
+        if spacing in by_spacing:
+            require({x % 26 for x in sites} == {0, spacing}, f"recorded fibre position for {key}")
+            by_spacing[spacing].add(key)
+
+    require(
+        record_total == int(summary["records"]) == int(summary["other"]) == 2293,
+        "panel record total",
+    )
+    require([len(keys) for keys in by_order.values()] == [1, 6, 5], "subgroup shape counts")
+    require([len(keys) for keys in by_spacing.values()] == [6, 6], "fibre shape counts")
+    require(
+        len(windows[1]) == 3 and
+        {key[:8] for key in windows[1]} == {"30e700aa", "6cf415ee", "32754472"},
+        "unit-step window shape keys",
+    )
+    require(len(windows[7]) == 3, "order-26 window shape count")
+    order26_rows = [row for row in rows if row.split()[0] in windows[7]]
+    require(
+        (ROOT / "nine-order26.replay").read_text().splitlines() == order26_rows,
+        "order-26 replay rows match the panel",
+    )
+    require(set(read_hashes("nine-window.sha256")) == {
+        "window.words", "window/window.cnf", "window/window.control",
+        "window/window.drat", "window/test.sat",
+    }, "window receipt artifacts")
+    fibre_hashes = read_hashes("nine-fibres.sha256")
+    fibre_artifacts = {
+        spacing: {
+            f"fibres/spacing{spacing}.{kind}"
+            for kind in ("words", "cnf", "control", "sat", "drat")
+        }
+        for spacing in by_spacing
+    }
+    checked_spacings = {
+        spacing: artifacts for spacing, artifacts in fibre_artifacts.items()
+        if artifacts <= fibre_hashes.keys()
+    }
+    require(
+        checked_spacings and set(fibre_hashes) == set().union(*checked_spacings.values()),
+        "complete fibre receipt artifacts",
+    )
+
+    individual_keys = read_individual_keys("prefix11.replay")
+    require(individual_keys == list(panel)[:11], "individual receipts match first eleven shapes")
+
+    groups = {
+        "order-13 coset": by_order[13],
+        "order-14 coset": by_order[14],
+        "unit-step antipodal window": windows[1],
+        "order-26 antipodal window": windows[7],
+        "order-26 progression": {read_order26_progression(rows)},
+        "first individual replay batch": set(individual_keys),
+    }
+    for spacing in checked_spacings:
+        groups[f"order-seven fibres at spacing {spacing}"] = by_spacing[spacing]
+    for name in individual_receipts:
+        groups[name] = set(read_individual_keys(name))
+    for name in shape_receipts:
+        groups[name] = {read_shape_key(name)}
+    require(
+        all(a.isdisjoint(b) for a, b in combinations(groups.values(), 2)),
+        "disjoint covered groups",
+    )
+    covered = set.union(*groups.values())
+    other_order26 = by_order[26] - by_order[13] - windows[7]
+    require(
+        other_order26 == groups["order-26 progression"]
+        and {panel[key] for key in other_order26} == {tuple(range(0, 71, 7))},
+        "order-26 progression geometry",
+    )
+    require(covered == panel.keys(), "complete panel coverage")
+    require(mask_orbits(4) == 67_155, "four-label masks")
+    require(mask_orbits(5) == 1_001_856, "five-label masks")
+    print(f"{record_total} records, {len(panel)} normalized shapes")
+    for label, keys in groups.items():
+        print(f"{len(keys):2}  {label}")
+    print(f"{len(covered)} of {len(panel)} covered in the audit")
+    check_five_labels({panel[key] for key in by_order[13] | by_order[14]})
+
+
+if __name__ == "__main__":
+    check()

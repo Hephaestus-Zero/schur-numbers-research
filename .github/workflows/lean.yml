@@ -12,15 +12,23 @@ permissions:
 jobs:
   build:
     name: Build and print axioms
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      # Several independent modules each load all of Mathlib.
+      LEAN_NUM_THREADS: '2'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Test the obstruction-closure axiom checker
+        run: python3 -B -m unittest discover -s lean -p 'test_check_obstruction_closure_axioms.py'
+      - name: Check the recorded four-label and five-label coverage
+        run: python3 -I -B research/universal-obstruction/nine-deficiencies/check.py
       - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
         with:
           lake-package-directory: lean
+          build-args: "--log-level=error"
       - name: Compare the numeral in the Lean file with the word file
         run: |
           grep -o 'def word538 : Nat := [0-9]*' lean/SchurSix538.lean | awk '{print $NF}' | cmp - schur6-538.word
@@ -37,6 +45,12 @@ jobs:
           lake env lean ClassicalSchur/AxiomAudit.lean > one-step-axioms.txt
           cat one-step-axioms.txt
           python3 check_one_step_axioms.py < one-step-axioms.txt
+      - name: Check the axioms of the 546 obstruction-closure declarations
+        working-directory: lean
+        run: |
+          lake env lean ClassicalSchur/ObstructionClosure546AxiomAudit.lean > obstruction-closure-546-axioms.txt
+          cat obstruction-closure-546-axioms.txt
+          python3 check_obstruction_closure_axioms.py < obstruction-closure-546-axioms.txt
       - name: Check the axioms of the 545 partition theorem
         working-directory: lean
         run: |

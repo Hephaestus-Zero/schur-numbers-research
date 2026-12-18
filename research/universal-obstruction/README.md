@@ -5,9 +5,10 @@ six-colouring of [1, N] assigns one of six colours to each integer and
 has no monochromatic solution of a + b = c, including a = b. The upper
 bound S(6) ≤ 545 remains open.
 
-**PROVEN (Lean).** S(6) ≥ 545. The [Lean construction](../../lean/ClassicalSchur/Stronger545.lean)
-provides proper six-colourings through 545: the theorem
-`ClassicalSchur.Stronger545.many_partitions` has the axioms `propext`,
+**PROVEN (Lean).** S(6) ≥ 545. See Onur Eşer's
+[545-word](https://github.com/Hephaestus-Zero/schur-545/tree/v1).
+This repository supplies a [family of proper six-colourings through 545](../../lean/ClassicalSchur/Stronger545.lean).
+The theorem `ClassicalSchur.Stronger545.many_partitions` has the axioms `propext`,
 `Classical.choice` and `Quot.sound`, which the repository's Lean workflow checks.
 
 A *word* is the list of colours of the consecutive integers. A *partition*
@@ -18,14 +19,16 @@ pair (273, 273) is allowed. Such a pair prevents assigning that colour to
 
 ## The extension criterion
 
-**PROVEN (pen-and-paper).** If some colour has no complementary pair, a proper 545-word extends
+**PROVEN (Lean).** If some colour has no complementary pair, a proper 545-word extends
 to a proper 546-word. If it extends, the appended colour has no
 complementary pair. Indeed, a complementary pair of
 the appended colour creates a monochromatic sum at 546. Conversely, any
 new monochromatic sum after appending a colour must have sum 546, so its
 summands form a complementary pair of that colour. Restricting a longer
 proper word to [1, 546] shows that excluding 546 excludes every greater
-length.
+length. See [`extension_545_iff` and `no_six_colour_extension_545_iff`](../../lean/ClassicalSchur/OneStepExtension.lean)
+for the extension test and [`proper_first546`](../../lean/ClassicalSchur/ObstructionClosure546.lean)
+for restriction of finite words.
 
 The criterion gives two implications for the following statement. The
 statement implies S(6) ≤ 545: a proper six-colouring of [1, N] with
@@ -93,8 +96,9 @@ x, 546−x and y of that colour, with 0 < y < x and
 x−y ∈ {t, 546−t}. A witness is **exterior** if all three sites are outside
 the multiples of 13.
 
-**PROVEN (pen-and-paper).** If a proper six-colouring through 545 has gap-t witnesses in
-five distinct colours, it cannot extend to 546.
+**PROVEN (Lean).** If a proper six-colouring through 545 has gap-t witnesses in
+five distinct colours, it cannot extend to 546. See
+[`FiveWitness.ForcesGap.not_extension`](../../lean/ClassicalSchur/FiveWitness.lean).
 
 *Proof.* Each witness contains a complementary pair, so its colour cannot
 be assigned to 546. For a witness write g = x−y. The identities y+g=x
@@ -111,25 +115,35 @@ agrees at those sites.
 
 For a hypothetical proper six-colouring w through 546, write L = w(546),
 A = w(182), and B = w(364). Properness gives A ≠ B. These assumptions
-concern a word already defined through 546; they cannot be imposed on an
-arbitrary proper 545-word. If S(6) = 545, no such colouring exists and the
-three statements below hold vacuously. They restrict a hypothetical
-colouring through 546; they do not decide whether one exists.
+concern a word already defined through 546. The restrictions below leave
+open whether such a word exists. The [closure matrix](../obstruction-closure-matrix/README.md)
+tracks coverage and the remaining exclusions.
 
 For 1 ≤ x ≤ 272, the pair (x, 546−x) is **split** when its endpoints have
 different colours and **matched** otherwise. The midpoint 273 is fixed by
 reflection. The pair indexed by 182 is split because 182 + 182 = 364.
 
-**PROVEN (Lean), conditional on S(5) ≤ 160.** Every proper six-colouring
-through 546 has at least four split pairs. The Lean theorem is
-`ClassicalSchur.MixedPair546.four_le_mixedLabels`, in a separate Lean
-development that is not part of this repository; it was built with
-Lean v4.37.0 and Mathlib v4.37.0, and its axioms are `propext`,
-`Classical.choice` and `Quot.sound`. Its hypothesis `NoFive` says that [1, 161]
-has no proper five-colouring, which is S(5) ≤ 160. That bound is the result of
+**PROVEN (Lean).** [`TwoExceptionBridge.three_le_mixedLabels`](../../lean/ClassicalSchur/TwoExceptionBridge.lean)
+gives at least three splits without an external Schur or Ramsey bound.
+
+**PROVEN (Lean), conditional on S(5) ≤ 160.**
+[`MixedPair546.four_le_mixedLabels`](../../lean/ClassicalSchur/MixedPair546.lean)
+gives at least four splits. Its hypothesis `NoFive` says that [1, 161]
+has no proper five-colouring. That bound is the result of
 M. J. H. Heule, "Schur number five", AAAI-18 (2018), 6598–6606,
 arXiv:1711.08076, a computer-assisted proof that is not formalized in
 Lean here.
+
+**PROVEN (Lean), conditional on the residual graph exclusions.**
+[`ThreeSplit.four_le_of_residual_exclusions`](../../lean/ClassicalSchur/ThreeSplitResidual.lean)
+also gives at least four splits without the five-colour bound.
+The required graph certificates remain open.
+
+**PROVEN (Lean), conditional on S(5) ≤ 161 and two graph certificates.**
+[`Threshold162.six_le_mixedLabels_of_graph_certificates`](../../lean/ClassicalSchur/Threshold162Closure.lean)
+gives at least six splits. The [certificate description](../five-split-strengthening/lean-status.md)
+distinguishes the proved reduction from the missing proofs of
+`Old161GraphCertificate` and `New162GraphCertificate`.
 
 The following local lemma describes how a monochromatic modular triangle
 forces split occurrences. It is independent of the five-colour bound.
@@ -160,16 +174,16 @@ are matched and have the same colour; otherwise it is **deficient**.
 Reflection gives the same test for the opposite residue, and label 91 is
 its own negative and is counted once.
 
-**PROVEN (Lean).** If A ≠ L and B ≠ L, a proper six-colouring
-through 546 has at least seven deficient labels among 1,…,91. The Lean theorem
-is `ClassicalSchur.seven_le_deficient`, in a separate Lean development that is
-not part of this repository; it was built with Lean v4.37.0 and Mathlib
-v4.37.0, and its axioms are `propext`, `Classical.choice` and `Quot.sound`.
-Its hypotheses are a proper colouring of [1, 546] with six colours,
-w(182) ≠ w(546) and w(364) ≠ w(546); it uses no external bound, and its proof
-uses R(3,3,3) ≤ 17, which is proved in the same development. The counting
-proof is not included in this note. The statement does not assert seven
-labels among 1,…,90, and it does not apply without the displayed hypotheses.
+**PROVEN (Lean), conditional on A ≠ L and B ≠ L.** At least **sixteen**
+labels among 1,…,90 are deficient, even after omitting 91. The proof of
+[`Translated182.sixteen_le_deficient`](../../lean/ClassicalSchur/DestinationProjection182.lean)
+uses no external bound. Call a column *rainbow* if its three sites are
+matched and have three different colours. For columns 1,…,90 the
+[number of rainbow columns plus the number of splits is at least 17](../../lean/ClassicalSchur/RainbowColumns182.lean).
+
+The [projection notes](projection-182.md) separate this result from
+the finite checks for both choices of the special colours, including
+the case where one of A and B equals L.
 
 ## Scope of the constructions
 
