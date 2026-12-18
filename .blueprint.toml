@@ -1,0 +1,54 @@
+[project]
+name = "Schur Numbers Research"
+slug = "schur-numbers-research"
+
+[paths]
+db          = "data/proof-blueprint.db"
+lean_lib    = "lean"
+
+[obligations]
+root_slug = "root"
+
+[publish]
+target_symbol = "ClassicalSchur.schurNumber_six"
+# target_symbol accepts a list to gate/render several claims:
+#   target_symbol = ["Mod.main_thm", "Mod.corollary"]
+state = "wip"  # "wip" | "complete" — config compat; affects no verdict (sorry is always open work)
+
+[axioms]
+# Project-declared approved custom axioms (full FQ names). The Lean core
+# axioms (propext, Classical.choice, Quot.sound) are always approved;
+# do NOT list them here. Native-reduction axioms are shown as NATIVE;
+# promotion requires an exact [trust].native_axioms authorization
+# approval and a runtime audit of the evaluated consumer.
+approved = []
+
+[trust]
+# Exact full axiom names authorized when a final consumer reaches native
+# reduction. Empty means native reduction is forbidden for promotion.
+native_axioms = []
+# Exact qualified declarations authorized at evaluated-runtime boundaries.
+unsafe = []
+partial = []
+implemented_by = []
+extern = []
+
+[mining]
+# Module-name globs (fnmatch on the dotted name) excluded from the kernel
+# mine and shown as 🔒 trusted leaves on the spine — a declared trust
+# boundary for generated-certificate subtrees (still indexed, so a cert
+# sorry is caught by the source scan and by `#print axioms` on the target).
+# skip = ["*.EndpointCertificate.*", "*.SurplusCertificate.*"]
+skip = []
+
+[index]
+# Relative-to-lean_lib source-path globs excluded from the source index.
+# This omits them from source-level symbol/sorry audits, so use only for
+# generated artifacts outside every published target import closure.
+# skip = ["Generated/HugeCertificate_*.lean"]
+skip = []
+
+[computations]
+# Ordered repository-relative TOML manifests. Every mining/index exclusion
+# affecting a publish lane must be bound by a computation manifest.
+manifests = []

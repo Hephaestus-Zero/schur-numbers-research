@@ -1,0 +1,300 @@
+[[offspine]]
+symbol = "ClassicalSchur.ChargeColourLoss.three_colour_loss"
+category = "infra"
+reason = "Task 17 five unit saving conditional on row data, clean geometry, budgets and two even forbidden shifts."
+registered_at = "2026-12-18T08:47:59+00:00"
+updated_at = "2026-12-18T08:47:59+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.ChargeCorrelationBridge.tight_forces_periodic"
+category = "infra"
+reason = "Task 17 equality periodicity theorem; its geometric hypotheses are not yet connected to the target spine."
+registered_at = "2026-12-18T08:25:58+00:00"
+updated_at = "2026-12-18T08:25:58+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.ChargePeriodStrict.strict_of_even_shift"
+category = "infra"
+reason = "Task 17 strict charge bound under stated clean, size and forbidden shift hypotheses."
+registered_at = "2026-12-18T08:48:00+00:00"
+updated_at = "2026-12-18T08:48:00+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.CleanRowBounds.fullColumn_lower_bound"
+category = "diagnostic"
+reason = "Audited conditional component toward universal obstruction"
+registered_at = "2026-12-18T09:02:42+00:00"
+updated_at = "2026-12-18T09:02:42+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.ColumnLayers42.row_three_layers_bound"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:09+00:00"
+updated_at = "2026-12-18T09:43:09+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.EdgeSwitch182.switch_of_paired_views"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:12+00:00"
+updated_at = "2026-12-18T09:43:12+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.ExteriorRows42.signed_large_bound"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:13+00:00"
+updated_at = "2026-12-18T09:43:13+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.FiveResidues.card_le_four"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:09+00:00"
+updated_at = "2026-12-18T09:43:09+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.FiveWitness.card_residue_pair_le_nineteen_of_no_gap39_witness"
+category = "diagnostic"
+reason = "Audited conditional component toward universal obstruction"
+registered_at = "2026-12-18T09:02:41+00:00"
+updated_at = "2026-12-18T09:02:41+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.FoldedMarkRows42.retained_maximum_overlap"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:12+00:00"
+updated_at = "2026-12-18T09:43:12+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.FoldedPullback.foldedMultiplier546"
+category = "diagnostic"
+reason = "Audited conditional component toward universal obstruction"
+registered_at = "2026-12-18T09:03:05+00:00"
+updated_at = "2026-12-18T09:03:05+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.HalfSumset.signed_large_empty_rows"
+category = "infra"
+reason = "Task 18 row addition implication; actual colouring row hypotheses remain to be established."
+registered_at = "2026-12-18T08:25:59+00:00"
+updated_at = "2026-12-18T08:25:59+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.IndependentSwaps.indexed_swap_bound"
+category = "infra"
+reason = "Task 19 conditional swap accounting; concrete admissibility and enumeration remain to be established."
+registered_at = "2026-12-18T08:26:00+00:00"
+updated_at = "2026-12-18T08:26:00+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.IsolatedTriples.Graph.five_325"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:13+00:00"
+updated_at = "2026-12-18T09:43:13+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.LockedCore.core_spec"
+category = "diagnostic"
+reason = "Audited conditional component toward universal obstruction"
+registered_at = "2026-12-18T09:02:42+00:00"
+updated_at = "2026-12-18T09:02:42+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.MarkAveraging42.eighteen_marks_maximum"
+category = "infra"
+reason = "Task 18 conditional averaging bound; mask coverage and clean cap remain to be established."
+registered_at = "2026-12-18T08:26:00+00:00"
+updated_at = "2026-12-18T08:26:00+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.MultipleProjection.no_extension_of_exterior_blockers545"
+category = "infra"
+reason = "Exterior-pair specialization for the universal obstruction; its hypotheses are not yet connected to the S(6) spine."
+registered_at = "2026-12-18T06:27:17+00:00"
+updated_at = "2026-12-18T06:27:17+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.MultipleProjection.no_extension_of_independent_blockers545"
+category = "infra"
+reason = "Conditional six-colour blocker theorem; existence of its pinned witnesses remains to be established and connected to the S(6) spine."
+registered_at = "2026-12-18T06:27:14+00:00"
+updated_at = "2026-12-18T06:27:14+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.MultipleProjection.no_extension_of_three_witnesses"
+category = "infra"
+reason = "General reusable independent-blocker implication for the universal obstruction; its hypotheses are not yet connected to the S(6) spine."
+registered_at = "2026-12-18T06:27:11+00:00"
+updated_at = "2026-12-18T06:27:11+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.OrdinaryShift.card_lt_ramsey_int_of_nonempty"
+category = "diagnostic"
+reason = "Audited conditional component toward universal obstruction"
+registered_at = "2026-12-18T09:02:42+00:00"
+updated_at = "2026-12-18T09:02:42+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.ProjectedWindow49.projected_total_le_49_of_clean_caps"
+category = "infra"
+reason = "Task 17 abstract projected bound; colouring and budget hypotheses remain to be established."
+registered_at = "2026-12-18T08:25:58+00:00"
+updated_at = "2026-12-18T08:25:58+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.ProjectedWindow49Colouring.site_rows_le_49_of_folded_support"
+category = "infra"
+reason = "Task 17 three row bound conditional on projected geometry and budget hypotheses."
+registered_at = "2026-12-18T08:48:00+00:00"
+updated_at = "2026-12-18T08:48:00+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.ProjectedWindow49Geometry.site_rows_le_49"
+category = "diagnostic"
+reason = "Audited conditional component toward universal obstruction"
+registered_at = "2026-12-18T09:02:43+00:00"
+updated_at = "2026-12-18T09:02:43+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.PropagationCertificate.Product2517.no_agreeing_coloring"
+category = "infra"
+reason = "Proved exclusion for one product with 140 singleton pins; coverage of all possible prefixes remains open."
+registered_at = "2026-12-18T06:43:32+00:00"
+updated_at = "2026-12-18T06:43:32+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.PropagationCertificate.six_branch_not_extension"
+category = "infra"
+reason = "Reusable conditional certificate checker; concrete coverage of all prefixes is not yet connected to the S(6) spine."
+registered_at = "2026-12-18T06:43:27+00:00"
+updated_at = "2026-12-18T06:43:27+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Reflection546.pullback_two_split_occurrences546"
+category = "diagnostic"
+reason = "Audited conditional component toward universal obstruction"
+registered_at = "2026-12-18T09:03:05+00:00"
+updated_at = "2026-12-18T09:03:05+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.RetainedCharge42.retained_charge3109"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:11+00:00"
+updated_at = "2026-12-18T09:43:11+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.RetainedCharge42.retained_charge3237"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:12+00:00"
+updated_at = "2026-12-18T09:43:12+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.RowPlacement42.odd_rotation"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:10+00:00"
+updated_at = "2026-12-18T09:43:10+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.SevenStarts.seven_starts_one_row"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:09+00:00"
+updated_at = "2026-12-18T09:43:09+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.SparseTerminal.fourteen_le_splits"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:10+00:00"
+updated_at = "2026-12-18T09:43:10+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.SparseTerminal.prefix_palette_bound"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:11+00:00"
+updated_at = "2026-12-18T09:43:11+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.StepBall.walk_card_lower_bound"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:14+00:00"
+updated_at = "2026-12-18T09:43:14+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.StrictTranslate42.index4_card_le"
+category = "diagnostic"
+reason = "Audited conditional component toward universal obstruction"
+registered_at = "2026-12-18T09:02:41+00:00"
+updated_at = "2026-12-18T09:02:41+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Swap42Certificate.retained_clean"
+category = "diagnostic"
+reason = "Audited conditional component toward universal obstruction"
+registered_at = "2026-12-18T09:02:44+00:00"
+updated_at = "2026-12-18T09:02:44+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Translated182.exclusive_palette_witness"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:11+00:00"
+updated_at = "2026-12-18T09:43:11+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Translated182.seventeen_le_rainbow_add_splits"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:08+00:00"
+updated_at = "2026-12-18T09:43:08+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Translated182.sixteen_le_deficient"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:08+00:00"
+updated_at = "2026-12-18T09:43:08+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.TranslationChargeMasks.mask0_charge78"
+category = "infra"
+reason = "Task 17 first mask charge inequality; its clean intersection hypothesis remains to be established."
+registered_at = "2026-12-18T08:25:59+00:00"
+updated_at = "2026-12-18T08:25:59+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.TranslationChargeMasks.mask1_charge78"
+category = "infra"
+reason = "Task 17 second mask charge inequality; its clean intersection hypothesis remains to be established."
+registered_at = "2026-12-18T08:25:59+00:00"
+updated_at = "2026-12-18T08:25:59+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.WeightedRowOrder.sortRows_spec"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:10+00:00"
+updated_at = "2026-12-18T09:43:10+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.ZeroSumTripleBudget.sum_full_slice"
+category = "diagnostic"
+reason = "Reviewed conditional component of universal obstruction"
+registered_at = "2026-12-18T09:43:14+00:00"
+updated_at = "2026-12-18T09:43:14+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.collapseBlocker"
+category = "diagnostic"
+reason = "Audited conditional component toward universal obstruction"
+registered_at = "2026-12-18T09:03:06+00:00"
+updated_at = "2026-12-18T09:03:06+00:00"

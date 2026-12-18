@@ -19,6 +19,35 @@ lists the cases a hypothetical proper colouring through 546 would have
 to satisfy and identifies the remaining proof obligations. The upper
 bound is open.
 
+The proof-blueprint target is `ClassicalSchur.schurNumber_six`, the statement
+S(6) = 545. Its proof uses the closure matrix coverage theorem and named,
+unfinished obligations for the remaining row exclusions and bound inputs.
+These `sorry` placeholders leave the target open; see the closure matrix for
+the status of the underlying work. The R₄(3) ≤ 60 input is stated as
+`BlueprintS6.RamseyFour60` and cites
+[Tatarević's repository](https://github.com/milostatarevic/r3333-upper-bound);
+its computational evidence has not been checked in this development. The
+blueprint derives the weaker Ramsey inputs from it and uses the known
+forced-endpoint restriction to narrow the listed-row obligations.
+
+The blueprint module is separate from the default library because it contains
+open placeholders. Build it explicitly, then initialize the local index and
+mine the compiled proof graph:
+
+```sh
+cd lean
+lake build ClassicalSchur.BlueprintS6
+cd ..
+proof-blueprint bootstrap
+proof-blueprint refs --refresh
+proof-blueprint spine --full
+```
+
+The blueprint database is local and can be rebuilt from the configuration
+and compiled Lean files. The generated
+[live blueprint snapshot](docs/live-blueprint.md) records the last rendered
+spine; run `proof-blueprint spine` for the current graph.
+
 **PROVEN in Lean.** For any completion of one of the 23 patterns in the
 [edit bound](research/edit-bound-545/README.md), reaching 546 requires
 at least 51 changes on fixed sites, even after relabelling. The same

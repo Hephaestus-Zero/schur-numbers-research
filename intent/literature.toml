@@ -1,0 +1,6 @@
+[[literature]]
+slug = "tatarevic-r3333-upper-60"
+title = "An improved upper bound for the Ramsey number R(3,3,3,3)"
+url = "https://github.com/milostatarevic/r3333-upper-bound"
+body = "Repository claims R(3,3,3,3) ≤ 60. This bound remains an open Lean input in this project; its computational evidence has not been independently audited here."
+created_at = "2026-12-18T04:08:32+00:00"
