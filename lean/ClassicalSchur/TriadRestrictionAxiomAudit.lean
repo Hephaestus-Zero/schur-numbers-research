@@ -1,0 +1,2 @@
+import ClassicalSchur.TriadRestriction
+#print axioms ClassicalSchur.modular_triangle_two_splits
