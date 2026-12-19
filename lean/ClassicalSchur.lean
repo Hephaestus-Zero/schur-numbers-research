@@ -67,6 +67,8 @@ import ClassicalSchur.ObstructionClosureProducers546
 import ClassicalSchur.SixClosure
 import ClassicalSchur.SevenIsolatedColumns
 import ClassicalSchur.SevenLastEndpoints
+import ClassicalSchur.CentreNormalization546
+import ClassicalSchur.OtherSignatureEndpoints
 import ClassicalSchur.FreeSetCapacity
 import ClassicalSchur.FreeSetMarks
 import ClassicalSchur.FreeSetLeaf

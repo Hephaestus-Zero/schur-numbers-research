@@ -279,6 +279,55 @@ registered_at = "2026-12-18T06:43:27+00:00"
 updated_at = "2026-12-18T06:43:27+00:00"
 
 [[offspine]]
+symbol = "ClassicalSchur.Reflection546.Centre.at364"
+category = "diagnostic"
+reason = "Reduces all five noninitial supports to words terminal at 364."
+registered_at = "2026-12-19T09:59:59+00:00"
+updated_at = "2026-12-19T09:59:59+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Reflection546.Centre.census_counts"
+category = "diagnostic"
+reason = "Counts the 22 candidate positions retained by the centre recolouring."
+registered_at = "2026-12-19T09:59:59+00:00"
+updated_at = "2026-12-19T09:59:59+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Reflection546.Centre.neither_cases"
+category = "diagnostic"
+reason = "Lists three supports with neither centre eligible for recolouring."
+registered_at = "2026-12-19T10:00:00+00:00"
+updated_at = "2026-12-19T10:00:00+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Reflection546.Centre.normalized_four"
+category = "diagnostic"
+reason = "Constructs a representative with the same mixed labels in the reduced four-split census."
+registered_at = "2026-12-19T09:59:59+00:00"
+updated_at = "2026-12-19T09:59:59+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Reflection546.OtherSignatureEndpoints.Profile.exclusions"
+category = "diagnostic"
+reason = "Removes four forbidden endpoint coincidences on the otherSignatures support."
+registered_at = "2026-12-19T10:00:00+00:00"
+updated_at = "2026-12-19T10:00:00+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Reflection546.OtherSignatureEndpoints.Profile.fresh78"
+category = "diagnostic"
+reason = "Removes the extra colour branching in the normalized otherSignatures profile."
+registered_at = "2026-12-19T10:00:00+00:00"
+updated_at = "2026-12-19T10:00:00+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Reflection546.OtherSignatureEndpoints.of_row"
+category = "diagnostic"
+reason = "Forces three reflected colour pairs on the otherSignatures support."
+registered_at = "2026-12-19T10:00:00+00:00"
+updated_at = "2026-12-19T10:00:00+00:00"
+
+[[offspine]]
 symbol = "ClassicalSchur.Reflection546.SevenLastEndpoints.Profile.centre_cases"
 category = "diagnostic"
 reason = "Proves endpoint restrictions for the sevenLast branch. Its counting exclusion is still open on the equality spine."
@@ -312,6 +361,13 @@ category = "diagnostic"
 reason = "Proves endpoint restrictions for the sevenLast branch. Its counting exclusion is still open on the equality spine."
 registered_at = "2026-12-19T09:41:05+00:00"
 updated_at = "2026-12-19T09:41:05+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Reflection546.force_double"
+category = "diagnostic"
+reason = "Pullback lemma for a single visible mixed label and its doubled residue."
+registered_at = "2026-12-19T10:00:00+00:00"
+updated_at = "2026-12-19T10:00:00+00:00"
 
 [[offspine]]
 symbol = "ClassicalSchur.Reflection546.pullback_two_split_occurrences546"
