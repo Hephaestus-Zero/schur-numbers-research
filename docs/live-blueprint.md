@@ -10,8 +10,8 @@
 spine rooted at: ClassicalSchur.schurNumber_six
 (this is a [publish] target_symbol — the claim being gated)
 approved axioms: core
-open: 10/644 node(s)
-spine source: 9801 line(s) of lean across 644 decl(s)
+open: 10/648 node(s)
+spine source: 9853 line(s) of lean across 648 decl(s)
 
 open obligations (8):
   💧 ClassicalSchur.BlueprintS6.noFive  [sorry]
@@ -58,7 +58,7 @@ open obligations (8):
   - reaches sorry via 8 symbol(s)
   - unapproved axiom on spine: sorryAx (Total sorryAx == 8)
 
-unimported files (25 file(s), 185 symbol(s), 8 sorry — never reached by any lake import chain) — --full to list
+unimported files (2 file(s), 31 symbol(s), 8 sorry — never reached by any lake import chain) — --full to list
 
 comparator packages exempt from the off-spine checks: 19 declaration(s), 8 sorry, in 2 file(s) (the challenge and solution modules of comparator/six/config.json)
 

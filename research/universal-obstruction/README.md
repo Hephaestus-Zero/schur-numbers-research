@@ -134,6 +134,10 @@ M. J. H. Heule, "Schur number five", AAAI-18 (2018), 6598–6606,
 arXiv:1711.08076, a computer-assisted proof that is not formalized in
 Lean here.
 
+**PROVEN (Lean), conditional on S(5) ≤ 160 and R₄(3) ≤ 60.** If L
+occurs exactly twice, at least [16 pairs split](terminal-sixteen.md).
+The proof counts signed neighbours at vertices 0 and 6.
+
 **PROVEN (Lean), conditional on the residual graph exclusions.**
 [`ThreeSplit.four_le_of_residual_exclusions`](../../lean/ClassicalSchur/ThreeSplitResidual.lean)
 also gives at least four splits without the five-colour bound.

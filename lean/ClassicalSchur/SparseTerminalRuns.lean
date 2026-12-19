@@ -192,6 +192,17 @@ theorem exists_stepCover_card_le_59 {N : ℕ} {x : ℤ} {c : ℕ → Fin 6} (hc 
           (by rw [dist_comm v b, dist_comm v a, ← he]; exact he'))
   omega
 
+private theorem StepCover.bound_and_equality {x : ℤ} {A I P : Finset ℤ}
+    (h : StepCover x A I P) (hI : I.card ≤ 59) :
+    A.card ≤ 118 ∧ (A.card = 118 →
+      (∀ v ∈ A, v + x ∈ A ∨ v - x ∈ A) ∧
+      ∀ r : ℤ, Even ((A.filter (fun v ↦ v % x = r)).card)) := by
+  have hcard := h.card
+  have hP := Finset.card_le_card h.pairs_subset
+  refine ⟨by omega, fun heq ↦ ⟨?_, ?_⟩⟩
+  · exact fun v hv ↦ h.neighbor_of_card_eq hv (by omega)
+  · exact h.even_residue_of_card_eq (by omega)
+
 /-- A vertex set under the alternating-selection hypotheses has size at most
 118. At equality every vertex has a partner and each residue count is even. -/
 theorem card_le_118_and_equality {N : ℕ} {x : ℤ} {c : ℕ → Fin 6} (hc : Proper N c)
@@ -203,11 +214,7 @@ theorem card_le_118_and_equality {N : ℕ} {x : ℤ} {c : ℕ → Fin 6} (hc : P
       (∀ v ∈ A, v + x ∈ A ∨ v - x ∈ A) ∧
       ∀ r : ℤ, Even ((A.filter (fun v ↦ v % x = r)).card)) := by
   obtain ⟨I, P, h, hI⟩ := exists_stepCover_card_le_59 hc hR hx A d L hdL hbound hd hL
-  have hcard := h.card
-  have hP := Finset.card_le_card h.pairs_subset
-  refine ⟨by omega, fun heq ↦ ⟨?_, ?_⟩⟩
-  · exact fun v hv ↦ h.neighbor_of_card_eq hv (by omega)
-  · exact h.even_residue_of_card_eq (by omega)
+  exact h.bound_and_equality hI
 
 /-- The upper site of a same-colour pair with gap `x` is split when
 the ordinary colour of the pair is the colour at `546 - x`. -/
@@ -235,7 +242,8 @@ theorem mem_sites {c : ℕ → Fin 6} {d : Fin 6} {i : ℤ} :
     i ∈ sites c d ↔ (1 ≤ i ∧ i ≤ 545) ∧ c i.toNat = d := by
   simp [sites]
 
-private theorem terminal_partner_ne {c : ℕ → Fin 6} {x : ℕ}
+/-- The reflected site of the earlier terminal occurrence has a different colour. -/
+theorem terminal_partner_ne {c : ℕ → Fin 6} {x : ℕ}
     (hc : Proper 546 c) (ht : TerminalTwice c x) : c (546 - x) ≠ c 546 := by
   intro he
   have hx := (ht.only x ht.positive ht.below).mpr rfl
@@ -330,7 +338,8 @@ theorem exists_reserved_splits {c : ℕ → Fin 6} {x : ℕ}
       ⟨List.mem_range'.mpr ⟨rep 546 u.toNat - 1, by omega, by omega⟩, decide_eq_true hrm⟩
 
 open scoped BigOperators in
-private theorem site_sum {c : ℕ → Fin 6} {x : ℕ} (ht : TerminalTwice c x) :
+/-- Of the 545 sites below the endpoint, exactly one has terminal colour. -/
+theorem nonterminal_site_sum {c : ℕ → Fin 6} {x : ℕ} (ht : TerminalTwice c x) :
     ∑ d ∈ Finset.univ.erase (c 546), (sites c d).card = 544 := by
   have hx := ht.positive
   have hxb := ht.below
@@ -368,7 +377,7 @@ theorem thirteen_splits_and_saturation {c : ℕ → Fin 6} {x : ℕ}
     rw [Finset.card_erase_of_mem hm, Finset.card_erase_of_mem (Finset.mem_univ _)]
     decide
   have hsum : (∑ d ∈ K, (sites c d).card) + (sites c d₀).card = 544 :=
-    (Finset.sum_erase_add _ _ hm).trans (site_sum ht)
+    (Finset.sum_erase_add _ _ hm).trans (nonterminal_site_sum ht)
   have hcap : ∀ d ∈ K, (sites c d).card ≤ 118 := by
     intro d hd
     exact sites_card_le_118 hc hR ht (Finset.mem_erase.mp (Finset.mem_erase.mp hd).2).1
@@ -430,23 +439,23 @@ theorem neighbours_card_add_high {c : ℕ → Fin 6} {d : Fin 6} {t : ℤ} :
   rw [← Finset.card_filter_add_card_filter_not (s := sites c d) (fun v ↦ v ≤ 545 - t)]
   simp only [not_le, add_left_comm, add_comm]
 
-theorem neighbours_card_le_118 {c : ℕ → Fin 6} {x : ℕ} {d : Fin 6} {t : ℤ}
+/-- The four-colour bound applies to the alternating selection in any subset
+of the signed neighbours. -/
+private theorem exists_neighbours_stepCover_card_le_59 {c : ℕ → Fin 6} {x : ℕ} {d : Fin 6}
     (hc : Proper 546 c) (hR : TriangleRamsey 4 60) (ht : TerminalTwice c x)
-    (ht' : 0 ≤ t ∧ t ≤ 545) (hd : d ≠ c 546) :
-    (neighbours c d t).card ≤ 118 ∧ ((neighbours c d t).card = 118 →
-      (∀ v ∈ neighbours c d t, v + (x : ℤ) ∈ neighbours c d t ∨
-        v - (x : ℤ) ∈ neighbours c d t) ∧
-      ∀ r : ℤ, Even (((neighbours c d t).filter (fun v ↦ v % (x : ℤ) = r)).card)) := by
+    (hd : d ≠ c 546) (t : ℤ) (A : Finset ℤ) (ht' : 0 ≤ t ∧ t ≤ 545)
+    (hsub : A ⊆ neighbours c d t) :
+    ∃ I P, StepCover (x : ℤ) A I P ∧ I.card ≤ 59 := by
   have hx := ht.positive
-  apply card_le_118_and_equality hc hR (by omega : 0 < (x : ℤ))
-    (neighbours c d t) d (c 546) hd
+  have hmem {a : ℤ} (ha : a ∈ A) := (mem_neighbours ht').mp (hsub ha)
+  apply exists_stepCover_card_le_59 hc hR (by omega : 0 < (x : ℤ)) A d (c 546) hd
   · intro a ha b hb _
-    have h₁ := ((mem_neighbours ht').mp ha).1
-    have h₂ := ((mem_neighbours ht').mp hb).1
+    have h₁ := (hmem ha).1
+    have h₂ := (hmem hb).1
     omega
   · intro a ha b hb hab he
-    have ⟨ha', ha₀, hac⟩ := (mem_neighbours ht').mp ha
-    have ⟨hb', hb₀, hbc⟩ := (mem_neighbours ht').mp hb
+    have ⟨ha', ha₀, hac⟩ := hmem ha
+    have ⟨hb', hb₀, hbc⟩ := hmem hb
     by_cases hbpos : 0 < b
     · by_cases hapos : 0 < a
       · have hsum : a.natAbs + (b - a).natAbs = b.natAbs := by omega
@@ -459,10 +468,35 @@ theorem neighbours_card_le_118 {c : ℕ → Fin 6} {x : ℕ} {d : Fin 6} {t : �
       exact hc b.natAbs (b - a).natAbs (by omega) (by omega) (by omega)
         ⟨hbc.trans he.symm, by rw [hsum, hac, he]⟩
   · intro a ha b hb hab he
-    have h₁ := ((mem_neighbours ht').mp ha).1
-    have h₂ := ((mem_neighbours ht').mp hb).1
+    have h₁ := (hmem ha).1
+    have h₂ := (hmem hb).1
     have he' := (ht.only (b - a).natAbs (by omega) (by omega)).mp he
     omega
+
+theorem independent_neighbours_card_le {c : ℕ → Fin 6} {x : ℕ} {d : Fin 6}
+    (hc : Proper 546 c) (hR : TriangleRamsey 4 60) (ht : TerminalTwice c x)
+    (hd : d ≠ c 546) (t : ℤ) (A : Finset ℤ) (ht' : 0 ≤ t ∧ t ≤ 545)
+    (hsub : A ⊆ neighbours c d t) (hstep : ∀ z ∈ A, z + (x : ℤ) ∉ A) : A.card ≤ 59 := by
+  obtain ⟨I, P, h, hcard⟩ := exists_neighbours_stepCover_card_le_59 hc hR ht hd t A ht' hsub
+  have hP : P = ∅ := Finset.eq_empty_iff_forall_notMem.mpr fun z hz ↦ by
+    have hzA : z ∈ A := by
+      rw [h.cover]
+      exact Finset.mem_union_left _ (h.pairs_subset hz)
+    apply hstep z hzA
+    rw [h.cover]
+    exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ hz)
+  simpa [h.card, hP] using hcard
+
+theorem neighbours_card_le_118 {c : ℕ → Fin 6} {x : ℕ} {d : Fin 6} {t : ℤ}
+    (hc : Proper 546 c) (hR : TriangleRamsey 4 60) (ht : TerminalTwice c x)
+    (ht' : 0 ≤ t ∧ t ≤ 545) (hd : d ≠ c 546) :
+    (neighbours c d t).card ≤ 118 ∧ ((neighbours c d t).card = 118 →
+      (∀ v ∈ neighbours c d t, v + (x : ℤ) ∈ neighbours c d t ∨
+        v - (x : ℤ) ∈ neighbours c d t) ∧
+      ∀ r : ℤ, Even (((neighbours c d t).filter (fun v ↦ v % (x : ℤ) = r)).card)) := by
+  obtain ⟨I, P, h, hI⟩ := exists_neighbours_stepCover_card_le_59 hc hR ht hd t
+    (neighbours c d t) ht' (Finset.Subset.refl _)
+  exact h.bound_and_equality hI
 
 private theorem sites_reflect_card {c : ℕ → Fin 6} {d : Fin 6} {t : ℕ}
     (_ht : t ≤ 545) (he : ∀ i, 1 ≤ i → i ≤ t → (c i = d ↔ c (546 - i) = d)) :
@@ -755,7 +789,7 @@ theorem prefix_palette_bound {c : ℕ → Fin 6} {x : ℕ}
   have hcap (d : Fin 6) (hd : d ∈ K) : (sites c d).card ≤ 118 :=
     sites_card_le_118 hc hR ht (Finset.mem_erase.mp (Finset.mem_erase.mp hd).2).1
   have hsum : (∑ d ∈ K, (sites c d).card) + (sites c d₀).card = 544 :=
-    (Finset.sum_erase_add _ _ hd₀).trans (site_sum ht)
+    (Finset.sum_erase_add _ _ hd₀).trans (nonterminal_site_sum ht)
   have hsum' : (∑ d ∈ K, (118 - (sites c d).card)) + ∑ d ∈ K, (sites c d).card = 472 := by
     rw [← Finset.sum_add_distrib]
     calc

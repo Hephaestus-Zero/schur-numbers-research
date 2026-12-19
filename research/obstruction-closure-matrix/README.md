@@ -232,19 +232,21 @@ excludes (26,156,182,208), (52,130,182,234) and (78,104,182,260)
 among the initial thirteen without using R₄.
 
 **PROVEN (Lean), conditional on S(5) ≤ 160.** If the terminal colour
-occurs exactly twice, its earlier site x must be a multiple of six at
-most 161. Adding R₄(3) ≤ 60 forces at least 14 splits. See
-[`terminal_step_dvd_and_bound` and `fourteen_le_splits`](../../lean/ClassicalSchur/SparseTerminalRuns.lean).
-This restriction does not require the four-split computations.
+occurs exactly twice, its earlier site x is a multiple of six at most 161.
+See [`terminal_step_dvd_and_bound`](../../lean/ClassicalSchur/SparseTerminalRuns.lean).
 
-**PROVEN, conditional on S(5) ≤ 160 and R₄(3) ≤ 60.** The stronger
-internal argument for the same two-site case gives at least 16 splits.
-Under the same premises and the Schur bounds through four colours,
-the prefix argument
-raises the minimum to 17 by the internal argument. The earlier prefix
-argument gives the bounds 15, 16 or 17 at x ≥ 6, 15 or 46
-respectively when x does not divide 546. The stronger internal proof
-records are not yet published here.
+**PROVEN (Lean), conditional on S(5) ≤ 160 and R₄(3) ≤ 60.** In this
+two-site case at least **16 pairs split**. The proof uses S(5) ≤ 160
+only to obtain 6 ∣ x. The [direct theorem and its corollary](../../lean/ClassicalSchur/SparseTerminalSixteen.lean)
+count signed neighbours at 0 and 6. They cover x = 6 and the other
+divisors of 546. See the [counting argument](../universal-obstruction/terminal-sixteen.md).
+
+**PROVEN (pen-and-paper), conditional on S(5) ≤ 160, R₄(3) ≤ 60 and
+the Schur bounds through four colours.** A further internal argument
+gives **at least 17 splits** in this case. It uses separate run counts for x = 6
+and x ≥ 12. The earlier [prefix palette bound](../../lean/ClassicalSchur/SparseTerminalRuns.lean)
+requires x ∤ 546 and gives at least 15, 16 or 17 splits at x ≥ 6, 15
+or 46 respectively. The additional run counts are unpublished here.
 
 ## Five-split coverage
 
