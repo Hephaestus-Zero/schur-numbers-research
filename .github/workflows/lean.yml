@@ -24,6 +24,8 @@ jobs:
           python3 -I -B research/universal-obstruction/nine-deficiencies/seven_labels.py
           python3 -I -B research/universal-obstruction/nine-deficiencies/projection_formulas.py --sample
           python3 -I -B research/universal-obstruction/nine-deficiencies/six-cross.py --formulas
+      - name: Rebuild the three-source formulas and check their positive controls
+        run: python3 -I -B research/edit-bound-545/three_source.py
 
   obstruction:
     name: Check the 546 obstruction
@@ -85,6 +87,9 @@ jobs:
       - name: Check the eleven-site and seven-gap projection proofs
         working-directory: lean
         run: lake env lean ClassicalSchur/Projection182AxiomAudit.lean
+      - name: Check the conditional source-colour bounds
+        working-directory: lean
+        run: lake env lean ClassicalSchur/SourceChanges545AxiomAudit.lean
       - name: Compare the numeral in the Lean file with the word file
         run: |
           grep -o 'def word538 : Nat := [0-9]*' lean/SchurSix538.lean | awk '{print $NF}' | cmp - schur6-538.word

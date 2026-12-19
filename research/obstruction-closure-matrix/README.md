@@ -350,6 +350,7 @@ added to the exclusions in the split table. See also the related
 
 | Route | Established part | Missing step |
 |---|---|---|
+| Changes to the 23 locked patterns | **EMPIRICALLY VERIFIED.** Under any colour permutation, at least four source colours must each lose at least three fixed sites. The [three-source check](../edit-bound-545/three-source.md) covers all 460 choices with 461 checked LRAT proofs. | Certify the finite premise in Lean. This gives no exclusion for a general 545-prefix outside the patterns. |
 | Six direct pairs | **EMPIRICALLY VERIFIED.** [Family checks](../edit-bound-545/README.md) and separate sample checks | Prove every colour has a pair summing to 546 on every proper 545-word. Restriction to [216,330] is optional. |
 | Five colours with one common gap | **PROVEN.** FiveWitness proves nonextension from the witnesses. | Prove the witnesses exist universally. Task 3 allows separate blockers. |
 | Prefix forcing | **EMPIRICALLY VERIFIED.** Pinning through 158 and branching at 286 works on the recorded families. | Task 5 checks deductions. A proof must cover uncatalogued prefixes too. |
