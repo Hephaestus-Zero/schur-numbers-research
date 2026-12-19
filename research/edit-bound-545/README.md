@@ -6,6 +6,11 @@ six-colouring v of [1,546] and any colour permutation σ, **at least 60
 fixed sites** i satisfy w(i) ≠ σ(v(i)). This holds for every assignment to
 the free sites, including improper assignments.
 
+**PROVEN in Lean.** [Changes must start early](prefix.md). At least
+1, 2, 3, 4 and 5 fixed sites change by positions 100, 178, 210, 255
+and 272 respectively. Each prefix bound uses just the pins up to that
+position. These counts overlap with the 60.
+
 The bound covers all 23 × 6 choices of pattern and terminal colour,
 including pattern 5 with terminal colour 3. Whether 60 is attainable
 remains open. This argument does not show that every proper 545-word

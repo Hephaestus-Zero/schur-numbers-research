@@ -408,10 +408,14 @@ added to the exclusions in the split table. See also the related
 | Limit of the loss-set test | **PROVEN.** [Lean](../../lean/ClassicalSchur/SourceLossCeiling545.lean) rules out a uniform threshold above four for this test using pattern 3. | A higher edit bound needs another argument. The partial colouring supplies no extension to 546. |
 | Six direct pairs | **EMPIRICALLY VERIFIED.** [Family checks](../edit-bound-545/README.md) and separate sample checks | Prove every colour has a pair summing to 546 on every proper 545-word. Restriction to [216,330] is optional. |
 | Five colours with one common gap | **PROVEN.** FiveWitness proves nonextension from the witnesses. | Prove the witnesses exist universally. Task 3 allows separate blockers. |
-| Prefix forcing | **EMPIRICALLY VERIFIED.** Pinning through 158 and branching at 286 works on the recorded families. | Task 5 checks deductions. A proof must cover uncatalogued prefixes too. |
+| Prefix forcing | **PROVEN in Lean.** For all 23 patterns under every colour permutation, [at least 1, 2, 3, 4 and 5 fixed sites change](../edit-bound-545/prefix.md) by positions 100, 178, 210, 255 and 272 respectively. Each bound uses just the pins through that position. | The counts overlap with the 60. Prefixes outside these patterns remain open. |
+| Task 5, the split at 286 | **PROVEN in Lean.** The [six branches](../../lean/ClassicalSchur/Product2517Certificate.lean) exclude extension given product 2517’s 140 pins through 158. | [Pattern 23 leaves sites 81 and 138 free](../edit-bound-545/prefix.md#what-the-older-158-site-example-checks). The all-pattern proof above uses its actual pins. |
 | Projection modulo 182 | **PROVEN, conditional on w(182) ≠ L and w(364) ≠ L.** [`Translated182.sixteen_le_deficient`](../../lean/ClassicalSchur/DestinationProjection182.lean#L29) gives at least sixteen deficient labels among 1…90 in a proper word through 546. Lean derives the four-colour bound of 66 used in the proof. See the [independent review](../../docs/skeptic-universal-obstruction-2026-12-17.md). | Derive a contradiction from the deficiency restrictions. |
 
 ## Proof dependencies and checks
+
+The [early changes audit](../../docs/skeptic-Early-pins-2026-12-19.md)
+checks the 23 prefix trees, 493 supports and the scope of the split at 286.
 
 The [19 December audit](../../docs/skeptic-Releases-and-periodic-marks-2026-12-19.md)
 checks the two release reductions, transfer counts and periodic bound.
