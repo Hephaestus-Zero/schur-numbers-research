@@ -35,14 +35,14 @@ theorem forced_difference (p : ∀ x, A x → U x) {d : R}
   rw [size_shift,size_shift] at b
   exact of_pos (S:=both A (shift A d)) (by omega)
 
-theorem Geometry.two_cosets (g : Geometry A B C) (a : inside K A) (b : inside K B) :
+theorem Geometry.two_cosets {mass : Nat} (g : Geometry A B C mass) (a : inside K A) (b : inside K B) :
     size (both K C) ≤ 4 :=
   g.four _ ((inside.sub fun _ h => h.1).trans a)
     ((inside.sub fun _ h => h.1).trans b) (inside.sub fun _ h => h.2)
 
 /-- A coset containing more than half of its points in C has all its
 differences in C-C. This rules out 4 of 7 since 7 exceeds four. -/
-theorem Geometry.coset (g : Geometry A B C) (a : inside K A) (b : inside K B)
+theorem Geometry.coset {mass : Nat} (g : Geometry A B C mass) (a : inside K A) (b : inside K B)
     (big : 5 ≤ size K) (closed : ∀ d, diff K d → ∀ x, K (x+d) → K x) :
     2 * size (both K C) ≤ size K := by
   apply Classical.byContradiction
@@ -57,7 +57,7 @@ theorem Geometry.coset (g : Geometry A B C) (a : inside K A) (b : inside K B)
   have := g.four K a b cover
   omega
 
-theorem Geometry.seven (g : Geometry A B C) (a : inside K A) (b : inside K B)
+theorem Geometry.seven {mass : Nat} (g : Geometry A B C mass) (a : inside K A) (b : inside K B)
     (n : size K = 7) (closed : ∀ d, diff K d → ∀ x, K (x+d) → K x) :
     size (both K C) ≤ 3 := by
   have := g.coset a b (by omega) closed
@@ -76,7 +76,7 @@ private theorem loss_eq (T A : Family) (s : R) :
   funext x
   rw [plus_assoc,plus_neg,Fin.add_zero,And.comm]
 
-theorem Geometry.row_loss (g : Geometry A B C) (T : Family) (s t : R) :
+theorem Geometry.row_loss {mass : Nat} (g : Geometry A B C mass) (T : Family) (s t : R) :
     size T - 4 ≤ loss T A 0 + loss T B s + loss T C t := by
   let F : Family := fun x => T x ∧ A x ∧ B (x+s) ∧ C (x+t)
   have small : size F ≤ 4 := g.four F (inside.sub (fun _ h => h.2.1))
@@ -113,7 +113,7 @@ private theorem credits_eq (T : R → R → Family) (w : R → R → Nat)
   funext t
   exact total_mul _ _
 
-theorem Geometry.weighted (g : Geometry A B C)
+theorem Geometry.weighted {mass : Nat} (g : Geometry A B C mass)
     (T : R → R → Family) (w : R → R → Nat) :
     total (fun s => total (fun t => (size (T s t) - 4) * w s t)) ≤
       credits T w A (fun _ _ => 0) + credits T w B (fun s _ => s) +

@@ -7,8 +7,8 @@ import Residues.Differences
 
 /-! # Trim the good pairs before counting residues
 
-The two fixed points 0 and 91 never enter the selection. Thus 71
-selected labels give exactly 142 residues, including when 91 is good.
+The two fixed points 0 and 91 never enter the selection. A selection
+of k labels gives exactly 2k residues, including when 91 is good.
 -/
 
 namespace ClassicalSchur.Residues
@@ -108,8 +108,8 @@ theorem sign_count (h : classSet A) :
       · exact h.1 _ ((bounds i).mp hi).2.2
   exact ⟨L,nd,sm,eq,by rw [eq,signed_length nd sm]⟩
 
-private theorem choose_signs (few : (noncentral w).length ≤ 19) :
-    ∃ L, L.Nodup ∧ short L ∧ L.length = 71 ∧ ∀ x, signed L x → ∃ c, good w c x := by
+private theorem choose_signs {k : Nat} (few : (noncentral w).length + k ≤ 90) :
+    ∃ L, L.Nodup ∧ short L ∧ L.length = k ∧ ∀ x, signed L x → ∃ c, good w c x := by
   let p := fun i => decide (deficient w i)
   let raw := List.range' 1 90
   have counts (Z : List Nat) :
@@ -118,17 +118,17 @@ private theorem choose_signs (few : (noncentral w).length ≤ 19) :
     | nil => rfl
     | cons i t h => cases e : p i <;> simp [e] <;> omega
   let S := raw.filter fun i => !p i
-  have cap : 71 ≤ S.length := by
+  have cap : k ≤ S.length := by
     have e : (noncentral w).length + S.length = 90 := (counts raw).trans (by simp [raw])
     omega
   have nd : S.Nodup := List.filter_sublist.nodup (List.nodup_range' 1)
-  have every {i : Nat} (h : i ∈ S.take 71) :
+  have every {i : Nat} (h : i ∈ S.take k) :
       (1 ≤ i ∧ i ≤ 90) ∧ ∃ c, good w c (res i) := by
     have m := List.mem_filter.mp (List.mem_of_mem_take h)
     obtain ⟨j,hj,e⟩ := List.mem_range'.mp m.1
     refine ⟨⟨by omega,by omega⟩,?_⟩
     exact Classical.byContradiction fun no => by simp [p,deficient,no] at m
-  refine ⟨_,(List.take_sublist 71 S).nodup nd,fun _ m => (every m).1,
+  refine ⟨_,(List.take_sublist k S).nodup nd,fun _ m => (every m).1,
     (List.length_take).trans (Nat.min_eq_left cap),?_⟩
   rintro _ ⟨i,hi,rfl|rfl⟩
   · exact (every hi).2
@@ -155,8 +155,8 @@ private theorem partition {S : Family} (ab : separate A B) (bc : separate B C)
   unfold hit
   split <;> split <;> split <;> split <;> grind
 
-theorem trim (pr : Proper 546 w) (ha : w 182 ≠ w 546) (hb : w 364 ≠ w 546)
-    (few : (noncentral w).length ≤ 19) : ∃ A B C, Geometry A B C := by
+theorem trim_to {k : Nat} (pr : Proper 546 w) (ha : w 182 ≠ w 546) (hb : w 364 ≠ w 546)
+    (few : (noncentral w).length + k ≤ 90) : ∃ A B C, Geometry A B C (2*k) := by
   obtain ⟨L,nd,sm,len,cov⟩ := choose_signs few
   obtain ⟨a,b,c,ab,ac,bc,palette⟩ := remaining pr ha hb
   let T := fun d => both (signed L) (good w d)
@@ -179,6 +179,10 @@ theorem trim (pr : Proper 546 w) (ha : w 182 ≠ w 546) (hb : w 364 ≠ w 546)
     fun X x y z => three_left pr ab ac bc ((v a).of_inside x)
       ((v b).of_inside y) ((v c).of_inside z),?_⟩
   rw [partition (sep ab) (sep bc) (sep ac.symm) each,signed_length nd sm,len]
+
+theorem trim (pr : Proper 546 w) (ha : w 182 ≠ w 546) (hb : w 364 ≠ w 546)
+    (few : (noncentral w).length ≤ 19) : ∃ A B C, Geometry A B C :=
+  trim_to (k:=71) pr ha hb (by omega)
 
 end
 end ClassicalSchur.Residues

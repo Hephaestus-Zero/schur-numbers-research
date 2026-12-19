@@ -25,7 +25,7 @@ def CoverCheck : Prop := ∀ Z : Family, symm Z → sparse Z → evenSite Z →
 
 variable {A B C S Z : Family}
 
-private theorem split_count (S P : Family) :
+theorem split_count (S P : Family) :
     size S = size (both S P) + size (outside S P) := by
   unfold size
   rw [← total_add]
@@ -33,7 +33,7 @@ private theorem split_count (S P : Family) :
   funext x
   by_cases u : S x <;> by_cases v : P x <;> simp [hit,both,outside,u,v]
 
-private theorem include_three (g : Geometry A B C) (sub : ∀ x, A x → Z x) :
+theorem include_three {n : Nat} (g : Geometry A B C n) (sub : ∀ x, A x → Z x) :
     size A + size (both B Z) + size (both C Z) ≤ size Z := by
   unfold size
   rw [← total_add,← total_add]
@@ -67,7 +67,7 @@ private theorem cover_size (L : List R)
     have := small t
     omega
 
-theorem double_cover (g : Geometry A B C) (inA : inside Z A)
+theorem double_cover {n : Nat} (g : Geometry A B C n) (inA : inside Z A)
     {cost : R → Nat} (lists : ∀ s, s ≠ 0 → ∃ L, covers Z s L ∧ 4*L.length ≤ cost s) :
     size (outside B Z) * size (outside C Z) ≤ total cost := by
   rw [← incidences]

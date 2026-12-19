@@ -42,9 +42,9 @@ def canonical(points):
     return min(tuple(sorted(u*x % N for x in points)) for u in UNITS)
 
 
-def parse_row(row):
+def parse_row(row, minimum=21):
     n, *labels = map(int, row.split())
-    require(n >= 21 and n == len(labels) and labels == sorted(set(labels)), "bad signed row")
+    require(n >= minimum and n == len(labels) and labels == sorted(set(labels)), "bad signed row")
     require(labels[0] >= 1 and labels[-1] <= 90, "bad sign representative")
     evens = [x for x in labels if x % 2 == 0]
     require(evens and min(gcd(x, N) for x in evens) in evens, "bad even root")

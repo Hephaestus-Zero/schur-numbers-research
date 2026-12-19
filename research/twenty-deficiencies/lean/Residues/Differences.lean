@@ -63,7 +63,7 @@ theorem pair_capacity (pr : Proper 546 w) (ab : a ≠ b) (ac : a ≠ c) (bc : b 
   exact h
 
 /-- All properties used by the finite calculation, independent of w. -/
-structure Geometry (A B C : Family) : Prop where
+structure Geometry (A B C : Family) (mass : Nat := 142) : Prop where
   aa : classSet A
   bb : classSet B
   cc : classSet C
@@ -74,9 +74,9 @@ structure Geometry (A B C : Family) : Prop where
   second : pairCap C A B
   third : pairCap A B C
   four : tripleCap A B C
-  covered : size A + size B + size C = 142
+  covered : size A + size B + size C = mass
 
-theorem Geometry.turn (g : Geometry A B C) : Geometry B C A where
+theorem Geometry.turn {n : Nat} (g : Geometry A B C n) : Geometry B C A n where
   aa := g.bb
   bb := g.cc
   cc := g.aa
@@ -89,8 +89,8 @@ theorem Geometry.turn (g : Geometry A B C) : Geometry B C A where
   four X v z u := g.four X u v z
   covered := by have := g.covered; omega
 
-theorem Geometry.holes (g : Geometry A B C) :
-    ∃ H, System A B C H ∧ size H = 40 := by
+theorem Geometry.holes {n : Nat} (g : Geometry A B C n) :
+    ∃ H, System A B C H ∧ size H + n = 182 := by
   let D : Family := fun x => ¬(A x ∨ B x ∨ C x)
   have model : System A B C D := {
     cover := fun x => (Classical.em _).symm

@@ -186,6 +186,34 @@ private theorem step_colour {w : Word} {S : Family} {c : Colour} (av : avoids w 
   change ((x j-x i)%182 + x i%182)%182 = x j%182
   omega
 
+/-- Four excluded colours leave at most one residue. -/
+theorem two_left {w : Word} {S : Family} {a b c d : Colour}
+    (pr : Proper 546 w) (ab : a ≠ b) (ac : a ≠ c) (ad : a ≠ d)
+    (bc : b ≠ c) (bd : b ≠ d) (cd : c ≠ d)
+    (u : avoids w a S) (v : avoids w b S) (z : avoids w c S)
+    (t : avoids w d S) : size S ≤ 1 := by
+  apply Classical.byContradiction
+  intro hn
+  obtain ⟨mono, per, mem⟩ := rows (S:=S) (k:=2) (by decide) (by omega)
+  let P := ((List.finRange 6).erase a).erase b
+  have allm (i : Colour) : i ∈ List.finRange 6 := by simp
+  have bm : b ∈ (List.finRange 6).erase a := (List.mem_erase_of_ne ab.symm).mpr (allm b)
+  have cm : c ∈ P := (List.mem_erase_of_ne bc.symm).mpr
+    ((List.mem_erase_of_ne ac.symm).mpr (allm c))
+  have dm : d ∈ P.erase c := (List.mem_erase_of_ne cd.symm).mpr
+    ((List.mem_erase_of_ne bd.symm).mpr ((List.mem_erase_of_ne ad.symm).mpr (allm d)))
+  have hp : ((P.erase c).erase d).length = 2 := by
+    rw [List.length_erase_of_mem dm,List.length_erase_of_mem cm]
+    unfold P
+    rw [List.length_erase_of_mem bm,List.length_erase_of_mem (allm a)]
+    rfl
+  apply noSix mono per pr hp
+  intro i j lo hi
+  exact (List.mem_erase_of_ne (step_colour t mono per mem lo hi)).mpr
+    ((List.mem_erase_of_ne (step_colour z mono per mem lo hi)).mpr
+      ((List.mem_erase_of_ne (step_colour v mono per mem lo hi)).mpr
+        ((List.mem_erase_of_ne (step_colour u mono per mem lo hi)).mpr (allm _))))
+
 /-- Any three excluded colours leave at most four residues. -/
 theorem three_left {w : Word} {S : Family} {a b c : Colour}
     (pr : Proper 546 w) (ab : a ≠ b) (ac : a ≠ c) (bc : b ≠ c)

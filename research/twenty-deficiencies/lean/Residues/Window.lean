@@ -358,4 +358,15 @@ theorem noSixtySix {x : Nat → Nat} {M : Nat} {w : Nat → α} {P : List α}
   rw [List.length_range, show bound 4 = 65 by rfl] at z
   omega
 
+/-- Two colours cannot cover the six lifted points of two residues. -/
+theorem noSix {x : Nat → Nat} {M : Nat} {w : Nat → α} {P : List α}
+    (mono : ∀ i j, i < j → x i < x j) (per : ∀ i, x (i+6) = x i + M)
+    (pr : Proper M w) (hp : P.length = 2)
+    (cov : ∀ i j, i < j → j ≤ i+6 → w (x j - x i) ∈ P) : False := by
+  obtain ⟨fr, co⟩ := window mono per pr cov 0 (List.range 6)
+    (by intro i hi; have := List.mem_range.mp hi; omega)
+  have z := ramsey 2 _ _ _ hp List.nodup_range fr co
+  rw [List.length_range, show bound 2 = 5 by rfl] at z
+  omega
+
 end ClassicalSchur.Residues

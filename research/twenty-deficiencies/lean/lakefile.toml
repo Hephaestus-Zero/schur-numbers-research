@@ -1,5 +1,5 @@
-name = "TwentyDeficiencies"
-defaultTargets = ["Residues.Twenty"]
+name = "SchurResidues"
+defaultTargets = ["Residues.Threshold", "Residues.Twenty", "Residues.Even", "Residues.Packing"]
 
 [[lean_lib]]
 name = "Residues"

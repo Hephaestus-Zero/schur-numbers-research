@@ -13,7 +13,11 @@ namespace {
 using namespace std;
 using Word = unsigned __int128;
 using Graph = array<Word, 92>;
-constexpr int Target = 21; // sign pairs 1 through 90, with 91 omitted
+#ifdef INCLUDE_TWENTY
+constexpr int Target = 20;
+#else
+constexpr int Target = 21;
+#endif
 constexpr Word bit(int i) { return Word(1) << i; }
 int count(Word w) { return popcount(uint64_t(w)) + popcount(uint64_t(w >> 64)); }
 int first(Word w) {

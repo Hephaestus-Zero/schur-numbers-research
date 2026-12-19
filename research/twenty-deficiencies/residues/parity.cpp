@@ -1,64 +1,19 @@
 // Copyright (c) 2026 Onur Eşer. SPDX-License-Identifier: Apache-2.0
-// List maximal symmetric sum-free subsets of Z/182 with at least 21
+// List maximal symmetric sum-free subsets of Z/182 with at least 20 or 21
 // sign pairs. We omit the sign classes 0 and 91. Normalize at an even
 // member and handle the set of all allowed odds separately.
-#include <algorithm>
-#include <array>
-#include <bit>
-#include <cstdint>
-#include <cstdlib>
-#include <iostream>
-#include <numeric>
-#include <stdexcept>
-#include <vector>
+#include "compatibility.hpp"
 
 namespace {
-using namespace std;
-using Mask = uint64_t;
-constexpr int N = 182;
+using namespace parity;
+#ifdef INCLUDE_TWENTY
+constexpr int MinSigns = 20;
+#else
 constexpr int MinSigns = 21;
-constexpr Mask bit(int i) { return Mask(1) << i; }
-constexpr Mask Odds = bit(45) - 1;
-constexpr Mask Evens = bit(45) - 1;
-int low(Mask v) { return countr_zero(v); }
-int fold(int x) {
-    int d = abs(x) % N;
-    return min(d, N - d);
-}
-int even(int i) { return 2*i + 2; }
-int odd(int i) { return 2*i + 1; }
-Mask evenBit(int d) { return d == 0 ? 0 : bit(d / 2 - 1); }
-
-struct OddGraph {
-    // Odd sign pairs are adjacent if they may be used together.
-    Mask live = Odds;
-    array<Mask, 45> adj{};
-    OddGraph() {
-        for (int j = 0; j < 45; ++j)
-            adj[j] = Odds ^ bit(j);
-    }
-};
-
-struct Catalogue {
-    array<OddGraph, 45> allowed;
-    array<Mask, 45> doubles{};
+#endif
+struct Catalogue : Compatibility {
     Mask evenSet = 0;
     long long evenRows = 0, printed = 0;
-    Catalogue() {
-        for (int i = 0; i < 45; ++i) {
-            int e = even(i);
-            for (int j = 0; j < 45; ++j)
-                if (fold(2*e) == even(j) || fold(2*even(j)) == e)
-                    doubles[i] |= bit(j);
-            for (int j = 0; j < 45; ++j) {
-                if (fold(2*odd(j)) == e)
-                    allowed[i].live &= ~bit(j);
-                for (int k = 0; k < 45; ++k)
-                    if (fold(odd(j) + odd(k)) == e || fold(odd(j) - odd(k)) == e)
-                        allowed[i].adj[j] &= ~bit(k);
-            }
-        }
-    }
 
     void write(Mask oddSet) {
         vector<int> row;
@@ -86,22 +41,6 @@ struct Catalogue {
         for (int x : row)
             cout << ' ' << x;
         cout << '\n';
-    }
-
-    // Greedy colouring gives an upper bound on a compatible clique.
-    static bool possible(Mask pool, const OddGraph& g, int needed) {
-        while (pool && needed > 0) {
-            if (popcount(pool) < needed)
-                return false;
-            Mask part = pool;
-            do {
-                int i = low(part);
-                pool ^= bit(i);
-                part &= pool & ~g.adj[i];
-            } while (part);
-            --needed;
-        }
-        return needed <= 0;
     }
 
     // Bron-Kerbosch. 'past' contains compatible vertices passed by earlier

@@ -40,9 +40,9 @@ inline void check(bool ok, const string& why) {
     if (!ok)
         throw runtime_error(why);
 }
-inline Mask read(istream& row) {
+inline Mask read(istream& row, int minimum = 21) {
     int n = 0, previous = 0;
-    check(bool(row >> n) && 21 <= n && n <= 45, "bad sign count");
+    check(bool(row >> n) && minimum <= n && n <= 45, "bad sign count");
     Mask s = 0;
     while (n--) {
         int x;
@@ -82,37 +82,38 @@ inline const vector<int> Units = [] {
 struct Catalogue {
     array<vector<Mask>, 46> all;
     vector<Mask> first;
-    explicit Catalogue(istream& in) {
+    explicit Catalogue(istream& in, int minimumFirst = 24, int minimum = 21) {
+        check(minimum == 20 || minimum == 21, "unsupported sign threshold");
         set<Mask> canonical;
         int lines = 0;
         string line;
         while (getline(in, line)) {
             istringstream row(line);
-            Mask x = read(row), key = x;
+            Mask x = read(row,minimum), key = x;
             check((row >> ws).eof(), "extra catalogue fields");
             for (int u : Units)
                 key = min(key, scale(x,u));
             canonical.insert(key);
             ++lines;
         }
-        check(in.eof() && lines == 353942, "incomplete catalogue");
+        check(in.eof() && lines == (minimum == 20 ? 1226832 : 353942), "incomplete catalogue");
         // The first set may be taken up to multiplication by a unit.
         // The two others must be considered in every relative position.
         for (Mask x : canonical) {
             int k = count(x);
-            if (k >= 24)
+            if (k >= minimumFirst)
                 first.push_back(x);
             for (int u : Units)
                 all[k].push_back(scale(x,u));
         }
-        // No large all-odd first or second set is possible. The third
-        // one is allowed to lie in the odd sign classes.
+        // Only the first class must contain an even sign in every run.
+        // Each search separately decides if an all-odd second is possible.
         Mask odds = 0;
         for (int j = 1; j < 91; j += 2)
             odds |= bit(j);
         all[45].push_back(odds);
         cout << "first orbits " << first.size() << '\n';
-        for (int k = 21; k <= 45; ++k) {
+        for (int k = minimum; k <= 45; ++k) {
             auto& v = all[k];
             sort(v.begin(), v.end());
             v.erase(unique(v.begin(), v.end()), v.end());

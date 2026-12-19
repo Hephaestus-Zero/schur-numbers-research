@@ -20,7 +20,7 @@ variable {A B C H S T : Family} {p q r : Nat}
 theorem pairCap.flip (h : pairCap A B C) : pairCap B A C :=
   fun X u v => h X v u
 
-theorem Geometry.swap (g : Geometry A B C) : Geometry B A C where
+theorem Geometry.swap {n : Nat} (g : Geometry A B C n) : Geometry B A C n where
   aa := g.bb
   bb := g.aa
   cc := g.cc
@@ -33,8 +33,8 @@ theorem Geometry.swap (g : Geometry A B C) : Geometry B A C where
   four X v u z := g.four X u v z
   covered := by have := g.covered; omega
 
-theorem Geometry.sorted (g : Geometry A B C) :
-    ∃ X Y Z, Geometry X Y Z ∧ size Z ≤ size Y ∧ size Y ≤ size X := by
+theorem Geometry.sorted {n : Nat} (g : Geometry A B C n) :
+    ∃ X Y Z, Geometry X Y Z n ∧ size Z ≤ size Y ∧ size Y ≤ size X := by
   by_cases ab : size B ≤ size A
   · by_cases bc : size C ≤ size B
     · exact ⟨_,_,_,g,bc,ab⟩
@@ -90,7 +90,8 @@ private theorem odd_diff (big : 46 ≤ size A) (all : ¬evenSite A) : inside eve
   rw [size_shift] at le
   exact of_pos (S:=both A (shift A d)) (by omega)
 
-theorem Geometry.has_even (g : Geometry A B C) (big : 46 ≤ size A) : evenSite A := by
+theorem Geometry.has_even_of {k : Nat} (g : Geometry A B C k)
+    (dense : 134 ≤ k) (big : 46 ≤ size A) : evenSite A := by
   apply Classical.byContradiction
   intro all
   obtain ⟨H,m,n⟩ := g.holes
@@ -110,6 +111,9 @@ theorem Geometry.has_even (g : Geometry A B C) (big : 46 ≤ size A) : evenSite 
   have y : size (both evens H) ≤ size H := size_mono fun _ h => h.2
   have e : size evens = 91 := even_count
   omega
+
+theorem Geometry.has_even (g : Geometry A B C) (big : 46 ≤ size A) : evenSite A :=
+  g.has_even_of (by decide) big
 
 theorem peak_count (m : pairCap B C A) : ∃ p, Peak B C p ∧ p * size A ≤ 728 := by
   have bound (u v : R) := m (joint B C u v)
