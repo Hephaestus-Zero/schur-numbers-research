@@ -7,14 +7,15 @@ import ClassicalSchur.SixClosure
 import ClassicalSchur.IsolatedTriples
 
 /-!
-# The two `sevenPair` supports without a Ramsey bound
+# The two `sevenPair` supports without a Ramsey hypothesis
 
 Colour each pair of sites of the 546-cycle by `cycleEdge`, the nonterminal
 colour of the folded difference. This uses five colours. On the 336 sites of
 the 48-mark pattern, the only monochromatic triangles are the full columns of
-step 182, which are disjoint. The isolated-triple bound for five colours,
-`IsolatedTriples.Graph.five_331`, allows at most 331 sites. Hence neither
-support occurs. The only bound hypothesis is `NoFive`.
+step 182, which are disjoint. The isolated-triple bound for five colours
+allows at most 331 sites. Periodicity makes the size a multiple of 21,
+so 315 is an upper bound on every translate. Both supports require 336
+sites. The only bound hypothesis is `NoFive`.
 -/
 
 namespace ClassicalSchur.SevenIsolatedColumns
@@ -67,22 +68,27 @@ theorem triple_eq_columnSet {x y z : Fin 546} (hxy : x ≠ y) (hyz : y ≠ z) (h
     simp only [Fin.ext_iff]
     omega
 
-/-- Two sites in one column are joined by the colour of 182 when 182 is
-not terminal. -/
-theorem column_edge {c : Nat → Fin 6} (h182 : c 182 ≠ c 546) {j : Fin 182}
+/-- Two sites in one column are joined by the selected edge colour at 26. -/
+theorem column_edge_designated {c : Nat → Fin 6} {j : Fin 182}
     {x y : Fin 546} (hx : x ∈ columnSet j) (hy : y ∈ columnSet j) (hxy : x ≠ y) :
-    cycleEdge c x y = c 182 := by
+    cycleEdge c x y = edge c 26 := by
   have hxy' : x.val ≠ y.val := fun h => hxy (Fin.ext h)
   have hx' := column_members x j (mem_columnSet.mp hx)
   have hy' := column_members y j (mem_columnSet.mp hy)
-  have hj := j.isLt
   have hres : x.val % 7 = y.val % 7 := by omega
   rw [SevenActualCaps.cycle_metric (c := c) hxy hres]
   have hd : SevenMarkedSelected.dist (x.val / 7) (y.val / 7) = 26 := by
     unfold SevenMarkedSelected.dist folded
     split <;> omega
   rw [hd]
-  exact SevenMarksAnyOrientation.central_selected_low h182
+
+/-- Compatibility wrapper retaining the former central-colour statement. -/
+theorem column_edge {c : Nat → Fin 6} (h182 : c 182 ≠ c 546) {j : Fin 182}
+    {x y : Fin 546} (hx : x ∈ columnSet j) (hy : y ∈ columnSet j) (hxy : x ≠ y) :
+    cycleEdge c x y = c 182 := by
+  calc
+    cycleEdge c x y = edge c 26 := column_edge_designated hx hy hxy
+    _ = c 182 := SevenMarksAnyOrientation.central_selected_low h182
 
 set_option maxRecDepth 32768 in
 /-- The sites of the 48-mark pattern. -/
@@ -105,38 +111,46 @@ theorem columnsIn_disjoint (V : Finset (Fin 546)) :
   intro x hxj hxk
   exact hjk ((mem_columnSet.mp hxj).symm.trans (mem_columnSet.mp hxk))
 
-/-- An isolated-triple graph on a marked site set, given the classification
-of monochromatic triangles and the mark exclusion. -/
-theorem graph_of_classification {c : Nat → Fin 6} {C : Fin 6} {period : List Nat}
-    (hc : Proper 546 c) (h182 : c 182 ≠ c 546)
+/-- The isolated-triple graph uses the selected colour at difference 26.
+The only mark exclusion needed here is for translation zero. -/
+theorem graph_of_classification_designated {c : Nat → Fin 6} {C : Fin 6} {period : List Nat}
+    (hc : Proper 546 c)
     (hclass : ∀ {x y z : Fin 546}, x ≠ y → y ≠ z → x ≠ z →
       cycleEdge c x y = cycleEdge c y z → cycleEdge c x y = cycleEdge c x z →
       (cycleEdge c x y = C ∧ x.val % 7 = y.val % 7 ∧ y.val % 7 = z.val % 7) ∨
         (column x = column y ∧ column x = column z))
     (hmarks : ∀ {i j k : Nat}, i ≠ j → j ≠ k → i ≠ k →
-      i ∈ marks period → j ∈ marks period → k ∈ marks period → ∀ t,
-      ¬ translatedMono c C t i j k) :
+      i ∈ marks period → j ∈ marks period → k ∈ marks period →
+      ¬ translatedMono c C 0 i j k) :
     IsolatedTriples.Graph (translatedMarks period 0) (Finset.univ.erase (c 546))
-      (cycleEdge c) (c 182) (columnsIn (translatedMarks period 0)) where
-  mem := Finset.mem_erase.mpr ⟨h182, Finset.mem_univ _⟩
-  symm := fun x _ y _ => SevenActualCaps.cycle_edge_symm c x y
-  palette := fun x _ y _ hxy =>
-    Finset.mem_erase.mpr ⟨cycleEdge_ne_terminal hc hxy, Finset.mem_univ _⟩
-  sub := by
-    intro t ht
+      (cycleEdge c) (edge c 26) (columnsIn (translatedMarks period 0)) := by
+  have hsel := MixedPairCore.selected_available hc (by decide : 0 < 182)
+    (by decide : 182 < 546)
+  have hedge : edge c 26 = c (MixedPairCore.selected (n := 546) c 182) := by
+    simp [edge, folded]
+  have hmem : edge c 26 ∈ Finset.univ.erase (c 546) :=
+    Finset.mem_erase.mpr ⟨by rw [hedge]; exact hsel.1, Finset.mem_univ _⟩
+  refine {
+    mem := hmem
+    symm := fun x _ y _ => SevenActualCaps.cycle_edge_symm c x y
+    palette := fun x _ y _ hxy =>
+      Finset.mem_erase.mpr ⟨cycleEdge_ne_terminal hc hxy, Finset.mem_univ _⟩
+    sub := ?_
+    size := ?_
+    disj := columnsIn_disjoint _
+    uniform := ?_
+    mono := ?_
+  }
+  · intro t ht
     obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp ht
     exact (Finset.mem_filter.mp hj).2
-  size := by
-    intro t ht
+  · intro t ht
     obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp ht
     exact columnSet_card j
-  disj := columnsIn_disjoint _
-  uniform := by
-    intro t ht x hx y hy hxy
+  · intro t ht x hx y hy hxy
     obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp ht
-    exact column_edge h182 hx hy hxy
-  mono := by
-    intro x hx y hy z hz hxy hyz hxz h1 h2
+    exact column_edge_designated hx hy hxy
+  · intro x hx y hy z hz hxy hyz hxz h1 h2
     rcases hclass hxy hyz hxz h1 h2 with ⟨heC, hres1, hres2⟩ | ⟨hcy, hcz⟩
     · exfalso
       have hxmark : original x 0 ∈ marks period := (Finset.mem_filter.mp hx).2
@@ -151,18 +165,26 @@ theorem graph_of_classification {c : Nat → Fin 6} {C : Fin 6} {period : List N
         apply Fin.ext
         omega
       apply hmarks (distinct x y hxy hres1) (distinct y z hyz hres2)
-        (distinct x z hxz (hres1.trans hres2)) hxmark hymark hzmark (0 : Fin 78).val
+        (distinct x z hxz (hres1.trans hres2)) hxmark hymark hzmark
       unfold translatedMono
-      rw [translated_original x 0, translated_original y 0, translated_original z 0]
+      have hxtr : (original x 0 + 0) % 78 = x.val / 7 := by
+        simpa using translated_original x (0 : Fin 78)
+      have hytr : (original y 0 + 0) % 78 = y.val / 7 := by
+        simpa using translated_original y (0 : Fin 78)
+      have hztr : (original z 0 + 0) % 78 = z.val / 7 := by
+        simpa using translated_original z (0 : Fin 78)
+      rw [hxtr, hytr, hztr]
       have em1 := SevenActualCaps.cycle_metric (c := c) hxy hres1
       have em2 := SevenActualCaps.cycle_metric (c := c) hyz hres2
       have em3 := SevenActualCaps.cycle_metric (c := c) hxz (hres1.trans hres2)
       exact ⟨em1.symm.trans heC, em2.symm.trans (h1.symm.trans heC),
         em3.symm.trans (h2.symm.trans heC)⟩
     · have he := triple_eq_columnSet hxy hyz hxz hcy hcz
-      refine ⟨column_edge h182 (mem_columnSet.mpr rfl) (mem_columnSet.mpr hcy.symm) hxy, ?_⟩
+      refine ⟨column_edge_designated (mem_columnSet.mpr rfl)
+        (mem_columnSet.mpr hcy.symm) hxy, ?_⟩
       rw [he]
-      refine Finset.mem_image.mpr ⟨column x, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, rfl⟩
+      refine Finset.mem_image.mpr ⟨column x,
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, rfl⟩
       rw [← he]
       intro w hw
       simp only [Finset.mem_insert, Finset.mem_singleton] at hw
@@ -171,7 +193,38 @@ theorem graph_of_classification {c : Nat → Fin 6} {C : Fin 6} {period : List N
       · exact hy
       · exact hz
 
+/-- Compatibility wrapper retaining the former `c 182` graph statement. -/
+theorem graph_of_classification {c : Nat → Fin 6} {C : Fin 6} {period : List Nat}
+    (hc : Proper 546 c) (h182 : c 182 ≠ c 546)
+    (hclass : ∀ {x y z : Fin 546}, x ≠ y → y ≠ z → x ≠ z →
+      cycleEdge c x y = cycleEdge c y z → cycleEdge c x y = cycleEdge c x z →
+      (cycleEdge c x y = C ∧ x.val % 7 = y.val % 7 ∧ y.val % 7 = z.val % 7) ∨
+        (column x = column y ∧ column x = column z))
+    (hmarks : ∀ {i j k : Nat}, i ≠ j → j ≠ k → i ≠ k →
+      i ∈ marks period → j ∈ marks period → k ∈ marks period → ∀ t,
+      ¬ translatedMono c C t i j k) :
+    IsolatedTriples.Graph (translatedMarks period 0) (Finset.univ.erase (c 546))
+      (cycleEdge c) (c 182) (columnsIn (translatedMarks period 0)) := by
+  simpa only [SevenMarksAnyOrientation.central_selected_low h182] using
+    graph_of_classification_designated hc hclass (fun hij hjk hik hi hj hk =>
+      hmarks hij hjk hik hi hj hk 0)
+
 /-- A marked site set with an isolated-triple graph has at most 331 sites. -/
+theorem marks_card_le_designated {c : Nat → Fin 6} {C : Fin 6} {period : List Nat}
+    (hc : Proper 546 c)
+    (hclass : ∀ {x y z : Fin 546}, x ≠ y → y ≠ z → x ≠ z →
+      cycleEdge c x y = cycleEdge c y z → cycleEdge c x y = cycleEdge c x z →
+      (cycleEdge c x y = C ∧ x.val % 7 = y.val % 7 ∧ y.val % 7 = z.val % 7) ∨
+        (column x = column y ∧ column x = column z))
+    (hmarks : ∀ {i j k : Nat}, i ≠ j → j ≠ k → i ≠ k →
+      i ∈ marks period → j ∈ marks period → k ∈ marks period →
+      ¬ translatedMono c C 0 i j k) :
+    (translatedMarks period 0).card ≤ 331 := by
+  apply (graph_of_classification_designated hc hclass hmarks).five_331
+  rw [Finset.card_erase_of_mem (Finset.mem_univ _)]
+  simp
+
+/-- Compatibility wrapper retaining the former all-translations premise. -/
 theorem marks_card_le {c : Nat → Fin 6} {C : Fin 6} {period : List Nat}
     (hc : Proper 546 c) (h182 : c 182 ≠ c 546)
     (hclass : ∀ {x y z : Fin 546}, x ≠ y → y ≠ z → x ≠ z →
@@ -185,6 +238,97 @@ theorem marks_card_le {c : Nat → Fin 6} {C : Fin 6} {period : List Nat}
   apply (graph_of_classification hc h182 hclass hmarks).five_331
   rw [Finset.card_erase_of_mem (Finset.mem_univ _)]
   simp
+
+/-- The number of sites in any translate is determined by the distinct
+period residues in the range 0 through 25. -/
+def validResidues (period : List Nat) : Finset Nat :=
+  (Finset.range 26).filter fun i => i ∈ period
+
+theorem translatedMarks_card (period : List Nat) (t : Fin 78) :
+    (translatedMarks period t).card = 21 * (validResidues period).card := by
+  let f (x : Fin 546) := (original x t % 26, original x t / 26 * 7 + x.val % 7)
+  have mem (x : Fin 546) : x ∈ translatedMarks period t ↔ (f x).1 ∈ period := by
+    simp [translatedMarks, marks, f, original_lt]
+  suffices h : (translatedMarks period t).card =
+      (validResidues period ×ˢ Finset.range 21).card by
+    rw [h, Finset.card_product, Finset.card_range, Nat.mul_comm]
+  refine Finset.card_bij (fun x _ => f x) ?_ ?_ ?_
+  · intro x hx
+    have := original_lt x t
+    refine Finset.mem_product.mpr ⟨Finset.mem_filter.mpr ⟨?_, (mem x).mp hx⟩, ?_⟩
+    all_goals simp only [Finset.mem_range, f]; omega
+  · intro x _ y _ he
+    simp only [f, Prod.mk.injEq] at he
+    have ho : original x t = original y t := by omega
+    have hq : x.val / 7 = y.val / 7 := by
+      rw [← translated_original x t, ← translated_original y t, ho]
+    apply Fin.ext
+    omega
+  · rintro ⟨r, k⟩ h
+    simp only [Finset.mem_product, validResidues, Finset.mem_filter, Finset.mem_range] at h
+    obtain ⟨⟨hr, hp⟩, hk⟩ := h
+    let q := r + 26 * (k / 7)
+    let x : Fin 546 := ⟨7 * ((q + t.val) % 78) + k % 7, by omega⟩
+    have ho : original x t = q := by
+      have hq : q < 78 := by unfold q; omega
+      have ht := t.isLt
+      unfold original
+      simp only [x]
+      omega
+    have he : f x = (r, k) := by
+      simp only [f, ho, Prod.mk.injEq]
+      simp only [x, q]
+      omega
+    exact ⟨x, (mem x).mpr (by rw [he]; exact hp), he⟩
+
+/-- A 331-site bound leaves at most 15 period residues and hence at most
+315 sites in every translate. -/
+theorem periodic_bound {period : List Nat} {s : Fin 78}
+    (h : (translatedMarks period s).card ≤ 331) :
+    (validResidues period).card ≤ 15 ∧ ∀ t, (translatedMarks period t).card ≤ 315 := by
+  rw [translatedMarks_card] at h
+  refine ⟨by omega, fun t => ?_⟩
+  rw [translatedMarks_card]
+  omega
+
+/-- The classification bounds every translate using only mark exclusion at
+zero translation and no hypothesis on `c 182`. -/
+theorem marks_card_le_315_designated {c : Nat → Fin 6} {C : Fin 6} {period : List Nat}
+    (hc : Proper 546 c)
+    (hclass : ∀ {x y z : Fin 546}, x ≠ y → y ≠ z → x ≠ z →
+      cycleEdge c x y = cycleEdge c y z → cycleEdge c x y = cycleEdge c x z →
+      (cycleEdge c x y = C ∧ x.val % 7 = y.val % 7 ∧ y.val % 7 = z.val % 7) ∨
+        (column x = column y ∧ column x = column z))
+    (hmarks : ∀ {i j k : Nat}, i ≠ j → j ≠ k → i ≠ k →
+      i ∈ marks period → j ∈ marks period → k ∈ marks period →
+      ¬ translatedMono c C 0 i j k) :
+    (validResidues period).card ≤ 15 ∧ ∀ t, (translatedMarks period t).card ≤ 315 :=
+  periodic_bound (s := 0) (marks_card_le_designated hc hclass hmarks)
+
+/-- The 315-site bound with the original all-translations hypotheses. -/
+theorem marks_card_le_315 {c : Nat → Fin 6} {C : Fin 6} {period : List Nat}
+    (hc : Proper 546 c) (h182 : c 182 ≠ c 546)
+    (hclass : ∀ {x y z : Fin 546}, x ≠ y → y ≠ z → x ≠ z →
+      cycleEdge c x y = cycleEdge c y z → cycleEdge c x y = cycleEdge c x z →
+      (cycleEdge c x y = C ∧ x.val % 7 = y.val % 7 ∧ y.val % 7 = z.val % 7) ∨
+        (column x = column y ∧ column x = column z))
+    (hmarks : ∀ {i j k : Nat}, i ≠ j → j ≠ k → i ≠ k →
+      i ∈ marks period → j ∈ marks period → k ∈ marks period → ∀ t,
+      ¬ translatedMono c C t i j k) :
+    (validResidues period).card ≤ 15 ∧ ∀ t, (translatedMarks period t).card ≤ 315 :=
+  periodic_bound (s := 0) (marks_card_le hc h182 hclass hmarks)
+
+set_option maxRecDepth 32768 in
+theorem translatedMarks0_card_all (t : Fin 78) :
+    (translatedMarks period0 t).card = 336 := by
+  rw [translatedMarks_card]
+  decide
+
+set_option maxRecDepth 32768 in
+theorem translatedMarks1_card_all (t : Fin 78) :
+    (translatedMarks period1 t).card = 336 := by
+  rw [translatedMarks_card]
+  decide
 
 private theorem support_of_listed {c : Nat → Fin 6} {a b d : Nat}
     (hform : MixedPair546.mixedLabels c ⊆ [182,a,b,d]) :
@@ -212,13 +356,15 @@ theorem support0_excluded {c : Nat → Fin 6} (hc : Proper 546 c) (hfive : NoFiv
   have hcentral : edge c 26 ≠ c 315 := by
     rw [SevenMarksAnyOrientation.central_selected_low heL]
     exact hCe.symm
-  have hle := marks_card_le (C := c 315) (period := period0) hc heL
+  have hle := marks_card_le_315_designated (C := c 315) (period := period0) hc
     (fun hxy hyz hxz h1 h2 =>
       SevenTriangleVertices.support0_vertices hc hfive hD h14 h196 h231 hxy hyz hxz h1 h2)
-    (fun hij hjk hik hi hj hk t =>
+    (fun hij hjk hik hi hj hk =>
       SevenMarksAnyOrientation.support0_marks hc hfive hD h14 h196 h231 hcentral
-        hij hjk hik hi hj hk t)
-  rw [translatedMarks0_card] at hle
+        hij hjk hik hi hj hk 0)
+  have h336 := translatedMarks0_card_all (0 : Fin 78)
+  have h315 := hle.2 (0 : Fin 78)
+  rw [h336] at h315
   omega
 
 /-- The support (56,105,182,238) does not occur, using only `NoFive`. -/
@@ -233,13 +379,15 @@ theorem support1_excluded {c : Nat → Fin 6} (hc : Proper 546 c) (hfive : NoFiv
   have hcentral : edge c 26 ≠ c 441 := by
     rw [SevenMarksAnyOrientation.central_selected_low heL]
     exact hCe.symm
-  have hle := marks_card_le (C := c 441) (period := period1) hc heL
+  have hle := marks_card_le_315_designated (C := c 441) (period := period1) hc
     (fun hxy hyz hxz h1 h2 =>
       SevenTriangleVertices.support1_vertices hc hfive hD h56 h105 h238 hxy hyz hxz h1 h2)
-    (fun hij hjk hik hi hj hk t =>
+    (fun hij hjk hik hi hj hk =>
       SevenMarksAnyOrientation.support1_marks hc hfive hD h56 h105 h238 hcentral
-        hij hjk hik hi hj hk t)
-  rw [translatedMarks1_card] at hle
+        hij hjk hik hi hj hk 0)
+  have h336 := translatedMarks1_card_all (0 : Fin 78)
+  have h315 := hle.2 (0 : Fin 78)
+  rw [h336] at h315
   omega
 
 end ClassicalSchur.SevenIsolatedColumns
