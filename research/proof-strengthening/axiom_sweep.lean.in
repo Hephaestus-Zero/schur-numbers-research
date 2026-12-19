@@ -1,0 +1,45 @@
+open Lean Meta
+
+/-! For every theorem under a prefix, find whether it depends on an axiom
+outside {propext, Classical.choice, Quot.sound}. Memoized DFS over constants. -/
+
+structure AS where
+  memo : NameMap NameSet := {}
+
+partial def axDeps (c : Name) : StateRefT AS CoreM NameSet := do
+  if let some r := (← get).memo.find? c then return r
+  modify fun s => { s with memo := s.memo.insert c {} }
+  let env ← getEnv
+  let some ci := env.find? c | return {}
+  let mut acc : NameSet := {}
+  if let .axiomInfo _ := ci then
+    acc := acc.insert c
+  let body : Option Expr := match ci with
+    | .thmInfo t => some t.value
+    | .defnInfo d => some d.value
+    | .opaqueInfo o => some o.value
+    | _ => none
+  let refs := ci.type.getUsedConstants ++ (body.map (·.getUsedConstants) |>.getD #[])
+  for d in refs do
+    for a in (← axDeps d) do acc := acc.insert a
+  modify fun s => { s with memo := s.memo.insert c acc }
+  return acc
+
+elab "#axiom_sweep " pre:ident : command => Lean.Elab.Command.liftTermElabM do
+  let env ← getEnv
+  let pre := pre.getId
+  let std : NameSet := ({} : NameSet).insert ``propext |>.insert ``Classical.choice |>.insert ``Quot.sound
+  let mut names : Array Name := #[]
+  for md in env.header.moduleData do
+    for n in md.constNames do
+      if pre.isPrefixOf n && !n.isInternal then
+        if let some (ConstantInfo.thmInfo _) := env.find? n then names := names.push n
+  let act : StateRefT AS CoreM (Array String) := do
+    let mut out := #[]
+    for n in names do
+      let ax ← axDeps n
+      let bad := ax.toList.filter (!std.contains ·)
+      if !bad.isEmpty then out := out.push s!"{n}: {bad}"
+    return out
+  let (out, _) ← act.run {}
+  logInfo m!"{names.size} theorems scanned; {out.size} use nonstandard axioms\n{String.intercalate "\n" out.toList}"

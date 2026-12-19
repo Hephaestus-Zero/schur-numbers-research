@@ -1,0 +1,115 @@
+open Lean Meta
+
+/-!
+Transitive unused-hypothesis analysis.
+
+For a theorem `c`, `usedArgs c` marks each leading lambda binder of its value
+as used or unused. An occurrence of a binder counts only if it is not in an
+argument position that the applied theorem itself ignores (recursively).
+Non-theorem constants use every argument.
+-/
+
+structure St where
+  memo : NameMap (Array Bool) := {}
+  busy : NameSet := {}
+
+abbrev M := StateRefT St MetaM
+
+partial def usedArgs (c : Name) : M (Array Bool) := do
+  if let some r := (← get).memo.find? c then return r
+  if (← get).busy.contains c then return #[]
+  let env ← getEnv
+  let some (.thmInfo info) := env.find? c | return #[]
+  modify fun s => { s with busy := s.busy.insert c }
+  let v := info.value
+  -- collect leading lambdas without instantiating; bvar i in the body refers
+  -- to binder (n - 1 - i) at depth 0.
+  let rec peel (e : Expr) (acc : Array Expr) : Array Expr × Expr :=
+    match e with
+    | .lam _ ty b _ => peel b (acc.push ty)
+    | .mdata _ b => peel b acc
+    | e => (acc, e)
+  let (tys, body) := peel v #[]
+  let n := tys.size
+  let used ← IO.mkRef (Array.replicate n false)
+  -- visit e at binder depth d (number of binders entered inside the body).
+  -- cache on (pointer, depth) is approximated by structural cache of (e, d).
+  let cache ← IO.mkRef (Std.HashSet.emptyWithCapacity : Std.HashSet (Expr × Nat))
+  let rec visit (e : Expr) (d : Nat) : M Unit := do
+    if !e.hasLooseBVars then return
+    if (← cache.get).contains (e, d) then return
+    cache.modify (·.insert (e, d))
+    match e with
+    | .bvar i =>
+      if i ≥ d then
+        let j := i - d
+        if j < n then used.modify (·.set! (n - 1 - j) true)
+    | .app .. =>
+      let f := e.getAppFn
+      let args := e.getAppArgs
+      let mask ← match f with
+        | .const g _ => if g == c then pure #[] else usedArgs g
+        | _ => pure #[]
+      visit f d
+      for h : i in [0:args.size] do
+        if i < mask.size && !mask[i]! then continue
+        visit args[i] d
+    | .lam _ t b _ | .forallE _ t b _ => visit t d; visit b (d + 1)
+    | .letE _ t v b _ => visit t d; visit v d; visit b (d + 1)
+    | .mdata _ b => visit b d
+    | .proj _ _ b => visit b d
+    | _ => return
+  visit body 0
+  -- a binder occurring in a later binder's type counts as used
+  for k in [0:n] do
+    let ty := tys[k]!
+    -- in tys[k], bvar i refers to binder (k - 1 - i)
+    for j in [0:k] do
+      if ty.hasLooseBVar (k - 1 - j) then used.modify (·.set! j true)
+  let r ← used.get
+  modify fun s => { s with memo := s.memo.insert c r, busy := s.busy.erase c }
+  return r
+
+def isAux (n : Name) : Bool :=
+  n.isInternal || n.isInternalDetail ||
+  (n.toString.splitOn "_proof_").length > 1 ||
+  (n.toString.splitOn ".match_").length > 1
+
+elab "#deep_unused " pre:ident : command => Lean.Elab.Command.liftTermElabM do
+  let env ← getEnv
+  let pre := pre.getId
+  let mut names : Array Name := #[]
+  for md in env.header.moduleData do
+    for n in md.constNames do
+      if let some (ConstantInfo.thmInfo _) := env.find? n then
+        if pre.isPrefixOf n && !isAux n then names := names.push n
+  names := names.qsort (·.toString < ·.toString)
+  logInfo m!"scanning {names.size} theorems"
+  let act : M (Array String) := do
+    let mut out := #[]
+    for n in names do
+      let mask ← usedArgs n
+      let some (ConstantInfo.thmInfo ti) := env.find? n | continue
+      let v := ti.value
+      let rec peelN (e : Expr) (acc : Array (Name × Expr)) : Array (Name × Expr) :=
+        match e with
+        | .lam bn ty b _ => peelN b (acc.push (bn, ty))
+        | .mdata _ b => peelN b acc
+        | _ => acc
+      let bs := peelN v #[]
+      let mut unusedProps : Array String := #[]
+      -- rebuild binder types with fvars to test Prop-ness
+      let res ← lambdaBoundedTelescope v bs.size fun xs _ => do
+        let mut acc := #[]
+        for h : i in [0:xs.size] do
+          if i < mask.size && !mask[i]! then
+            let t ← inferType xs[i]
+            if ← isProp t then
+              acc := acc.push s!"[{i}] {(← xs[i].fvarId!.getUserName)} : {← ppExpr t}"
+        return acc
+      unusedProps := res
+      if !unusedProps.isEmpty then
+        out := out.push (s!"{n}\n  " ++ String.intercalate "\n  " unusedProps.toList)
+    return out
+  let (out, _) ← act.run {}
+  logInfo m!"{out.size} theorems with unused Prop hypotheses\n{String.intercalate "\n" out.toList}"

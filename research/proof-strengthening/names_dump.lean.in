@@ -1,0 +1,12 @@
+open Lean in
+#eval show CoreM Unit from do
+  let env ← getEnv
+  for md in env.header.moduleData, mn in env.header.moduleNames do
+    if (`ClassicalSchur).isPrefixOf mn || (`SchurSix538).isPrefixOf mn then
+      for n in md.constNames do
+        if !n.isInternal then
+          let k := match env.find? n with
+            | some (.thmInfo _) => "thm" | some (.defnInfo _) => "def"
+            | some (.inductInfo _) => "ind" | some (.ctorInfo _) => "ctor"
+            | some (.axiomInfo _) => "ax" | _ => "other"
+          IO.println s!"{n}\t{k}\t{mn}"

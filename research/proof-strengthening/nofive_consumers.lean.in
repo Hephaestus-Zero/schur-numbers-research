@@ -1,0 +1,62 @@
+open Lean
+
+/-! List the theorems whose proof term applies a binder of type
+`MixedPairCore.NoFive` as a function. Both traversals are memoized on
+(subterm, depth), because proof terms share subterms heavily. -/
+
+partial def appliesBVar (cache : IO.Ref (Std.HashMap (Expr × Nat) Bool))
+    (e : Expr) (k : Nat) : IO Bool := do
+  if !e.hasLooseBVars then return false
+  if let some r := (← cache.get)[(e, k)]? then return r
+  let r ← match e with
+    | .app .. => do
+      let f := e.getAppFn
+      if let .bvar i := f then
+        if i == k then return true
+      let mut hit ← appliesBVar cache f k
+      for a in e.getAppArgs do
+        if !hit then hit ← appliesBVar cache a k
+      pure hit
+    | .lam _ t b _ | .forallE _ t b _ => do
+      pure ((← appliesBVar cache t k) || (← appliesBVar cache b (k + 1)))
+    | .letE _ t v b _ => do
+      pure ((← appliesBVar cache t k) || (← appliesBVar cache v k) ||
+        (← appliesBVar cache b (k + 1)))
+    | .mdata _ b | .proj _ _ b => appliesBVar cache b k
+    | _ => pure false
+  cache.modify (·.insert (e, k) r)
+  return r
+
+def isNoFive (t : Expr) : Bool :=
+  t.consumeMData.isConstOf ``ClassicalSchur.MixedPairCore.NoFive
+
+partial def consumers (seen : IO.Ref (Std.HashSet Expr))
+    (cache : IO.Ref (Std.HashMap (Expr × Nat) Bool)) (e : Expr) : IO Bool := do
+  if (← seen.get).contains e then return false
+  seen.modify (·.insert e)
+  match e with
+  | .lam _ t b _ =>
+    if isNoFive t then
+      if ← appliesBVar cache b 0 then return true
+    pure ((← consumers seen cache t) || (← consumers seen cache b))
+  | .app f a => pure ((← consumers seen cache f) || (← consumers seen cache a))
+  | .forallE _ t b _ => pure ((← consumers seen cache t) || (← consumers seen cache b))
+  | .letE _ t v b _ =>
+    pure ((← consumers seen cache t) || (← consumers seen cache v) || (← consumers seen cache b))
+  | .mdata _ b | .proj _ _ b => consumers seen cache b
+  | _ => pure false
+
+#eval show CoreM Unit from do
+  let env ← getEnv
+  let mut hits := #[]
+  let mut scanned := 0
+  for md in env.header.moduleData do
+    for n in md.constNames do
+      if let some (.thmInfo t) := env.find? n then
+        if (`ClassicalSchur).isPrefixOf n then
+          scanned := scanned + 1
+          let seen ← IO.mkRef ({} : Std.HashSet Expr)
+          let cache ← IO.mkRef ({} : Std.HashMap (Expr × Nat) Bool)
+          if ← consumers seen cache t.value then hits := hits.push n
+  IO.println s!"{scanned} theorems scanned; {hits.size} apply a NoFive binder:"
+  for n in hits do IO.println s!"  {n}"
