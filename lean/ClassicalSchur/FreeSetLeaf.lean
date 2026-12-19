@@ -455,4 +455,66 @@ theorem Setup.leaf_false (hs : Setup c K E) (hw : WellFormed K E) {L : Fin 6}
 
 end
 
+section
+
+variable {c : ℕ → Fin 6} {K : Known} {E : List ℕ}
+
+theorem Setup.lastL (hs : Setup c K E) (hw : WellFormed K E) {L : Fin 6}
+    (hL : colOf K 546 = some L) : c 546 = L := by
+  rw [hs.last hw] at hL
+  exact Option.some.inj hL
+
+/-- `cap_all` for a known colour of 546. -/
+theorem Setup.all (hs : Setup c K E) (hw : WellFormed K E) {L : Fin 6}
+    (hL : colOf K 546 = some L) : Cap c (Finset.univ.erase L) 1 := by
+  rw [← hs.lastL hw hL]
+  exact cap_all hs.proper
+
+/-- `cap_pivot` with decidable hypotheses. -/
+theorem Setup.pivot (hs : Setup c K E) (hw : WellFormed K E) {L : Fin 6}
+    (hL : colOf K 546 = some L) {A : Finset (Fin 6)}
+    (R : Finset ℕ) (C : Fin 6 → Finset ℕ) (P : List (ℕ × ℕ)) (F : Fin 6 → ℕ)
+    (hF : ∀ b, b ∉ A → b ≠ L → Cap c (insert b A) (F b))
+    (hRL : RLCheck K E A R) (hCR : ∀ b, C b ⊆ R)
+    (hcov : ∀ b, b ∉ A → b ≠ L → CoverCheck K E A b (C b))
+    (hPR : ∀ p ∈ P, p.1 ∈ R ∧ p.2 ∈ R) (hPf : PackCheck K E A P)
+    (hnd : (P.flatMap fun p => [p.1, p.2]).Nodup) {n : ℕ}
+    (hn : 1 + (∑ b ∈ (Finset.univ \ A).erase L, F b) + R.card ≤ n + P.length) :
+    Cap c A n := by
+  have hL' := hs.lastL hw hL
+  subst hL'
+  exact cap_pivot hs.proper R C P F hF (hs.rl hw hRL) hCR
+    (fun b hb hbL => hs.cover hw (hcov b hb hbL)) hPR (hs.pack hw hPf) hnd hn
+
+/-- `cap_pivot_div` with decidable hypotheses. -/
+theorem Setup.pivotDiv (hs : Setup c K E) (hw : WellFormed K E) {L : Fin 6}
+    (hL : colOf K 546 = some L) {A : Finset (Fin 6)}
+    (R : Finset ℕ) (C : Fin 6 → Finset ℕ) (P : List (ℕ × ℕ)) (F : Fin 6 → ℕ)
+    (hF : ∀ b, b ∉ A → b ≠ L → Cap c (insert b A) (F b))
+    (hRL : RLCheck K E A R) (hCR : ∀ b, C b ⊆ R)
+    (hcov : ∀ b, b ∉ A → b ≠ L → CoverCheck K E A b (C b))
+    (hPR : ∀ p ∈ P, p.1 ∈ R ∧ p.2 ∈ R) (hPf : PackCheck K E A P)
+    (hnd : (P.flatMap fun p => [p.1, p.2]).Nodup)
+    (gen : List ℕ) (hgen : ∀ t ∈ gen, t ∈ R ∧ t ∉ P.flatMap fun p => [p.1, p.2])
+    {g size : ℕ} (hg : 0 < g) (hgd : g ∣ 546) (hgs : gen.sum % 546 = g % 546)
+    (hsize : 1 + (∑ b ∈ (Finset.univ \ A).erase L, F b) + R.card = size + P.length)
+    (hndvd : ¬ 546 / g ∣ size) : Cap c A (size - 1) := by
+  have hL' := hs.lastL hw hL
+  subst hL'
+  exact cap_pivot_div hs.proper R C P F hF (hs.rl hw hRL) hCR
+    (fun b hb hbL => hs.cover hw (hcov b hb hbL)) hPR (hs.pack hw hPf) hnd gen hgen hg hgd
+    hgs hsize hndvd
+
+/-- `cap_marks` with decidable hypotheses. -/
+theorem Setup.marks (hs : Setup c K E) (hw : WellFormed K E) {L : Fin 6}
+    (hL : colOf K 546 = some L) {A : Finset (Fin 6)} {r : ℕ}
+    (hK : ((Finset.univ \ A).erase L).card ≤ r) {g n : ℕ} (hgn : g * n = 546)
+    {T0 : Finset ℕ} (hT0 : ∀ a ∈ T0, a < n) (hM : MarkedCheck K E A g n T0) {m : ℕ}
+    (hm : n * (ramseyBound r - 1) < (m + 1) * T0.card) : Cap c A m := by
+  have hL' := hs.lastL hw hL
+  subst hL'
+  exact cap_marks hs.proper hK hgn hT0 (hs.marked hw hM) hm
+
+end
+
 end ClassicalSchur.FreeSetCapacity

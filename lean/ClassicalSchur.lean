@@ -69,6 +69,8 @@ import ClassicalSchur.SevenIsolatedColumns
 import ClassicalSchur.FreeSetCapacity
 import ClassicalSchur.FreeSetMarks
 import ClassicalSchur.FreeSetLeaf
+import ClassicalSchur.SevenLastCertificate
+import ClassicalSchur.SevenLastCapacity
 
 import ClassicalSchur.Multiplier162
 import ClassicalSchur.Threshold162Closure
