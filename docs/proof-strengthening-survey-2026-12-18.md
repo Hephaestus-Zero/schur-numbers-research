@@ -35,8 +35,7 @@ corpora first.
 | D2 | **Done** in `SixClosure` (`noFive_iff_schurNumber_le`, `schurNumber_six_lower`, `schurNumber_six_of_bounds`). Add the verified bridge lemmas of §2.2 and the unconditional lower bound of §2.3 | The blueprint input `noFive` becomes the literal statement `schurNumber 5 ≤ 160`; `545 ≤ schurNumber 6` gets its own theorem. |
 | D3 | Add the whole-library axiom sweep of §2.1 to CI | Every theorem is checked for `sorryAx` and other nonstandard axioms on each push, not just the 18 + 17 named ones. The two audit files no workflow runs would also be covered. |
 | D4 | Restate blueprint row obligations with the weakest premises the internal evidence supports (§1.2) | R₄(3) ≤ 60 is the least-certified input (§5.1). Together with D1, the evidence would remove `RamseyFour60` from the conditional theorem. The four open listed fields would need S(5) ≤ 160 alone, and `no_exactlyFive` would need no Ramsey bound. The open obligations become harder to discharge. |
-| D5 | Revise the 538 paper to cite Eşer's 545 preprint and the library's partition counts (§4.4) | A publication decision. |
-| D6 | **Done** (`15b67f7`; `seven_le_universal` and the cycle and gcd forms included). Apply the per-cluster strengthenings of §3.1 and link the Lean theorems from the notes of §4.1 | None. The largest items: `one_column_restriction` would state what its docstring claims, `Threshold162` would lose its duplicate `NoFive162`, and two.md's general two-difference claim would get a Lean proof. |
+| D5 | **Done** (`15b67f7`; `seven_le_universal` and the cycle and gcd forms included). Apply the per-cluster strengthenings of §3.1 and link the Lean theorems from the notes of §4.1 | None. The largest items: `one_column_restriction` would state what its docstring claims, `Threshold162` would lose its duplicate `NoFive162`, and two.md's general two-difference claim would get a Lean proof. |
 
 ## Coverage
 
@@ -427,17 +426,6 @@ module names, files and the four PR #2 exports, these do not resolve:
   namespaces are `FoldedPullback`, `Reflection546` and `ObstructionClosure546`.
 - `SchurSixClaims.schurNumber_six` is in the Comparator library, which
   the probe did not import.
-
-### 4.4 The 538 paper
-
-[`paper/schur-six-538.md`](../paper/schur-six-538.md) proves S(6) ≥ 538.
-It says 537 is "the largest lower bound in the sources that we read on
-11 November 2026". Eşer's preprint of 12 December 2026 gives 545 and cites
-538 as the bound it improves (§5.2). **CONJECTURED (proposal).** A revision
-could cite that preprint. It could also add the library's own contribution
-at 545, the kernel-checked lower bounds on the number of distinct partitions
-(`Family545.many_partitions`, `Stronger545.many_partitions`). Whether to
-revise a published Zenodo record is D5.
 
 ## 5. Literature
 
