@@ -1,0 +1,22 @@
+{
+  "first": 5768,
+  "pairs": 1872426446,
+  "room": 39364229,
+  "peaks": 22503216,
+  "extensions": 12562982,
+  "sizes": 40296036,
+  "partial": 1518640,
+  "cliques": 370232,
+  "mod14": 365,
+  "mod26": 43628,
+  "listed": 1092762,
+  "unions": 232369438,
+  "small": 11653,
+  "expanded": 1752,
+  "triple-nodes": 999892213,
+  "weights": 16929018,
+  "ambiguous": 24926,
+  "branches": 494339,
+  "depth": 14,
+  "unresolved": 0
+}

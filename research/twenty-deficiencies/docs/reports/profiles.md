@@ -12,6 +12,8 @@ The computation gives the following restrictions.
 
 The two slices can be in **different** cosets. For instance, if nine points of $A\cap(B-u)$ lie in one coset, then $A$ and $B$ each have a slice of size at least nine. Thus an intersection of size twelve must be spread out. The [open question about eleven](https://github.com/mysticflounder/schur-numbers-research/blob/a3abd5ab5819bc6da4421332e791270375c9168b/research/obstruction-closure-matrix/README.md#restrictions-across-rows) also concerns intersections spread over several cosets. These checks do not settle it.
 
+**Update.** The [calculation for the other endpoint](eight.md) gives the eight-point restriction at order 14 also when 182 has the final colour. If neither does, the [large deficiency bound](threshold.md) rules out the hypothesis. Thus the order-14 restriction at eight holds in all cases.
+
 ## Verification
 
 [The first check](../../profiles/check.cpp) enumerates population vectors and computes the minimum sumset sizes of two subsets of each small subgroup directly. [The second](../../tests/check_profiles.py) assigns populations in reverse order, uses the divisor formula for the minimum sumset size and filters possible partners by their remaining hole budgets. Both regenerate the four-colour calculation. No input data files are needed. Run these commands from the package root with C++20 and Python 3.10 or later.

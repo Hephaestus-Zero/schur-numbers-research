@@ -108,7 +108,7 @@ def partners(n, data, holes=18, cap=7, origin=6):
                 possible &= possible-1
 
 
-def words():
+def words(last=2):
     """Enumerate by propagating domains for the equations x+y=z."""
     links = [set() for _ in range(43)]
     doubles = [set() for _ in range(43)]
@@ -147,7 +147,7 @@ def words():
             colour[x] = 0
 
     available = [15]*43
-    available[14], available[28], available[42] = 1, 2, 2
+    available[14], available[28], available[42] = 1, 2, last
     yield from visit(available, set(range(1, 43)))
 
 

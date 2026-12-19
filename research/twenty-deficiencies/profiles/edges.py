@@ -70,7 +70,8 @@ def check_graph(rows, degree):
 
 
 class Formula:
-    def __init__(self):
+    def __init__(self, n=N):
+        self.n = n
         self.ids = {}
         self.clauses = []
 
@@ -107,7 +108,7 @@ class Formula:
         for i, j in combinations(block, 2):
             same = self.var("equal", i, j, 0)
             self.add(same)
-            for t in range(1, N):
+            for t in range(1, self.n):
                 if t in (i, j):
                     continue
                 after = self.var("equal", i, j, t)
@@ -118,10 +119,13 @@ class Formula:
                     self.add(-same, -a, -self.edge(j, t, colour), after)
                 same = after
 
-    def build(self, degree, limit=29):
-        require(degree in (7, 8), "unexpected root case")
+    def build(self, degree, limit=29, reds=4):
+        require(0 <= degree <= min(8, self.n-1), "unexpected root degree")
+        require(0 <= degree-reds <= reds <= 4, "unexpected colour degrees")
+        vertices = range(self.n)
+        pairs = list(combinations(vertices, 2))
         e = self.edge
-        for i, j in PAIRS:
+        for i, j in pairs:
             choices = [e(i, j, colour) for colour in range(3)]
             self.add(*choices)
             for a, b in combinations(choices, 2):
@@ -132,26 +136,26 @@ class Formula:
             for colour in (RED, BLUE):
                 literal = side if colour == BLUE else -side
                 self.add(-e(i, j, colour), literal)
-                for t in V:
+                for t in vertices:
                     if t not in (i, j):
                         self.add(-e(i, t, colour), -e(j, t, colour), -literal)
-        for i in V:
+        for i in vertices:
             for colour in (RED, BLUE):
-                self.at_most([e(i, j, colour) for j in V if j != i], 4)
-        if degree == 7:
-            for i in V:
-                self.at_most([-e(i, j, HOLE) for j in V if j != i], 7)
-        for j in range(1, 5):
+                self.at_most([e(i, j, colour) for j in vertices if j != i], 4)
+        if degree < 8:
+            for i in vertices:
+                self.at_most([-e(i, j, HOLE) for j in vertices if j != i], degree)
+        for j in range(1, reds+1):
             self.add(e(0, j, RED))
-        for j in range(5, degree+1):
+        for j in range(reds+1, degree+1):
             self.add(e(0, j, BLUE))
-        self.at_most([e(i, j, HOLE) for i, j in PAIRS], limit)
-        for block in (range(1, 5), range(5, degree+1), range(degree+1, N)):
+        self.at_most([e(i, j, HOLE) for i, j in pairs], limit)
+        for block in (range(1, reds+1), range(reds+1, degree+1), range(degree+1, self.n)):
             self.order(block)
         # Redundant: two red-blue paths on the same endpoints
         # give the two common-neighbour colours at the middle points.
-        for i, j in PAIRS:
-            for p, q in combinations([v for v in V if v not in (i, j)], 2):
+        for i, j in pairs:
+            for p, q in combinations([v for v in vertices if v not in (i, j)], 2):
                 for c in (RED, BLUE):
                     self.add(-e(i, p, c), -e(j, p, 1-c), -e(i, q, c), -e(j, q, 1-c))
 

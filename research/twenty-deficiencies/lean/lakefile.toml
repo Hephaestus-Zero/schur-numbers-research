@@ -1,5 +1,5 @@
 name = "SchurResidues"
-defaultTargets = ["Residues.Threshold", "Residues.Twenty", "Residues.Even", "Residues.Packing", "Residues.Border", "Residues.Involution"]
+defaultTargets = ["Residues.Threshold", "Residues.Twenty", "Residues.Even", "Residues.Packing", "Residues.Border", "Residues.Involution", "Residues.Energy", "Residues.Triple"]
 
 [[lean_lib]]
 name = "Residues"

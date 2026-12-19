@@ -2,6 +2,7 @@
 
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+import json
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
@@ -22,6 +23,18 @@ def example():
 
 
 class Controls(unittest.TestCase):
+    def test_threshold_69(self):
+        row = json.loads((ROOT / "threshold/expected-69.json").read_text())
+        self.assertEqual(set(scan.KEYS), set(row))
+        data = "\n".join(["first orbits 5768", *(f"sets {n} {k}" for n, k in scan.SETS.items()),
+                          "shard 0 of 1 target 69", *(f"{k} {row[k]}" for k in scan.KEYS)])
+        self.assertEqual(scan.parse_summary(data, 69, 0, 1), row)
+        self.assertEqual(row["listed"] + row["small"], 1104415)
+        with self.assertRaises(ValueError):
+            scan.parse_summary(data.replace("unresolved 0", "unresolved 1"), 69, 0, 1)
+        with self.assertRaises(ValueError):
+            scan.parse_summary(data.replace("first 5768", "first 5767"), 69, 0, 1)
+
     def test_reports(self):
         data = example()
         self.assertEqual(scan.parse_summary(data, 70, 0, 2)["first"], 1403)

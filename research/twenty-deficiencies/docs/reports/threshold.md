@@ -2,7 +2,7 @@
 
 Suppose a six-colouring of 1 through 546 avoids monochromatic sums, including equal summands. Assume **neither 182 nor 364 has the colour of 546**. A site is matched if it has the same colour as its complement to 546. A label $d$ from 1 through 90 is good when at least two of $d,d+182,d+364$ are matched in one common colour. All other labels are deficient.
 
-**The search excludes 70 good labels. This forces at least 21 deficiencies for any number of split pairs.** Deficiencies count triples of sites. They need not be split pairs. The other case for the colour at 546 and the upper bound for S(6) remain open.
+**The search excludes 69 good labels. This forces at least 22 deficiencies for any number of split pairs.** Deficiencies count triples of sites. They need not be split pairs. The other case for the colour at 546 and the upper bound for S(6) remain open.
 
 ## Status and replay
 
@@ -15,10 +15,10 @@ From the package root use Lean 4.37.0, Python 3.10 or later and a C++20 compiler
 ./scripts/check_tight.sh --replay
 python3 tests/test_threshold.py
 python3 tests/test_residues.py
-python3 threshold/check.py --signs 70 --independent --jobs 2
+python3 threshold/check.py --signs 69 --independent --jobs 6
 ```
 
-The last command regenerates everything. It can take many minutes. Use `--keep PATH` with a new directory to retain the two catalogues and each worker's report. With fewer resources use `--jobs 1`. The workers partition the list of first sets by index modulo the worker count. The second enumeration checks the catalogue only. Both runs share the mathematical reduction and the balanced search. Neither file hashes nor counters supply any exclusions.
+The last command regenerates everything. Allow several hours on a workstation. For the shorter previous run use `--signs 70`. Use `--keep PATH` with a new directory to retain the two catalogues and each worker's report. With fewer resources use `--jobs 1`. The workers partition the list of first sets by index modulo the worker count. The second enumeration checks the catalogue only. Both runs share the mathematical reduction and the balanced search. Neither file hashes nor counters supply any exclusions.
 
 ## 1. Select just enough signs
 
@@ -68,6 +68,12 @@ For the unique parts $U\setminus V,V\setminus U,W_0$ add these two allowances be
 [The final check](../../threshold/complete.hpp) first checks individual, pair and union sizes. Let $e=|U\cup V\cup W|-T$. The signs occurring in just one of the three masks have a unique possible owner. At most $e$ of these unique signs can be absent. Use pair bounds and then the [weighted loss argument](residues.md) on their residues. For each pair of shifts with $f$ triple hits let $h=\max(0,f-4)$. The demand is $h^3$. Give every incident sign $h^2$ per hit. The largest $e$ credits must cover the total demand.
 
 If the tests still pass, take one shared sign. Try each of its possible owners in turn, removing the sign from the other masks. An unused sign is allowed in every branch. Every step decreases the number of shared signs. At a disjoint leaf also check for a five-point clique of differences forced in all three sets. Test each pair with its actual deletion allowances. These last tests only run when every preceding test passes. A surviving case with disjoint masks **stops the replay with a failure**. It cannot count as an exclusion.
+
+## Replay at 69
+
+The [69-sign counters](../../threshold/expected-69.json) cover all 5,768 first orbits, 1,872,426,446 ordered pairs before union tests and 40,296,036 size choices. Of 1,518,640 cases reaching compulsory differences, cliques remove 370,232, the order-14 test removes 365 and the order-26 test removes 43,628. The remaining 1,104,415 third-class checks consist of 1,092,762 listed cases and 11,653 small cases. Of the latter, 1,752 need the full extension test. The search reports 24,926 ambiguous triples, 494,339 branch points, maximum depth 14 and zero unresolved leaves.
+
+The original run used first indices 0 through 4 modulo 6 and split the remaining part into 5 and 11 modulo 12. These seven sets partition the 5,768 indices. Parts 2 and 4 used an OpenMP dispatcher that split the second catalogue into blocks and scheduled the same third-class calls separately. The packaged driver uses equal moduli throughout and no OpenMP. Compare the aggregate counters, taking the maximum of the depths. The two catalogue enumerators agree on the inputs. The balanced search at 69 has one full computational verification. A second pass through the first stage recorded all 1,104,415 inputs to the third-class test in order. It reproduced the aggregate counts through the split into listed and small cases. A separate replay of the last five first-set indices matched the corresponding records byte for byte. This check stops before the third-class search.
 
 ## Replay at 70
 
