@@ -420,4 +420,199 @@ theorem sum_crossing (N : ℕ) (w : ℕ → Fin 6) :
   classical
   exact sum_crossing_changes w (changes N w) fun _ hp => (mem_filter.mp hp).2.1
 
+theorem Feasible.card_le_crossing (hw : SchurColoring N w) (hd : Feasible N w R D) :
+    D.card ≤ (crossing N w R).card := by
+  calc
+    D.card ≤ (candidates N w R).card := Finset.card_le_card (hd.subset_candidates hw)
+    _ ≤ (crossing N w R).card := by
+      rw [← image_crossing]
+      exact Finset.card_image_le
+
+/-- A feasible set as large as the directed crossing count exhausts the candidates. -/
+theorem Feasible.eq_candidates_of_card (hw : SchurColoring N w) (hd : Feasible N w R D)
+    (h : (crossing N w R).card ≤ D.card) : D = candidates N w R := by
+  apply Finset.eq_of_subset_of_card_le (hd.subset_candidates hw)
+  rw [← image_crossing]
+  exact Finset.card_image_le.trans h
+
+theorem Feasible.repair_iff_of_card (hw : SchurColoring N w) (hd : Feasible N w R D)
+    (h : (crossing N w R).card ≤ D.card) (hj : j ∈ R) :
+    Repair N w R j ↔ Residual N w R D j := by
+  have hD := hd.eq_candidates_of_card hw h
+  rw [hD] at hd ⊢
+  exact repair_iff_residual_candidates hw hj hd
+
+/-! ## Forcing the only crossing into one colour -/
+
+variable {M x : ℕ} {d : Fin n}
+
+theorem mem_crossing : (x, d) ∈ crossing N w R ↔
+    (x ∈ Icc 1 N ∧ w x ≠ d ∧ SchurColoring N (Function.update w x d)) ∧
+      w x ∈ R ∧ d ∉ R := by
+  classical
+  simp only [crossing, changes, mem_filter, mem_product, mem_univ, and_true]
+
+/-- An update is proper when its new target-colour class is covered by a proper donor. -/
+private theorem proper_update_of_cover (hw : SchurColoring N w) (hv : SchurColoring M v)
+    (hcover : ∀ i ∈ Icc 1 N, Function.update w x d i = d → i ≤ M ∧ v i = d) :
+    SchurColoring N (Function.update w x d) := by
+  intro a b ha hb hab same sum
+  by_cases hue : Function.update w x d a = d
+  · obtain ⟨_, hva⟩ := hcover a (mem_Icc.mpr ⟨by omega, by omega⟩) hue
+    obtain ⟨_, hvb⟩ := hcover b (mem_Icc.mpr ⟨by omega, by omega⟩) (same.symm.trans hue)
+    obtain ⟨hm, hsum⟩ := hcover (a+b) (mem_Icc.mpr ⟨by omega, hab⟩) (sum.trans hue)
+    exact hv a b ha hb hm (hva.trans hvb.symm) (hsum.trans hva.symm)
+  · have stays (i : ℕ) (hi : Function.update w x d i ≠ d) : Function.update w x d i = w i := by
+      by_cases hix : i = x
+      · subst i
+        simp at hi
+      · simp only [Function.update_of_ne hix]
+    have ha' := stays a hue
+    have hb' := stays b (fun h => hue (same.trans h))
+    have hab' := stays (a+b) (fun h => hue (sum.symm.trans h))
+    rw [ha', hb'] at same
+    rw [hab', ha'] at sum
+    exact hw a b ha hb hab same sum
+
+/-- An addition to a frozen colour in a proper repair is legal as an individual crossing. -/
+theorem crossing_of_frozen_arrival (hw : SchurColoring N w) (hv : SchurColoring M v)
+    (hf : Freezes N w v R) (hNM : N ≤ M) (hx : x ∈ Icc 1 N) (hd : d ∉ R)
+    (hvx : v x = d) (hne : w x ≠ d) :
+    (x, d) ∈ crossing N w R := by
+  classical
+  have hwx : w x ∈ R := by
+    by_contra hout
+    exact hne ((hf x hx hout).symm.trans hvx)
+  have hp : SchurColoring N (Function.update w x d) := by
+    refine proper_update_of_cover hw hv ?_
+    intro i hi hi_d
+    refine ⟨(mem_Icc.mp hi).2.trans hNM, ?_⟩
+    by_cases hix : i = x
+    · simpa only [hix] using hvx
+    · rw [Function.update_of_ne hix] at hi_d
+      rw [hf i hi (by simpa only [hi_d] using hd), hi_d]
+  exact mem_crossing.mpr ⟨⟨hx, hne, hp⟩, hwx, hd⟩
+
+private theorem proper_update_unique (hw : SchurColoring N w) (hv : SchurColoring M v)
+    (hf : Freezes N w v R) (hNM : N ≤ M) (hxle : x ≤ N) (hd : d ∉ R)
+    (hp : SchurColoring N (Function.update w x d))
+    (hunique : ∀ i, (i, d) ∈ crossing N w R → i = x)
+    (houtside : ∀ i ∈ Icc 1 M, N < i → v i ≠ d) : SchurColoring M (Function.update v x d) := by
+  refine proper_update_of_cover hv hp ?_
+  intro i hi hi_d
+  by_cases hix : i = x
+  · subst i
+    exact ⟨hxle, by simp⟩
+  rw [Function.update_of_ne hix] at hi_d ⊢
+  have hiN : i ≤ N := by
+    by_contra h
+    exact houtside i hi (by omega) hi_d
+  refine ⟨hiN, ?_⟩
+  by_contra hne
+  exact hix (hunique i (crossing_of_frozen_arrival hw hv hf hNM
+    (mem_Icc.mpr ⟨(mem_Icc.mp hi).1, hiN⟩) hd hi_d hne))
+
+/-- A unique crossing to a frozen colour can be imposed on a repair with a released endpoint. -/
+theorem update_of_unique_crossing (hw : SchurColoring N w) (hv : SchurColoring (N+1) v)
+    (hf : Freezes N w v R) (hend : v (N+1) = j) (hj : j ∈ R)
+    (hx : (x, d) ∈ crossing N w R)
+    (hunique : ∀ i, (i, d) ∈ crossing N w R → i = x) :
+    SchurColoring (N+1) (Function.update v x d) ∧
+      Freezes N w (Function.update v x d) R ∧ Function.update v x d (N+1) = j := by
+  classical
+  obtain ⟨⟨hxN, _, hp⟩, hwx, hd⟩ := mem_crossing.mp hx
+  have hxle := (mem_Icc.mp hxN).2
+  refine ⟨proper_update_unique hw hv hf (by omega) hxle hd hp hunique ?_, ?_, ?_⟩
+  · intro i hi hgt hi_d
+    have hiend : i = N+1 := by
+      have := (mem_Icc.mp hi).2
+      omega
+    exact hd (by simpa only [← hi_d, hiend, hend] using hj)
+  · intro i hi hout
+    have hix : i ≠ x := fun eq => hout (by simpa only [eq] using hwx)
+    simpa only [Function.update_of_ne hix] using hf i hi hout
+  · simpa only [Function.update_of_ne (show N+1 ≠ x by omega)] using hend
+
+/-- A unique crossing into a frozen class belongs to every maximal transfer. -/
+theorem MaximalTransfer.mem_of_unique_crossing {D : Finset ℕ}
+    (hmax : MaximalTransfer N w R D) (hw : SchurColoring N w)
+    (hx : (x, d) ∈ crossing N w R)
+    (hunique : ∀ i, (i, d) ∈ crossing N w R → i = x) : x ∈ D := by
+  classical
+  obtain ⟨⟨hxN, _, hp⟩, hwx, hd⟩ := mem_crossing.mp hx
+  obtain ⟨hD, f, hf, hdest, hrest⟩ := hmax.1
+  have hfreeze : Freezes N w f R := fun i hi hfi =>
+    hrest i hi (fun hmem => hfi (mem_filter.mp (hD hmem)).2)
+  have hnew : Feasible N w R (insert x D) := by
+    refine ⟨?_, Function.update f x d, ?_, ?_, ?_⟩
+    · intro i hi
+      rcases mem_insert.mp hi with rfl | hD'
+      · exact mem_filter.mpr ⟨hxN, hwx⟩
+      · exact hD hD'
+    · apply proper_update_unique hw hf hfreeze le_rfl (mem_Icc.mp hxN).2 hd hp hunique
+      intro i hi hgt
+      exact ((not_lt_of_ge (mem_Icc.mp hi).2) hgt).elim
+    · intro i hi
+      by_cases hix : i = x
+      · simpa only [hix, Function.update_self] using hd
+      · simpa only [Function.update_of_ne hix] using hdest i ((mem_insert.mp hi).resolve_left hix)
+    · intro i hi hout
+      have hix : i ≠ x := fun eq => hout (mem_insert.mpr (Or.inl eq))
+      simpa only [Function.update_of_ne hix] using
+        hrest i hi (fun hmem => hout (mem_insert_of_mem hmem))
+  exact hmax.2 _ hnew (subset_insert x D) (mem_insert_self x D)
+
+/-! ## Releasing four of six colours -/
+
+/-- Extend the two frozen colour classes inside the specified sum-free sets. -/
+theorem feasible_of_two_sets {N : ℕ} {w : ℕ → Fin 6} {A B : Finset ℕ}
+    (hw : SchurColoring N w)
+    (ha : ∀ i ∈ Finset.Icc 1 N, w i = 0 → i ∈ A)
+    (hb : ∀ i ∈ Finset.Icc 1 N, w i = 1 → i ∈ B)
+    (hA : ∀ x ∈ A, ∀ y ∈ A, x + y ∉ A)
+    (hB : ∀ x ∈ B, ∀ y ∈ B, x + y ∉ B) :
+    Feasible N w {2, 3, 4, 5} (sites N w {2, 3, 4, 5} ∩ (A ∪ B)) := by
+  let R : Finset (Fin 6) := {2, 3, 4, 5}
+  let D := sites N w R ∩ (A ∪ B)
+  let f (i : ℕ) : Fin 6 := if i ∈ D then (if i ∈ A then 0 else 1) else w i
+  have hzero {i : ℕ} (hi : i ∈ Icc 1 N) (h : f i = 0) : i ∈ A := by
+    by_cases hd : i ∈ D
+    · by_contra hna
+      simp [f, hd, hna] at h
+    · exact ha i hi (by simpa [f, hd] using h)
+  have hone {i : ℕ} (hi : i ∈ Icc 1 N) (h : f i = 1) : i ∈ B := by
+    by_cases hd : i ∈ D
+    · have hna : i ∉ A := by
+        intro hia
+        simp [f, hd, hia] at h
+      exact (mem_union.mp (mem_inter.mp hd).2).resolve_left hna
+    · exact hb i hi (by simpa [f, hd] using h)
+  have hkeep {i : ℕ} (h0 : f i ≠ 0) (h1 : f i ≠ 1) : f i = w i := by
+    have hd : i ∉ D := by
+      intro hdi
+      by_cases hia : i ∈ A
+      · exact h0 (by simp [f, hdi, hia])
+      · exact h1 (by simp [f, hdi, hia])
+    simp [f, hd]
+  change Feasible N w R D
+  refine ⟨inter_subset_left, f, ?_, ?_, fun i _ hi => by simp [f, hi]⟩
+  · intro x y hx hy hxy heq hsum
+    have hx' : x ∈ Icc 1 N := mem_Icc.mpr ⟨hx, by omega⟩
+    have hy' : y ∈ Icc 1 N := mem_Icc.mpr ⟨hy, by omega⟩
+    have hz' : x + y ∈ Icc 1 N := mem_Icc.mpr ⟨by omega, hxy⟩
+    by_cases h0 : f x = 0
+    · exact hA x (hzero hx' h0) y (hzero hy' (heq.symm.trans h0))
+        (hzero hz' (hsum.trans h0))
+    by_cases h1 : f x = 1
+    · exact hB x (hone hx' h1) y (hone hy' (heq.symm.trans h1))
+        (hone hz' (hsum.trans h1))
+    have ex := hkeep h0 h1
+    have ey := hkeep (fun h => h0 (heq.trans h)) (fun h => h1 (heq.trans h))
+    have ez := hkeep (fun h => h0 (hsum.symm.trans h)) (fun h => h1 (hsum.symm.trans h))
+    exact hw x y hx hy hxy (ex.symm.trans (heq.trans ey)) (ez.symm.trans (hsum.trans ex))
+  · intro i hi
+    by_cases hia : i ∈ A
+    · simp [f, hi, hia, R]
+    · simp [f, hi, hia, R]
+
 end ClassicalSchur.Release

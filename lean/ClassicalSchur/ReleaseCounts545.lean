@@ -366,6 +366,22 @@ theorem transfer_disjoint_fixedPins {K : List ℕ} {w : ℕ → Fin 6}
   intro hxd
   exact hf i hi (he ▸ (Finset.mem_filter.mp (hs hxd)).2)
 
+/-- A feasible transfer has a proper witness completing the same tracked pattern. -/
+theorem completes_of_feasible {K : List ℕ} {w : ℕ → Fin 6} {R : Finset (Fin 6)}
+    {D : Finset ℕ} (π : Equiv.Perm (Fin 6)) (hk : K ∈ cores)
+    (hw : Completes K (π ∘ w)) (hd : Release.Feasible 545 w R D) :
+    ∃ f, SchurColoring 545 f ∧ Completes K (π ∘ f) ∧ (∀ i ∈ D, f i ∉ R) ∧
+      ∀ i ∈ Finset.Icc 1 545, i ∉ D → f i = w i := by
+  have hdisjoint := transfer_disjoint_fixedPins π hk hw hd
+  obtain ⟨_, f, hf, hmove, hkeep⟩ := hd
+  refine ⟨f, hf, ?_, hmove, hkeep⟩
+  intro i c hi hlo hentry hc
+  have hinterval := Finset.mem_Icc.mpr ⟨hi, hlo⟩
+  have hpin : i ∈ fixedPins K :=
+    Finset.mem_filter.mpr ⟨hinterval, by simpa only [hentry, Option.getD_some] using hc⟩
+  have hnot : i ∉ D := fun hm => Finset.disjoint_left.mp hdisjoint hm hpin
+  simpa only [Function.comp_apply, hkeep i hinterval hnot] using hw i c hi hlo hentry hc
+
 /-- For a proper tracked word, one released endpoint suffices. Every
 maximal transfer leaves all fixed pins out of the transfer. -/
 theorem tracked_repair_iff_maximal {K : List ℕ} {w : ℕ → Fin 6}
@@ -393,6 +409,25 @@ section Crossings
 
 -- Keep elaboration from expanding the full product of sites and colours.
 attribute [local irreducible] Release.changes newSites
+
+/-- A unique crossing to a fixed destination can be required together
+with any chosen released endpoint. In particular, the mask 0134 needs
+only the branch with colour 5 at 395 if this is its unique crossing to 5. -/
+theorem tracked_repair_iff_forced {K : List ℕ} {w : ℕ → Fin 6}
+    {R : Finset (Fin 6)} {j d : Fin 6} {x : ℕ} (π : Equiv.Perm (Fin 6))
+    (hk : K ∈ cores) (hw : Completes K (π ∘ w)) (hp : SchurColoring 545 w) (hj : j ∈ R)
+    (hx : (x, d) ∈ Release.crossing 545 w R)
+    (hu : ∀ i, (i, d) ∈ Release.crossing 545 w R → i = x) :
+    (∃ e, Release.Repair 545 w R e) ↔
+      ∃ v, SchurColoring 546 v ∧ Release.Freezes 545 w v R ∧ v 546 = j ∧ v x = d := by
+  constructor
+  · intro h
+    obtain ⟨D, hm, _, hr⟩ := (tracked_repair_iff_maximal π hk hw hp hj).mp h
+    obtain ⟨v, hv, hf, he⟩ := hm.1.repair hr
+    obtain ⟨hp', hf', he'⟩ := Release.update_of_unique_crossing hp hv hf he hj hx hu
+    exact ⟨_, hp', hf', he', Function.update_self _ _ _⟩
+  · rintro ⟨v, hv, hf, he, _⟩
+    exact ⟨j, v, hv, hf, he⟩
 
 /-- The two crossing counts give the old-colour restriction and the
 distinct additions needed by the alignment theorem. -/

@@ -3,7 +3,7 @@ Copyright (c) 2026 Adam McKenna. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam McKenna
 -/
-import ClassicalSchur.ReleaseCounts545
+import ClassicalSchur.Release2345
 import ClassicalSchur.UnitFeasibility545
 
 /-! # A proper completion realizing the five-count hypotheses
@@ -81,3 +81,48 @@ theorem exists_release_count_example :
 end Crossings
 
 end ClassicalSchur.Locked545
+
+namespace ClassicalSchur.Locked545.Release2345
+
+open ImageCheck
+
+private def tripleWord : ℕ → Fin 6 :=
+  Function.update (Function.update countWord 98 3) 448 3
+
+set_option maxRecDepth 4096 in
+theorem exists_all_three :
+    ∃ (w : ℕ → Fin 6) (π : Equiv.Perm (Fin 6)),
+      SchurColoring 545 w ∧ Completes cores[3]! (π ∘ w) ∧ π 0 = 2 ∧ π 1 = 0 ∧
+        Admissible w 0 ∧ Admissible w 3 ∧ Admissible w 5 := by
+  refine ⟨tripleWord, countPerm, checkProper_sound ?_, checkFixed_sound ?_, ?_, ?_, ?_, ?_, ?_⟩
+  all_goals
+    try unfold Admissible
+    decide +kernel
+
+/-- A single proper completion reaches the upper bound of three maximal transfers. -/
+theorem exists_three_maximal :
+    ∃ (w : ℕ → Fin 6) (π : Equiv.Perm (Fin 6)),
+      SchurColoring 545 w ∧ Completes cores[3]! (π ∘ w) ∧ π 0 = 2 ∧ π 1 = 0 ∧
+        ∃ s : Finset (Finset ℕ), s.card = 3 ∧ ∀ D ∈ s, Release.MaximalTransfer 545 w mask D := by
+  obtain ⟨w, π, hw, hp, h0, h1, ha, hb, hc⟩ := exists_all_three
+  exact ⟨w, π, hw, hp, h0, h1, three_maximal hw hp h0 h1 ha hb hc⟩
+
+/-- Each of the three residual problems yields a repair of the same synthetic
+source. In the other direction any repair of any aligned completion yields
+one of the three residual colourings. -/
+theorem exists_repair_iff_three {j : Fin 6} (hj : j ∈ mask) :
+    (∃ (w : ℕ → Fin 6) (π : Equiv.Perm (Fin 6)), SchurColoring 545 w ∧
+      Completes cores[3]! (π ∘ w) ∧ π 0 = 2 ∧ π 1 = 0 ∧ ∃ d, Release.Repair 545 w mask d) ↔
+    problem 0 j ∨ problem 3 j ∨ problem 5 j := by
+  constructor
+  · rintro ⟨w, π, hw, hp, h0, h1, hr⟩
+    exact three_of_repair hw hp h0 h1 hj hr
+  · intro h
+    obtain ⟨w, π, hw, hp, h0, h1, ha, hb, hc⟩ := exists_all_three
+    refine ⟨w, π, hw, hp, h0, h1, (repair_iff_six hw hp h0 h1 hj).mpr ?_⟩
+    rcases h with h | h | h
+    · exact ⟨0, ha, h⟩
+    · exact ⟨3, hb, h⟩
+    · exact ⟨5, hc, h⟩
+
+end ClassicalSchur.Locked545.Release2345
