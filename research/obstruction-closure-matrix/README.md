@@ -64,11 +64,14 @@ low endpoints forced, plus the exactly-five and six-to-272 exclusions
 with 182 among the splits. The extra exclusion relative to the blueprint
 is `sevenPair`.
 
-**EMPIRICALLY VERIFIED (Lean kernel check, audit pending), conditional on
-S(5) ≤ 160 and the six specialized row exclusions.**
-[`schurNumber_six_of_rows_noFive`](../../lean/ClassicalSchur/SevenIsolatedColumns.lean)
-supplies the `sevenPair` exclusion from S(5) ≤ 160 alone, through
-`no_sevenPair_of_noFive`. It has no Ramsey hypothesis.
+**PROVEN in Lean, conditional on S(5) ≤ 160 and six specialized row
+exclusions.** [`schurNumber_six_of_rows_noFive`](../../lean/ClassicalSchur/SevenIsolatedColumns.lean)
+supplies the `sevenPair` exclusion from S(5) ≤ 160 alone.
+The [independent audit](../../docs/skeptic-SevenIsolatedColumns-2026-12-18.md)
+checks the two supports and the passage to S(6). There are now nine
+[Comparator targets](../../lean/comparator/six/closure.json) for closure.
+This theorem takes the six exclusions directly. The blueprint still uses Ramsey inputs in its
+proposed proofs of those exclusions.
 
 **PROVEN (Lean), conditional on S(5) ≤ 160, R₄(3) ≤ 62 and the six
 specialized row exclusions.** Once those exclusions are supplied,
@@ -140,18 +143,19 @@ five listed four-split groups or have at least five splits. With exactly
 four splits, [`four_pair_low_endpoint18_of_noFive`](../../lean/ClassicalSchur/Reflection546Force.lean)
 also forces the three low endpoints other than 182 to have colour L.
 
-**PROVEN (Lean), conditional on S(5) ≤ 160 and R₄(3) ≤ 62.** The two
-supports in `sevenPair` are [excluded](../../lean/ClassicalSchur/SevenFullExclusions.lean).
-A second proof in [`SevenIsolatedColumns`](../../lean/ClassicalSchur/SevenIsolatedColumns.lean)
-needs only S(5) ≤ 160. It is kernel-checked and not yet audited.
-The remaining six rows still require exclusion.
+**PROVEN in Lean, conditional on S(5) ≤ 160.**
+[`no_sevenPair_of_noFive`](../../lean/ClassicalSchur/SevenIsolatedColumns.lean)
+eliminates both supports in `sevenPair`. This leaves four listed groups,
+the exactly-five row and the six-to-272 row. The earlier
+[proof with R₄(3) ≤ 62](../../lean/ClassicalSchur/SevenFullExclusions.lean)
+remains available with its [review](../../docs/skeptic-universal-obstruction-2026-12-17.md).
 
 | Branch | Status and dependencies | What remains |
 |---|---|---|
 | 0–3 splits | **PROVEN.** Lean excludes 0–2 splits without external bounds. **PROVEN, conditional on S(5) ≤ 160.** Lean also excludes three splits. **EMPIRICALLY VERIFIED, conditional on the graph checks, without S(5).** The [independent calculation](../five-split-strengthening/README.md) excludes at most three splits. | Certify the remaining graph exclusions for the unconditional four-split bound. |
-| Exactly 4, outside the 18 supports | **PROVEN, conditional on S(5) ≤ 160.** The Lean producer rules out this row. | Eliminate the five listed groups. |
+| Exactly 4, outside the 18 supports | **PROVEN, conditional on S(5) ≤ 160.** The Lean producer rules out this row. | Exclude the four listed groups remaining after `sevenPair`. |
 | Exactly 4, thirteen of the 18 supports | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and R₄(3) ≤ 62.** Initial reduction to five | Certify the finite eliminations and representative coverage. |
-| Exactly 4, (14,182,196,231) or (56,105,182,238) | **PROVEN, conditional on S(5) ≤ 160 and R₄(3) ≤ 62.** [`support0_excluded` and `support1_excluded`](../../lean/ClassicalSchur/SevenFullExclusions.lean) use `NoFive` and `TriangleRamsey 4 62` as their only bound hypotheses and derive the low-endpoint colours in the proof. See the [independent review](../../docs/skeptic-universal-obstruction-2026-12-17.md). **EMPIRICALLY VERIFIED (Lean kernel check, audit pending), conditional on S(5) ≤ 160.** [`SevenIsolatedColumns.support0_excluded` and `support1_excluded`](../../lean/ClassicalSchur/SevenIsolatedColumns.lean) drop the Ramsey premise. On the 336 sites of the 48-mark pattern, the only monochromatic `cycleEdge` triangles are the disjoint columns of step 182, and [`IsolatedTriples.Graph.five_331`](../../lean/ClassicalSchur/IsolatedTriples.lean) allows at most 331 sites. | Audit the Ramsey-free exclusions. Discharge S(5) ≤ 160. |
+| Exactly 4, (14,182,196,231) or (56,105,182,238) | **PROVEN in Lean, conditional on S(5) ≤ 160.** [Both exclusions](../../lean/ClassicalSchur/SevenIsolatedColumns.lean) hold for every subset of the displayed supports. The 336 marked sites have only disjoint monochromatic columns of step 182, contradicting the [331-site bound](../../lean/ClassicalSchur/IsolatedTriples.lean#L439). The [audit](../../docs/skeptic-SevenIsolatedColumns-2026-12-18.md) checks that the proof uses the internally derived R₄(3) ≤ 66. | Discharge S(5) ≤ 160. |
 | Exactly 4, (56,182,231,238) | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160 and the listed-support finite checks.** A newer internal replay excludes this support without an external Ramsey bound. The older translation and equality test uses R₄(3) ≤ 60. | Certify the newer replay; Lean task 17 concerns the older route. |
 | Exactly 4, (65,182,234,247) | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and R₄(3) ≤ 60.** Swapping marks excludes the last 13 assignments of signature 905. | Certify the larger-row profiles and recursion. |
 | Exactly 4, (26,182,195,208) | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and R₄(3) ≤ 60.** Price 12 eliminates 2149. Final replay excludes all 72 left under 3109 and 3237. | Lean tasks 16, 18 and 19. |
@@ -388,11 +392,15 @@ added to the exclusions in the split table. See also the related
 
 | Route | Established part | Missing step |
 |---|---|---|
-| Unit images of the 23 locked patterns | **PROVEN (Lean).** [Every proper image](../edit-bound-545/unit-images.md) is a tracked completion up to renaming, even when the source is improper. The 51-edit lower bound applies on the destination’s fixed sites. All five nine-pair tests survive without properness. | This closes no additional split row. A proper word outside these families would stay outside under every unit giving a proper image. |
+| Fixed-site changes | **PROVEN in Lean.** Any completion of a tracked pattern differs from every proper target through 546 on [at least 60 fixed sites](../edit-bound-545/README.md), even after relabelling. All 138 pattern and terminal-colour cases are covered. | This does not classify proper 545-words or exclude targets making 60 or more changes. |
+| Unit images of the 23 locked patterns | **PROVEN (Lean).** [Every proper image](../edit-bound-545/unit-images.md) is a tracked completion up to renaming, even when the source is improper. The 60-edit lower bound applies on the destination’s fixed sites. All five nine-pair tests survive without properness. | This closes no additional split row. A proper word outside these families would stay outside under every unit giving a proper image. |
 | Feasible unit multipliers | **PROVEN (Lean).** Among 3,312 pattern and unit pairs, [296 admit a proper image](../edit-bound-545/unit-images.md#counting-which-pattern-and-unit-pairs-are-possible). For 284 a single completion is proper before and after multiplication. All 12 extra pairs come from pattern 4. | Each pair can use a different word. These counts leave words outside the tracked families open. |
 | Proper images of a fixed tracked word | **PROVEN (Lean).** [All counts from 1 to 10 and also 12](../edit-bound-545/unit-images.md#which-counts-actually-occur) occur for proper sources. Distinct good residues give distinct partitions up to renaming. Allowing an improper source adds 0. Even one tracked image rules out 11. | Existence of a proper word outside all 23 families remains open. |
-| Changes in three source colours | **PROVEN in Lean.** For any completion of one of the 23 patterns and every relabelling, [the colour at 546 loses at least 27 fixed sites, a second colour at least 12 and a third at least 5](../edit-bound-545/source-profile.md). These losses count toward the 51 fixed-site edits. | Extend the restriction to proper 545-prefixes outside the tracked patterns. |
+| Changes in three source colours | **PROVEN in Lean.** For any completion of one of the 23 patterns and every relabelling, [the colour at 546 loses at least 27 fixed sites, a second colour at least 12 and a third at least 5](../edit-bound-545/source-profile.md). These losses count toward the 60 fixed-site edits. | Extend the restriction to proper 545-prefixes outside the tracked patterns. |
 | Frozen source colours | **PROVEN in Lean.** If every fixed site whose source colour lies outside R keeps its colour, [the colour at 546 and both colours of every fixed-site edit belong to R](../edit-bound-545/source-profile.md#freezing-some-colours). Thus at least three colours must be released. | This permits new occurrences of frozen colours at free sites and leaves four-colour releases open. |
+| Releasing all old sites of selected colours | **PROVEN in Lean.** For a proper tracked source, freeze all old sites outside a nonempty palette R. One endpoint in R suffices. [Test every inclusion-maximal transfer](../edit-bound-545/release.md) into frozen colours and colour the remaining sites within R. Transfers avoid fixed pins. | The residual colouring problems remain open. A largest transfer can miss a repair. |
+| Identifying a pattern from release counts | **PROVEN in Lean, conditional on membership in the tracked family.** For a proper source the [five mask counts and the change to 5 at site 395](../edit-bound-545/release.md#what-five-mask-counts-determine) force pattern 4. The crossing at 395 for mask 0134 and seven possible transfers to 1 for mask 2345 also determine the relabelling. | These observations alone do not certify membership or identify a particular word. |
+| Four-colour releases of one synthetic word | **EMPIRICALLY VERIFIED.** A [replay on a Lean-checked example](../edit-bound-545/release.md#a-reproducible-example) finds 28 maximal site sets over 15 masks. Keeping only largest sets loses ten. | This enumeration supplies no exclusion through 546. |
 | Changes in four source colours | **EMPIRICALLY VERIFIED.** Under any colour permutation, at least four source colours must each lose at least four fixed sites. The [loss-set check](../edit-bound-545/source-losses.md) covers all 460 choices with checked LRAT proofs. | Certify the finite premise in Lean. The patterns need not cover every 545-prefix. |
 | Limit of the loss-set test | **PROVEN.** [Lean](../../lean/ClassicalSchur/SourceLossCeiling545.lean) rules out a uniform threshold above four for this test using pattern 3. | A higher edit bound needs another argument. The partial colouring supplies no extension to 546. |
 | Six direct pairs | **EMPIRICALLY VERIFIED.** [Family checks](../edit-bound-545/README.md) and separate sample checks | Prove every colour has a pair summing to 546 on every proper 545-word. Restriction to [216,330] is optional. |
@@ -402,11 +410,20 @@ added to the exclusions in the split table. See also the related
 
 ## Proof dependencies and checks
 
+The [18 December survey](../../docs/proof-strengthening-survey-2026-12-18.md)
+describes an earlier checkout. For the current status of its D3 and D4
+see the [whole-library audit](../../lean/comparator/six/Audit.lean)
+and the two conditional closure theorems above. The general
+[fixed-pair lemma](../../lean/ClassicalSchur/ColouringRules.lean#L357)
+and [seventeen-split proof](../../lean/ClassicalSchur/SparseTerminalSeventeen.lean)
+are also in the public library.
+
 * S(5) ≤ 160 remains an explicit premise. The Lean inventory distinguishes
   builds under the pinned project toolchain from standalone checks.
-* **PROVEN.** S(4) = 44 has a kernel-checked Lean proof in the internal
-  development. Its supporting files are not yet published here; the
-  conditional statement above retains the explicit bound for clarity.
+* **PROVEN.** [Golomb and Baumert, §6](https://doi.org/10.1145/321296.321300)
+  established S(4) = 44. A separate Lean formalization has been independently
+  audited outside this repository. The calculation above keeps S(4) ≤ 44
+  explicit.
 * The [Tatarević preprint](https://arxiv.org/abs/2610.36648v2)
   and [accompanying repository](https://github.com/milostatarevic/r3333-upper-bound)
   report R₄(3) ≤ 60. The computation has not been independently

@@ -97,11 +97,32 @@ registered_at = "2026-12-18T09:43:13+00:00"
 updated_at = "2026-12-18T09:43:13+00:00"
 
 [[offspine]]
+symbol = "ClassicalSchur.Locked545.alignment_of_five_counts_and_crossings"
+category = "diagnostic"
+reason = "Five mask counts and two crossing conditions select a single pattern and label map for a proper tracked source. They do not imply membership."
+registered_at = "2026-12-19T07:51:05+00:00"
+updated_at = "2026-12-19T07:51:05+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Locked545.exists_release_count_example"
+category = "diagnostic"
+reason = "A concrete tracked word witnesses the mask counts and crossings without identifying any external source."
+registered_at = "2026-12-19T07:51:05+00:00"
+updated_at = "2026-12-19T07:51:05+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Locked545.fixed_distance"
+category = "diagnostic"
+reason = "Every completion of a tracked pattern differs at sixty or more fixed sites from any relabelled proper target through 546. Membership in the 23 families is not known universally."
+registered_at = "2026-12-19T07:51:04+00:00"
+updated_at = "2026-12-19T07:51:04+00:00"
+
+[[offspine]]
 symbol = "ClassicalSchur.Locked545.frozen_complement"
 category = "diagnostic"
-reason = "Freezing all fixed pins outside a released palette forces all 51 or more fixed-site edits to stay inside that palette."
+reason = "Freezing every fixed pin outside a released palette forces all sixty or more fixed-site edits to stay inside it."
 registered_at = "2026-12-19T04:13:24+00:00"
-updated_at = "2026-12-19T04:13:24+00:00"
+updated_at = "2026-12-19T07:50:58+00:00"
 
 [[offspine]]
 symbol = "ClassicalSchur.Locked545.source_loss_profile"
@@ -116,6 +137,13 @@ category = "diagnostic"
 reason = "Kernel-checked distribution of edits over three source colours for 23 locked patterns. Universal coverage of proper 545-prefixes remains open."
 registered_at = "2026-12-19T03:45:38+00:00"
 updated_at = "2026-12-19T03:45:38+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Locked545.tracked_repair_iff_maximal"
+category = "diagnostic"
+reason = "One released endpoint and all maximal transfers avoiding fixed sites cover repairs of a proper tracked source. Residual colourings remain open."
+registered_at = "2026-12-19T07:51:05+00:00"
+updated_at = "2026-12-19T07:51:05+00:00"
 
 [[offspine]]
 symbol = "ClassicalSchur.LockedCore.core_spec"
@@ -200,6 +228,13 @@ category = "diagnostic"
 reason = "Audited conditional component toward universal obstruction"
 registered_at = "2026-12-18T09:03:05+00:00"
 updated_at = "2026-12-18T09:03:05+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Release.repair_iff_maximal"
+category = "diagnostic"
+reason = "For a proper source and a released endpoint, it suffices to solve the residual problems after inclusion-maximal transfers to frozen colours."
+registered_at = "2026-12-19T07:51:04+00:00"
+updated_at = "2026-12-19T07:51:04+00:00"
 
 [[offspine]]
 symbol = "ClassicalSchur.RetainedCharge42.retained_charge3109"
@@ -333,6 +368,13 @@ category = "diagnostic"
 reason = "Audited conditional component toward universal obstruction"
 registered_at = "2026-12-18T09:03:06+00:00"
 updated_at = "2026-12-18T09:03:06+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.schurNumber_six_of_rows_noFive"
+category = "diagnostic"
+reason = "This conditional closure takes the six exclusions directly. The current blueprint still gives its unfinished row arguments the Ramsey bound."
+registered_at = "2026-12-19T07:51:06+00:00"
+updated_at = "2026-12-19T07:51:06+00:00"
 
 [[offspine]]
 symbol = "ClassicalSchur.schurNumber_six_of_seven_rows"

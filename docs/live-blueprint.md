@@ -60,13 +60,10 @@ open obligations (8):
 
 unimported files (2 file(s), 31 symbol(s), 8 sorry — never reached by any lake import chain) — --full to list
 
-comparator packages exempt from the off-spine checks: 21 declaration(s), 9 sorry, in 2 file(s) (the challenge and solution modules of comparator/six/config.json)
+comparator packages exempt from the off-spine checks: 23 declaration(s), 10 sorry, in 2 file(s) (the challenge and solution modules of comparator/six/config.json)
 
 name collisions: 10 fully-qualified name(s) declared in ≥2 files
 ⚠  off-spine / identical-copy collisions (10):
-  ⚠ ClassicalSchur.Locked545.check  (2 distinct bodies across 2 files)
-       ClassicalSchur/LockedCovers545.lean
-       ClassicalSchur/LockedEdit545.lean
   ⚠ SchurSixClaims.BlueprintS6.exists_schurColoring545  (2 distinct bodies across 2 files)
        comparator/six/SchurSixChallenge.lean
        comparator/six/SchurSixSolution.lean
@@ -89,6 +86,9 @@ name collisions: 10 fully-qualified name(s) declared in ≥2 files
        comparator/six/SchurSixChallenge.lean
        comparator/six/SchurSixSolution.lean
   ⚠ SchurSixClaims.schurNumber_six_of_rows  (2 distinct bodies across 2 files)
+       comparator/six/SchurSixChallenge.lean
+       comparator/six/SchurSixSolution.lean
+  ⚠ SchurSixClaims.schurNumber_six_of_rows_noFive  (2 distinct bodies across 2 files)
        comparator/six/SchurSixChallenge.lean
        comparator/six/SchurSixSolution.lean
   ⚠ SchurSixClaims.schurNumber_six_of_seven_rows  (2 distinct bodies across 2 files)
