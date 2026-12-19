@@ -68,6 +68,7 @@ import ClassicalSchur.SixClosure
 import ClassicalSchur.SevenIsolatedColumns
 import ClassicalSchur.FreeSetCapacity
 import ClassicalSchur.FreeSetMarks
+import ClassicalSchur.FreeSetLeaf
 
 import ClassicalSchur.Multiplier162
 import ClassicalSchur.Threshold162Closure
