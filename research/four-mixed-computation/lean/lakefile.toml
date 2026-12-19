@@ -1,0 +1,11 @@
+name = "FourMixedComputation"
+defaultTargets = ["ClassicalSchur", "Coupled"]
+
+[[lean_lib]]
+name = "ClassicalSchur"
+
+[[lean_lib]]
+name = "Coupled"
+
+[[lean_lib]]
+name = "Conditional"
