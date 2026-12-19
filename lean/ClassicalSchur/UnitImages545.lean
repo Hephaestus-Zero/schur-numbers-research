@@ -27,7 +27,7 @@ def unitImage (u : ℕ) (w : ℕ → Fin 6) (i : ℕ) : Fin 6 := w (u * i % 546)
 def InPatterns (w : ℕ → Fin 6) : Prop :=
   ∃ K ∈ cores, ∃ π : Equiv.Perm (Fin 6), Completes K (π ∘ w)
 
-private theorem unit_mul_mod_pos {u i : ℕ} (hu : u.Coprime 546)
+theorem unit_mul_mod_pos {u i : ℕ} (hu : u.Coprime 546)
     (hi : 1 ≤ i) (hsmall : i ≤ 545) : 0 < u * i % 546 := by
   by_contra! hzero
   have hdiv := Nat.dvd_of_mod_eq_zero (show u * i % 546 = 0 by omega)

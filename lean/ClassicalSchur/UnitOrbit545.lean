@@ -13,7 +13,8 @@ For a fixed word the fourth pattern loses that advantage. A proper image
 outside the fourth pattern reduces the bound to twelve by reindexing.
 Fifteen pairs of pins and a checked reversal obstruction show that two
 proper images from distinct residues have disjoint destination patterns.
-One proper word attains twelve.
+Three more pairs split the catalogue into two lists of twelve sharing
+only pattern four. One proper word attains twelve.
 -/
 
 namespace ClassicalSchur.Locked545
@@ -36,7 +37,7 @@ private theorem unitImage_comp {u v : Nat} {w : Nat → Fin 6} :
   unfold unitImage
   rw [Nat.mul_mod_mod, Nat.mod_mul_mod, Nat.mul_assoc]
 
-private theorem mul_mod_cancel {u v i : Nat} (huv : u * v % 546 = 1) (hi : i < 546) :
+theorem mul_mod_cancel {u v i : Nat} (huv : u * v % 546 = 1) (hi : i < 546) :
     u * (v * i % 546) % 546 = i := by
   rw [Nat.mul_mod_mod, ← Nat.mul_assoc, ← Nat.mod_mul_mod, huv, one_mul, Nat.mod_eq_of_lt hi]
 
@@ -83,11 +84,11 @@ theorem goodUnits_le_twelve_of_other {w : Nat → Fin 6} {K : List Nat}
     _ = 12 := by simpa only [ite_eq_right hneq] using (feasible_units_per_pattern hK).1
 
 /-- Read the only marked colour of a pin, returning 6 when the site is free. -/
-private def corePin (m i : Nat) : Nat :=
+def corePin (m i : Nat) : Nat :=
   let s := (m >>> (6 * i)) &&& 63
   if s == 0 then 6 else s.log2
 
-private theorem corePin_eq {m : Nat} {w : Nat → Fin 6} (h : Known m w)
+theorem corePin_eq {m : Nat} {w : Nat → Fin 6} (h : Known m w)
     {i : Nat} (hi : corePin m i < 6) : (w i).val = corePin m i := by
   apply h i _ hi
   unfold corePin at hi ⊢
@@ -101,12 +102,30 @@ private theorem corePin_eq {m : Nat} {w : Nat → Fin 6} (h : Known m w)
     rw [Nat.testBit_and, Nat.testBit_shiftRight, Bool.and_eq_true] at ht
     exact ht.1
 
-private def separates (m u i j : Nat) : Bool :=
-  let a := corePin m i
-  let b := corePin m j
+/-- Completion after an arbitrary global renaming of the six colours. -/
+def Fits (K : List Nat) (w : Nat → Fin 6) : Prop :=
+  ∃ π : Equiv.Perm (Fin 6), Completes K (π ∘ w)
+
+private def separates (m n u i j : Nat) : Bool :=
+  let a := corePin n i
+  let b := corePin n j
   let x := corePin m (u * i % 546)
   let y := corePin m (u * j % 546)
   (a < 6 && b < 6 && a == b) && (x < 6 && y < 6 && x != y)
+
+private theorem separated {K L : List Nat} {w : Nat → Fin 6} {u i j : Nat}
+    (hw : Fits K w) (hv : Fits L (unitImage u w))
+    (h : separates (pinMask K) (pinMask L) u i j = true) : False := by
+  obtain ⟨π, hπ⟩ := hw
+  obtain ⟨σ, hσ⟩ := hv
+  have hπ' := known_pinMask hπ
+  have hσ' := known_pinMask hσ
+  simp only [separates, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, bne_iff_ne] at h
+  obtain ⟨⟨⟨hi, hj⟩, he⟩, ⟨hx, hy⟩, hn⟩ := h
+  have heq : w (u * i % 546) = w (u * j % 546) :=
+    σ.injective (Fin.ext ((corePin_eq hσ' hi).trans (he.trans (corePin_eq hσ' hj).symm)))
+  apply hn
+  rw [← corePin_eq hπ' hx, ← corePin_eq hπ' hy, Function.comp_apply, Function.comp_apply, heq]
 
 private def overlapPairs : List (Nat × Nat) :=
   [(118, 182), (15, 254), (30, 182), (117, 327), (9, 164), (180, 221), (91, 195),
@@ -115,7 +134,7 @@ private def overlapPairs : List (Nat × Nat) :=
 private theorem all_pairs :
     (cores.all fun K => units.all fun u =>
       u == 1 || (u == 545 && decide (K = cores[3]!)) ||
-      overlapPairs.any fun p => separates (pinMask K) u p.1 p.2) = true := by
+      overlapPairs.any fun p => separates (pinMask K) (pinMask K) u p.1 p.2) = true := by
   decide +kernel
 
 /-- If the word and the image complete the same pattern, possibly after
@@ -124,24 +143,13 @@ theorem same_core_unit {K : List Nat} (hK : K ∈ cores) {u : Nat} {w : Nat → 
     (hu : u ∈ units) (hw : ∃ π : Equiv.Perm (Fin 6), Completes K (π ∘ w))
     (hv : ∃ π : Equiv.Perm (Fin 6), Completes K (π ∘ unitImage u w)) :
     u = 1 ∨ (K = cores[3]! ∧ u = 545) := by
-  obtain ⟨π, hπ⟩ := hw
-  obtain ⟨σ, hσ⟩ := hv
-  have hπ' := known_pinMask hπ
-  have hσ' := known_pinMask hσ
-  have impossible (i j : Nat) (h : separates (pinMask K) u i j = true) : False := by
-    simp only [separates, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, bne_iff_ne] at h
-    obtain ⟨⟨⟨hi, hj⟩, he⟩, ⟨hx, hy⟩, hn⟩ := h
-    have heq : w (u * i % 546) = w (u * j % 546) :=
-      σ.injective (Fin.ext ((corePin_eq hσ' hi).trans (he.trans (corePin_eq hσ' hj).symm)))
-    apply hn
-    rw [← corePin_eq hπ' hx, ← corePin_eq hπ' hy, Function.comp_apply, Function.comp_apply, heq]
   have h := List.all_eq_true.mp (List.all_eq_true.mp all_pairs K hK) u hu
   simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   rcases h with (h | h) | h
   · exact Or.inl h
   · exact Or.inr h.symm
   · obtain ⟨p, _, hp⟩ := List.any_eq_true.mp h
-    exact (impossible _ _ hp).elim
+    exact (separated hw hv hp).elim
 
 private def fourthReversalProof : Dual :=
   match fourthVerdict 545 with
@@ -262,5 +270,167 @@ theorem goodUnits_twelve_attained :
     simp only [Bool.and_eq_true, List.contains_eq_mem, decide_eq_true_eq, mem_units] at h
     exact mem_goodUnits.mpr ⟨h.1.1, h.1.2, checkProper_sound h.2⟩
   simpa [List.toFinset_card_of_nodup hnodup, hlen] using Finset.card_le_card hsub
+
+/-- Each list uses the one-based positions in the public catalogue. -/
+def firstEleven : List (List Nat) :=
+  [1, 11, 12, 15, 16, 17, 18, 19, 21, 22, 23].map fun i => cores[i - 1]!
+
+def secondEleven : List (List Nat) :=
+  [2, 3, 5, 6, 7, 8, 9, 10, 13, 14, 20].map fun i => cores[i - 1]!
+
+theorem classify_cores : ∀ K ∈ cores, K = cores[3]! ∨ K ∈ firstEleven ∨ K ∈ secondEleven := by
+  decide +kernel
+
+private def crossPairs : List (Nat × Nat) :=
+  overlapPairs ++ [(34, 364), (61, 364), (11, 364)]
+
+/-- Restricting attention to the positive prefix makes the identity unit
+act trivially, regardless of the values assigned outside the prefix. -/
+theorem Fits.one {K : List Nat} {w : Nat → Fin 6} (hw : Fits K w) : Fits K (unitImage 1 w) := by
+  obtain ⟨π, hπ⟩ := hw
+  refine ⟨π, ?_⟩
+  intro i c hi hi' hpin hc
+  simp only [Function.comp_apply, unitImage, one_mul, Nat.mod_eq_of_lt (by omega : i < 546)]
+  exact hπ i c hi hi' hpin hc
+
+private theorem distinct_checked :
+    (cores.all fun K => cores.all fun L => decide (K = L) ||
+      crossPairs.any fun p =>
+        separates (pinMask K) (pinMask L) 1 p.1 p.2 ||
+        separates (pinMask L) (pinMask K) 1 p.1 p.2) = true := by
+  decide +kernel
+
+/-- A word belongs to at most one of the 23 patterns, even allowing
+independent colour renamings. Properness is unnecessary. -/
+theorem Fits.unique {K L : List Nat} {w : Nat → Fin 6} (hK : K ∈ cores) (hL : L ∈ cores)
+    (hw : Fits K w) (hv : Fits L w) : K = L := by
+  have hs := List.all_eq_true.mp (List.all_eq_true.mp distinct_checked K hK) L hL
+  rw [Bool.or_eq_true] at hs
+  rcases hs with he | hp
+  · exact of_decide_eq_true he
+  · obtain ⟨p, _, hc⟩ := List.any_eq_true.mp hp
+    rw [Bool.or_eq_true] at hc
+    rcases hc with h | h
+    · exact (separated hw hv.one h).elim
+    · exact (separated hv hw.one h).elim
+
+private theorem cross_checked :
+    (secondEleven.all fun K => units.all fun u => firstEleven.all fun L =>
+      crossPairs.any fun p => separates (pinMask K) (pinMask L) u p.1 p.2) = true := by
+  decide +kernel
+
+/-- No word in the second group can map to the first group, even if
+the two colour permutations are unrelated and neither word is proper. -/
+theorem no_second_to_first {K L : List Nat} {w : Nat → Fin 6} {u : Nat}
+    (hK : K ∈ secondEleven) (hL : L ∈ firstEleven) (hu : u ∈ units)
+    (hw : Fits K w) (hv : Fits L (unitImage u w)) : False := by
+  have h := List.all_eq_true.mp (List.all_eq_true.mp
+    (List.all_eq_true.mp cross_checked K hK) u hu) L hL
+  obtain ⟨⟨i, j⟩, _, hp⟩ := List.any_eq_true.mp h
+  exact separated hw hv hp
+
+/-- For arbitrary unit images, take their ratio modulo 546. -/
+theorem no_opposite_images {K L : List Nat} {w : Nat → Fin 6} {u v : Nat}
+    (hK : K ∈ secondEleven) (hL : L ∈ firstEleven) (hu : u ∈ units) (hv : v ∈ units)
+    (hw : Fits K (unitImage u w)) (hz : Fits L (unitImage v w)) : False := by
+  obtain ⟨a, ha, hac⟩ := unit_inverse546 (mem_units.mp hu).2
+  let r := a * v % 546
+  have hr : r ∈ units :=
+    mem_units.mpr ⟨Nat.mod_lt _ (by decide), coprime_mul_mod hac (mem_units.mp hv).2⟩
+  have hur : u * r % 546 = v := mul_mod_cancel ha (mem_units.mp hv).1
+  have eq : unitImage r (unitImage u w) = unitImage v w := by
+    rw [unitImage_comp, hur]
+  exact no_second_to_first hK hL hr hw (by rw [eq]; exact hz)
+
+/-- Every matching destination of a fixed word is in a single group
+together with the shared fourth pattern. No properness assumption is needed. -/
+theorem images_one_group (w : Nat → Fin 6) :
+    ∃ G ∈ [firstEleven, secondEleven], ∀ u ∈ units, ∀ K ∈ cores,
+      Fits K (unitImage u w) → K ∈ cores[3]! :: G := by
+  by_cases h : ∃ u ∈ units, ∃ K ∈ secondEleven, Fits K (unitImage u w)
+  · obtain ⟨u, hu, K, hK, hw⟩ := h
+    refine ⟨secondEleven, by simp, ?_⟩
+    intro v hv L hL hz
+    rcases classify_cores L hL with e | h₁ | h₂
+    · exact List.mem_cons.mpr (Or.inl e)
+    · exact (no_opposite_images hK h₁ hu hv hw hz).elim
+    · exact List.mem_cons.mpr (Or.inr h₂)
+  · refine ⟨firstEleven, by simp, ?_⟩
+    intro v hv L hL hz
+    rcases classify_cores L hL with e | h₁ | h₂
+    · exact List.mem_cons.mpr (Or.inl e)
+    · exact List.mem_cons.mpr (Or.inr h₁)
+    · exact (h ⟨v, hv, L, h₂, hz⟩).elim
+
+theorem goodUnits_one_group {w : Nat → Fin 6} (hw : InPatterns w) :
+    ∃ G ∈ [firstEleven, secondEleven], ∀ u ∈ goodUnits w,
+      ∃ K ∈ cores[3]! :: G, Fits K (unitImage u w) := by
+  obtain ⟨G, hg, hall⟩ := images_one_group w
+  refine ⟨G, hg, ?_⟩
+  intro u hu
+  obtain ⟨hlt, hc, hp⟩ := mem_goodUnits.mp hu
+  obtain ⟨K, hk, hfit⟩ := inPatterns_unitImage hw hc hp
+  exact ⟨K, hall u (mem_units.mpr ⟨hlt, hc⟩) K hk hfit, hfit⟩
+
+/-- The two twelve-element lists meet only in pattern four. -/
+theorem group_lists :
+    (∀ K ∈ firstEleven, K ∉ secondEleven) ∧
+    ∀ G ∈ [firstEleven, secondEleven],
+      (cores[3]! :: G).length = 12 ∧ (cores[3]! :: G).Nodup ∧
+      ∀ K ∈ cores[3]! :: G, K ∈ cores := by
+  decide +kernel
+
+theorem no_first_to_second {K L : List Nat} {w : Nat → Fin 6} {u : Nat}
+    (hK : K ∈ firstEleven) (hL : L ∈ secondEleven) (hu : u ∈ units)
+    (hw : Fits K w) (hv : Fits L (unitImage u w)) : False := by
+  exact no_opposite_images hL hK hu (v := 1) (by decide +kernel) hv hw.one
+
+/-- At equality every one of the twelve destinations in that group occurs. -/
+theorem goodUnits_fill_group {w : Nat → Fin 6} (hw : InPatterns w)
+    (hn : (goodUnits w).card = 12) :
+    ∃ G ∈ [firstEleven, secondEleven], ∀ K ∈ cores[3]! :: G,
+      ∃ u ∈ goodUnits w, Fits K (unitImage u w) := by
+  obtain ⟨G, hg, hall⟩ := goodUnits_one_group hw
+  obtain ⟨hlen, hnd, hsub⟩ := group_lists.2 G hg
+  let f (u : Nat) (hu : u ∈ goodUnits w) := Classical.choose (hall u hu)
+  have hf (u : Nat) (hu : u ∈ goodUnits w) :
+      f u hu ∈ cores[3]! :: G ∧ Fits (f u hu) (unitImage u w) :=
+    Classical.choose_spec (hall u hu)
+  have hinj : ∀ u v hu hv, f u hu = f v hv → u = v := by
+    intro u v hu hv h
+    exact goodUnits_common_core (hsub _ (hf u hu).1) hu hv (hf u hu).2
+      (by rw [h]; exact (hf v hv).2)
+  have hs := Finset.surj_on_of_inj_on_of_card_le (t := (cores[3]! :: G).toFinset)
+    f (fun u hu => List.mem_toFinset.mpr (hf u hu).1) hinj
+    (by rw [List.toFinset_card_of_nodup hnd, hlen, hn])
+  refine ⟨G, hg, ?_⟩
+  intro K hK
+  obtain ⟨u, hu, rfl⟩ := hs K (List.mem_toFinset.mpr hK)
+  exact ⟨u, hu, (hf u hu).2⟩
+
+/-- If the other destinations are too few, a good image must complete
+a member of the selected list. -/
+theorem goodUnits_hit {G S : List (List Nat)} {w : Nat → Fin 6}
+    (hG : ∀ K ∈ G, K ∈ cores)
+    (hall : ∀ u ∈ goodUnits w, ∃ K ∈ G, Fits K (unitImage u w))
+    (hs : (G.filter fun K => !S.contains K).length < (goodUnits w).card) :
+    ∃ u ∈ goodUnits w, ∃ K ∈ S, Fits K (unitImage u w) := by
+  classical
+  by_contra h
+  let R := G.filter fun K => !S.contains K
+  have ht (u : ↥(goodUnits w)) : ∃ K ∈ R, Fits K (unitImage u w) := by
+    obtain ⟨K, hk, hw⟩ := hall u u.property
+    have hn : K ∉ S := fun he => h ⟨u, u.property, K, he, hw⟩
+    exact ⟨K, List.mem_filter.mpr ⟨hk, by simp [hn]⟩, hw⟩
+  let f : ↥(goodUnits w) → ↥(R.toFinset) :=
+    fun u => ⟨(ht u).choose, List.mem_toFinset.mpr (ht u).choose_spec.1⟩
+  have hi : Function.Injective f := by
+    intro u v huv
+    have he : (ht u).choose = (ht v).choose := congrArg Subtype.val huv
+    have hk := (List.mem_filter.mp (ht u).choose_spec.1).1
+    exact Subtype.ext (goodUnits_common_core (hG _ hk) u.property v.property
+      (ht u).choose_spec.2 (by rw [he]; exact (ht v).choose_spec.2))
+  exact (Nat.not_lt.mpr ((Finset.card_le_card_of_injective hi).trans
+    (List.toFinset_card_le _))) hs
 
 end ClassicalSchur.Locked545

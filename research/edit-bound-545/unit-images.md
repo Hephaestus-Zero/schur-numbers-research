@@ -118,6 +118,67 @@ images of this one word. The distinction between images is
 `goodUnits_distinct`. These results leave the existence of proper words
 outside the 23 families open.
 
+## Which counts actually occur?
+
+**PROVEN (Lean).** A proper tracked word has **1 through 10 or 12**
+proper unit images. Every count in that list occurs. Allowing an
+improper source adds 0. Even if all we know is that one unit image
+belongs to a tracked family, the count cannot be 11. See
+[`goodUnits_spectrum` and `goodUnits_proper_spectrum`](../../lean/ClassicalSchur/UnitSpectrum545.lean).
+
+The 23 patterns have two groups of possible destinations. Each line
+below gains the shared pattern 4 as its twelfth destination. Numbers
+refer to the order in the [pattern list](../../lean/ClassicalSchur/LockedData545.lean).
+
+| Source patterns, excluding 4 | Counts attained among proper completions | Example pattern attaining every listed count |
+|---|---|---|
+| 1, 11, 12, 15, 16, 17, 18, 19, 21, 22, 23 | 1 through 9, or 12 | 1 |
+| 2, 3, 5, 6, 7, 8, 9, 10, 13, 14, 20 | 1 through 10, or 12 | 8 |
+
+The 15 separating pairs above together with three more distinguish
+all 253 pairs of distinct patterns, allowing independent colour
+permutations. They also rule out every crossing between the two
+eleven-element rows by a unit. Thus each proper image of a tracked word
+has a unique destination, and all those destinations lie in one row
+with pattern 4 added. Twelve images fill that whole list.
+
+In the first group, ten or more proper images must include one landing
+in pattern 1, 11 or 12. Only nine other destinations are available.
+In the second group, eleven or more must include one landing in
+pattern 2 or 8. Reindexing at that image reduces the question to the
+following five finite checks.
+
+### Why one missing image is impossible
+
+**PROVEN (Lean).** For each of the five patterns a single completion
+witnesses all twelve feasible units. Write k = 3 for patterns 1, 11
+and 12, and k = 2 for patterns 2 and 8. Suppose fewer than k of its
+twelve units fail on a given completion.
+
+For a modular sum a + b ≡ c (mod 546), count how many of the twelve
+units u give **ordinary** positive sums after multiplying by u⁻¹.
+Call this count its weight. A monochromatic modular sum has weight
+less than k because every unit counted would fail. The
+[checker](../../lean/ClassicalSchur/UnitGapCheck545.lean) uses this twice.
+
+1. Drop a colour at a free site if that choice and the pins give a
+   monochromatic modular sum of weight at least k. Each of the five
+   patterns retains 638 possible pairs of a positive site and a colour.
+2. For each colour, inspect all modular sums within the remaining sites.
+   Every weight is zero or at least k. This includes doubled summands.
+   An ordinary failure in any of the twelve images would give a
+   monochromatic modular sum of positive weight, a contradiction.
+
+So in both cases all twelve images must be proper. The
+[certificates](../../lean/ClassicalSchur/UnitGapCert545.lean) also give
+one proper twelve-image word in pattern 1 and another in pattern 8.
+For each word, changing at most two free sites realizes every smaller
+count in its row, plus 0. Positive counts use proper words. For example,
+in the pattern 8 specimen, changing site 338 to colour 0 and site 516
+to colour 2 gives exactly ten. Each failed image has an explicit
+monochromatic ordinary sum. These are local results within the 23
+families. They do not exclude proper words outside them.
+
 ## How the membership proof works
 
 **PROVEN (Lean).** After normalizing the source colours it suffices to
@@ -153,13 +214,18 @@ exact halves. When needed, it tries one further site and propagates
 each choice. A backward pass drops unused splits. The Lean proof uses
 the resulting trees and explicit witness words.
 
-From the repository root, check both tracked files byte for byte with
+The [count generator](unit_spectrum.py) reconstructs five witnesses,
+checks which units work on each one, and supplies the modular sums and
+nearby examples. Check all three files byte for byte from the repository
+root with
 
 ```sh
 uv run --no-project python -I -B research/edit-bound-545/unit_images.py
+uv run --no-project python -I -B research/edit-bound-545/unit_spectrum.py
 ```
 
-Use `--output-dir DIR` to write both candidates in an existing directory.
+Each command accepts `--output-dir DIR` to write to an existing directory.
 The default Lean build imports `ClassicalSchur.UnitImages545`,
-`ClassicalSchur.UnitFeasibility545` and `ClassicalSchur.UnitOrbit545`.
+`ClassicalSchur.UnitFeasibility545`, `ClassicalSchur.UnitOrbit545` and
+`ClassicalSchur.UnitSpectrum545`.
 The proofs use only the standard axioms.

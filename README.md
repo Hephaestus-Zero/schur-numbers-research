@@ -65,12 +65,12 @@ spine; run `proof-blueprint spine` for the current graph.
 [edit bound](research/edit-bound-545/README.md), reaching 546 requires
 at least 51 changes on fixed sites, even after relabelling. Every
 [proper unit image](research/edit-bound-545/unit-images.md) of such a
-completion is again a tracked completion up to relabelling. One fixed
-completion has at most 12 proper unit images, all distinct up to colour
-renaming, and one proper completion attains 12. The edit bound note
-also gives a parity restriction for arbitrary proper
-545-colourings and proves that any universal fixed test needs at least
-eight complementary pairs.
+completion is again a tracked completion up to relabelling. For a
+proper tracked word the [possible counts of proper images](research/edit-bound-545/unit-images.md#which-counts-actually-occur)
+are 1 through 10 and 12. All images counted are distinct up to colour
+renaming. The edit bound note also gives a parity restriction for
+arbitrary proper 545-colourings and proves that any universal fixed test
+needs at least eight complementary pairs.
 
 **EMPIRICALLY VERIFIED.** For those 23 patterns at least four source
 colours must each lose at least four fixed sites. The
