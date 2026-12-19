@@ -21,7 +21,9 @@ bound is open.
 
 **CONJECTURED.** S(6) = 545 is the proof-blueprint target
 [`ClassicalSchur.schurNumber_six`](lean/ClassicalSchur/BlueprintS6.lean).
-It depends on seven open inputs, two bounds and five row exclusions.
+All seven rows through four splits are excluded in Lean under `NoFive` alone;
+the blueprint retains four open inputs (`noFive`, `ramseyFour60`, and the two
+remaining split-count row exclusions `no_exactlyFive` and `no_sixTo272`).
 
 **PROVEN (Lean), conditional on those inputs.**
 [`schurNumber_six_of_obligations`](lean/ClassicalSchur/SixClosure.lean)
@@ -30,23 +32,24 @@ The R₄(3) ≤ 60 input is stated as
 `BlueprintS6.RamseyFour60` and cites
 [Tatarević's repository](https://github.com/milostatarevic/r3333-upper-bound).
 Its computational evidence has not been checked in this development. The
-blueprint derives the weaker Ramsey inputs from it and uses the known
-forced-endpoint restriction to narrow the listed-row obligations.
+blueprint derives the weaker Ramsey inputs from it only for compatibility
+with the open signatures of `no_exactlyFive` and `no_sixTo272`.
 
 The [S(6) Comparator checks](lean/comparator/six/README.md) separate the
 conditional proof from the unconditional equality. On pushes to main
 and pull requests affecting Lean, [CI](.github/workflows/six-comparator.yml)
-requires ten checks covering the lower bound, the unique row, the
-five-colour premise and six conditional equalities.
+requires twelve checks covering the lower bound, the unique row, the
+five-colour premise, the five-split lower bound and seven conditional equalities.
 
-**PROVEN in Lean, conditional on S(5) ≤ 160 and five row exclusions.**
+**PROVEN in Lean, conditional on S(5) ≤ 160 and two row exclusions.**
+[`BlueprintS6.five_le_mixedLabels_of_noFive`](lean/ClassicalSchur/FourSplitClosure.lean)
+proves that every proper six-colouring through 546 has at least five split
+pairs under `NoFive` alone, and
+[`schurNumber_six_of_two_rows`](lean/ClassicalSchur/FourSplitClosure.lean)
+reduces S(6) = 545 to S(5) ≤ 160 together with the two remaining rows
+(`exactlyFive` and `sixTo272`), using no Ramsey premise. The earlier
 [`schurNumber_six_of_five_rows`](lean/ClassicalSchur/SevenLastExclusion.lean)
-uses no Ramsey premise. All three multiples-of-seven supports are excluded.
-The two remaining singleton supports only need to be checked with site 364
-in the terminal colour. The other three rows are the thirteen initial
-supports, exactly five splits, and six or more splits.
-The blueprint still takes the Ramsey bound as an input for proposed
-row arguments. CI reports the unconditional equality as open.
+implication remains available. CI reports the unconditional equality as open.
 The manual workflow requires full acceptance by default. The separate
 [538 Comparator configuration](lean/comparator.json) remains available
 for its original Palomar preflight.

@@ -139,6 +139,11 @@ structure ResidualRows : Prop where
 def ExcludeAt364 (g : Group) : Prop :=
   ∀ {c : ℕ → Fin 6}, Proper c → LowEndpoints c → c 364 = c 546 → ¬ InRow c (.listed g)
 
+/-- The two remaining split-count rows after all four-split rows are closed. -/
+structure TwoRows : Prop where
+  exactlyFive : ∀ {c : ℕ → Fin 6}, Proper c → 182 ∈ mixedLabels c → ¬ InRow c .exactlyFive
+  sixTo272 : ∀ {c : ℕ → Fin 6}, Proper c → 182 ∈ mixedLabels c → ¬ InRow c .sixTo272
+
 end BlueprintS6
 
 end SchurSixClaims

@@ -10,21 +10,18 @@ in this repository.
 **CONJECTURED.** S(6) = 545 for ordinary Schur colourings, including
 doubled summands. The lower bound is checked. The upper bound is open.
 
-**EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160 and the finite
-listed-support and common-colour separation checks, including their
-coverage.** A proper word through 546 would have **at least five splits**.
-The [first check](../../docs/skeptic-Centre-and-sevenLast-2026-12-19.md#four-split-replay)
-leaves six supports and the second excludes all 1,034,434 assignments
-that reached the final joins. This route uses no external Ramsey bound.
-The earlier replays of the
-last 85 four-split assignments retain their R₄(3) ≤ 60 premise. The
-computational exclusions still need certification.
-
-**PROVEN (Lean), conditional on S(5) ≤ 160 and exclusion of all five
-listed groups under the forced low-endpoint restriction.**
-[`five_le_mixedLabels_of_listed`](../../lean/ClassicalSchur/SixClosure.lean)
-gives the five-split minimum from these hypotheses. The finite checks
-above would have to supply the listed exclusions.
+**PROVEN (Lean), conditional on S(5) ≤ 160.** Every proper six-colouring
+through 546 has **at least five splits** without any external Ramsey bound:
+[`BlueprintS6.five_le_mixedLabels_of_noFive`](../../lean/ClassicalSchur/FourSplitClosure.lean)
+combines `no_outside18_of_noFive`, `no_sevenPair_of_noFive`,
+`no_sevenLast_of_noFive` and the Ramsey-free exclusions in
+[`Initial13Exclusion`](../../lean/ClassicalSchur/Initial13Exclusion.lean),
+[`Signature905Exclusion`](../../lean/ClassicalSchur/Signature905Exclusion.lean)
+and [`OtherSignaturesExclusion`](../../lean/ClassicalSchur/OtherSignaturesExclusion.lean).
+The earlier empirical checks in
+[the four-split replay](../../docs/skeptic-Centre-and-sevenLast-2026-12-19.md#four-split-replay)
+and the older R₄(3) ≤ 60 replay of the last 85 assignments are retained below
+for comparison.
 
 **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 161 and the shared
 mathematical deductions and graph checks.** The [five-split calculation](../five-splits-546/README.md),
@@ -43,8 +40,10 @@ the two graph replays still have to supply.
 
 Some results below still rely on internal Lean files or computational
 records. The [public Lean blueprint](../../lean/ClassicalSchur/BlueprintS6.lean)
-has seven open obligations, consisting of the five-colour input,
-R₄(3) ≤ 60, and five remaining split-row exclusions.
+now has four open obligations, consisting of the five-colour input,
+R₄(3) ≤ 60 (retained for compatibility with the two remaining open row
+signatures), and the two remaining split-count exclusions (`exactlyFive` and
+`sixTo272`).
 
 **PROVEN (Lean).** The [numerical bounds](../../lean/ClassicalSchur/SixClosure.lean)
 include `schurNumber_six_lower`, giving 545 ≤ S(6). The theorem
@@ -52,12 +51,21 @@ include `schurNumber_six_lower`, giving 545 ≤ S(6). The theorem
 and the absence of a proper five-colouring through 161. The five-colour
 bound itself remains an input.
 
-**PROVEN (Lean), conditional on those seven inputs.**
+**PROVEN (Lean), conditional on those open inputs.**
 [`schurNumber_six_of_obligations`](../../lean/ClassicalSchur/SixClosure.lean)
 combines the nine rows with the 545 construction. The [Comparator
 challenge](../../lean/comparator/six/SchurSixChallenge.lean) states both
 the implication and the unconditional equality. The implication,
-unique-row and lower-bound proofs are complete. The equality is open.
+unique-row, lower-bound and five-split proofs are complete. The equality is open.
+
+**PROVEN in Lean, conditional on S(5) ≤ 160 and two row exclusions.**
+[`schurNumber_six_of_two_rows`](../../lean/ClassicalSchur/FourSplitClosure.lean)
+uses no Ramsey premise and closes all seven rows through four splits
+(`atMostThree`, `outside18`, `initial13`, `sevenPair`, `sevenLast`,
+`signature905` and `otherSignatures`). Its only remaining row inputs are
+`exactlyFive` and `sixTo272`. Both `five_le_mixedLabels_of_noFive` and
+`schurNumber_six_of_two_rows` are included in the twelve
+[Comparator targets](../../lean/comparator/six/closure.json).
 
 **PROVEN (Lean), conditional on S(5) ≤ 160 and seven row exclusions.**
 [`schurNumber_six_of_seven_rows`](../../lean/ClassicalSchur/SixClosure.lean)
@@ -149,29 +157,28 @@ five listed four-split groups or have at least five splits. With exactly
 four splits, [`four_pair_low_endpoint18_of_noFive`](../../lean/ClassicalSchur/Reflection546Force.lean)
 also forces the three low endpoints other than 182 to have colour L.
 
-**PROVEN in Lean, conditional on S(5) ≤ 160.**
-[`no_sevenPair_of_noFive`](../../lean/ClassicalSchur/SevenIsolatedColumns.lean)
-eliminates both supports in `sevenPair`. The earlier
-[proof with R₄(3) ≤ 62](../../lean/ClassicalSchur/SevenFullExclusions.lean)
-remains available with its [review](../../docs/skeptic-universal-obstruction-2026-12-17.md).
-
-**PROVEN in Lean, conditional on S(5) ≤ 160.** The
-[remaining multiples-of-seven support](../../lean/ClassicalSchur/SevenLastExclusion.lean)
-is also excluded. The [centre recolouring](../../lean/ClassicalSchur/CentreNormalization546.lean)
-reduces the 37 four-split terminal patterns to 22 candidates on the same
-18 supports. This count includes the three now excluded on the seven-grid.
-The count makes no assertion of realizability. The listed groups still open are `initial13`,
-`signature905` and `otherSignatures`.
+**PROVEN in Lean, conditional on S(5) ≤ 160.** All five listed four-split
+groups are now excluded under `NoFive` alone:
+[`no_sevenPair_of_noFive`](../../lean/ClassicalSchur/SevenIsolatedColumns.lean),
+[`no_sevenLast_of_noFive`](../../lean/ClassicalSchur/SevenLastExclusion.lean),
+[`no_initial13_of_noFive`](../../lean/ClassicalSchur/FourSplitClosure.lean),
+[`no_signature905_of_noFive`](../../lean/ClassicalSchur/FourSplitClosure.lean) and
+[`no_otherSignatures_of_noFive`](../../lean/ClassicalSchur/FourSplitClosure.lean).
+The earlier [proof with R₄(3) ≤ 62](../../lean/ClassicalSchur/SevenFullExclusions.lean)
+and [centre recolouring](../../lean/ClassicalSchur/CentreNormalization546.lean)
+remain available. Together these give
+[`five_le_mixedLabels_of_noFive`](../../lean/ClassicalSchur/FourSplitClosure.lean):
+every proper six-colouring through 546 has at least five split pairs.
 
 | Branch | Status and dependencies | What remains |
 |---|---|---|
 | 0–3 splits | **PROVEN.** Lean excludes 0–2 splits without external bounds. **PROVEN, conditional on S(5) ≤ 160.** Lean also excludes three splits. **EMPIRICALLY VERIFIED, conditional on the graph checks, without S(5).** The [independent calculation](../five-split-strengthening/README.md) excludes at most three splits. | Certify the remaining graph exclusions for the unconditional four-split bound. |
-| Exactly 4, outside the 18 supports | **PROVEN in Lean, conditional on S(5) ≤ 160.** The Lean producer rules out this row. | Exclude the remaining three listed groups. |
-| Exactly 4, thirteen of the 18 supports | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160 and the [two finite checks](../../docs/skeptic-Centre-and-sevenLast-2026-12-19.md#four-split-replay).** Eight supports fall in the first check. Common-colour separation excludes the other five. | Certify the eliminations and their coverage. |
+| Exactly 4, outside the 18 supports | **PROVEN in Lean, conditional on S(5) ≤ 160.** The Lean producer rules out this row. | Discharge S(5) ≤ 160. |
+| Exactly 4, thirteen of the 18 supports | **PROVEN in Lean, conditional on S(5) ≤ 160.** [`Initial13Exclusion.no_initial13_of_noFive`](../../lean/ClassicalSchur/Initial13Exclusion.lean) and [`BlueprintS6.no_initial13_of_noFive`](../../lean/ClassicalSchur/FourSplitClosure.lean) exclude all 13 supports without a Ramsey bound. | Discharge S(5) ≤ 160. |
 | Exactly 4, (14,182,196,231) or (56,105,182,238) | **PROVEN in Lean, conditional on S(5) ≤ 160.** [Both exclusions](../../lean/ClassicalSchur/SevenIsolatedColumns.lean) hold for every subset of the displayed supports. The [331-site graph bound](../../lean/ClassicalSchur/IsolatedTriples.lean#L439) permits at most 15 period residues, hence [315 marked sites in every translate](../../docs/skeptic-Releases-and-periodic-marks-2026-12-19.md#periodic-marks). Each support needs 16 residues and 336 sites. | Discharge S(5) ≤ 160. |
 | Exactly 4, (56,182,231,238) | **PROVEN in Lean, conditional on S(5) ≤ 160.** [Pullbacks 23 and 29](../../lean/ClassicalSchur/SevenLastEndpoints.lean) force the high colours to agree. The [counting proof](../../lean/ClassicalSchur/SevenLastCapacity.lean) then [excludes every subset](../../lean/ClassicalSchur/SevenLastExclusion.lean) of this support. | Discharge S(5) ≤ 160. |
-| Exactly 4, (65,182,234,247) | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160 and the [two finite checks](../../docs/skeptic-Centre-and-sevenLast-2026-12-19.md#four-split-replay).** All 930,535 assignments fail the final join. The older swap calculation for signature 905 uses R₄(3) ≤ 60. | Certify the normalized case with w(364) = L. |
-| Exactly 4, (26,182,195,208) | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160 and the first finite check.** This support is excluded before the six joins. **PROVEN in Lean, conditional on S(5) ≤ 160.** [The endpoint restrictions](../../lean/ClassicalSchur/OtherSignatureEndpoints.lean) pin three matched pairs and constrain the pair at 78. | Certify the remaining counts with w(364) = L. |
+| Exactly 4, (65,182,234,247) | **PROVEN in Lean, conditional on S(5) ≤ 160.** [`Signature905Exclusion.no_signature905_of_noFive`](../../lean/ClassicalSchur/Signature905Exclusion.lean) and [`BlueprintS6.no_signature905_of_noFive`](../../lean/ClassicalSchur/FourSplitClosure.lean) exclude this support without a Ramsey bound. | Discharge S(5) ≤ 160. |
+| Exactly 4, (26,182,195,208) | **PROVEN in Lean, conditional on S(5) ≤ 160.** [`OtherSignaturesExclusion.no_otherSignatures_of_noFive`](../../lean/ClassicalSchur/OtherSignaturesExclusion.lean) and [`BlueprintS6.no_otherSignatures_of_noFive`](../../lean/ClassicalSchur/FourSplitClosure.lean) exclude this support without a Ramsey bound. | Discharge S(5) ≤ 160. |
 | Exactly 5 | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and the internal finite reductions.** A later bounded-grid check retains **1,019 representative terminal vectors on 866 supports**, without external R₄. All 1,019 [map to excluded graph cases](../five-split-bridge/README.md); the separate all-placement route above uses the weaker S(5) ≤ 161 input. | Open in the internal Lean development; certify the graph exclusions and their coverage. |
 | 6–272 splits | Open | The [projection bounds](../universal-obstruction/projection-182.md) constrain both choices of the special colours. Neither branch has a complete exclusion. |
 

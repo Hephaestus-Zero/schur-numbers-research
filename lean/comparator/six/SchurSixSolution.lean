@@ -63,6 +63,11 @@ namespace BlueprintS6
 theorem exists_schurColoring545 : ∃ c : ℕ → Fin 6, SchurColoring 545 c :=
   ClassicalSchur.BlueprintS6.exists_schurColoring545
 
+theorem five_le_mixedLabels_of_noFive {c : ℕ → Fin 6}
+    (hc : ObstructionClosure546.Proper c) (hf : MixedPairCore.NoFive) :
+    5 ≤ (ObstructionClosure546.mixedLabels c).length :=
+  ClassicalSchur.BlueprintS6.five_le_mixedLabels_of_noFive hc hf
+
 end BlueprintS6
 
 private theorem toRows (h : BlueprintS6.RemainingRows) : ClassicalSchur.BlueprintS6.RemainingRows :=
@@ -90,6 +95,10 @@ theorem schurNumber_six_of_five_rows (hfive : schurNumber 5 ≤ 160)
     (hrows : BlueprintS6.ResidualRows) : schurNumber 6 = 545 :=
   ClassicalSchur.schurNumber_six_of_five_rows hfive h905 hother
     ⟨hrows.initial13,hrows.exactlyFive,hrows.sixTo272⟩
+
+theorem schurNumber_six_of_two_rows (hfive : schurNumber 5 ≤ 160)
+    (hrows : BlueprintS6.TwoRows) : schurNumber 6 = 545 :=
+  ClassicalSchur.schurNumber_six_of_two_rows hfive ⟨hrows.exactlyFive, hrows.sixTo272⟩
 
 theorem schurNumber_six_of_bounds (hfive : schurNumber 5 ≤ 160)
     (hfour62 : TriangleRamsey 4 62) (hrows : BlueprintS6.RemainingRows) :

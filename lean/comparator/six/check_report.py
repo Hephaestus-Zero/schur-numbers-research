@@ -11,11 +11,13 @@ THEOREM = "SchurSixClaims.schurNumber_six"
 CLOSURE_THEOREMS = (
     "SchurSixClaims.ObstructionClosure546.unique_row",
     "SchurSixClaims.BlueprintS6.exists_schurColoring545",
+    "SchurSixClaims.BlueprintS6.five_le_mixedLabels_of_noFive",
     "SchurSixClaims.schurNumber_six_lower",
     "SchurSixClaims.noFive_iff_schurNumber_le",
     "SchurSixClaims.schurNumber_six_of_seven_rows",
     "SchurSixClaims.schurNumber_six_of_rows_noFive",
     "SchurSixClaims.schurNumber_six_of_five_rows",
+    "SchurSixClaims.schurNumber_six_of_two_rows",
     "SchurSixClaims.schurNumber_six_of_bounds",
     "SchurSixClaims.schurNumber_six_of_rows",
     "SchurSixClaims.schurNumber_six_of_obligations",

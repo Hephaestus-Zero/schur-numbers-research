@@ -33,6 +33,11 @@ namespace BlueprintS6
 theorem exists_schurColoring545 : ∃ c : ℕ → Fin 6, SchurColoring 545 c := by
   sorry
 
+theorem five_le_mixedLabels_of_noFive {c : ℕ → Fin 6}
+    (hc : ObstructionClosure546.Proper c) (hf : MixedPairCore.NoFive) :
+    5 ≤ (ObstructionClosure546.mixedLabels c).length := by
+  sorry
+
 end BlueprintS6
 
 theorem schurNumber_six_lower : 545 ≤ schurNumber 6 := by
@@ -55,6 +60,10 @@ theorem schurNumber_six_of_five_rows (hfive : schurNumber 5 ≤ 160)
     (h905 : BlueprintS6.ExcludeAt364 .signature905)
     (hother : BlueprintS6.ExcludeAt364 .otherSignatures)
     (hrows : BlueprintS6.ResidualRows) : schurNumber 6 = 545 := by
+  sorry
+
+theorem schurNumber_six_of_two_rows (hfive : schurNumber 5 ≤ 160)
+    (hrows : BlueprintS6.TwoRows) : schurNumber 6 = 545 := by
   sorry
 
 theorem schurNumber_six_of_bounds (hfive : schurNumber 5 ≤ 160)

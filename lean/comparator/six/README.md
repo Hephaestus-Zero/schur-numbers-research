@@ -14,20 +14,31 @@ k-colouring through n + 1. Conversely, ruling out that interval
 gives the numerical upper bound by restriction. This identifies
 `NoFive` with S(5) ≤ 160 and leaves the five-colour input open.
 
-**PROVEN (Lean), conditional on the two bounds and five exclusions
+**PROVEN (Lean), conditional on the two bounds and two exclusions
 below.** [`schurNumber_six_of_obligations`](../../ClassicalSchur/SixClosure.lean)
 assembles the upper and lower bounds. The unconditional theorem applies
-this implication to the seven open inputs and the proved `sevenLast` row.
+this implication to the four open inputs and the five proved listed four-split rows.
 
 | Input | Scope |
 |---|---|
 | `noFive` | No proper five-colouring through 161 |
-| `ramseyFour60` | R₄(3) ≤ 60, stated with a [reference to Tatarević](https://github.com/milostatarevic/r3333-upper-bound) |
-| `no_initial13`, `no_signature905`, `no_otherSignatures` | Three remaining groups of listed four-split supports, with the smaller endpoints other than 182 forced to the terminal colour |
+| `ramseyFour60` | R₄(3) ≤ 60, retained for compatibility with the two remaining open row signatures |
 | `no_exactlyFive`, `no_sixTo272` | The last two split-count rows, with 182 among the splits |
 
-The other four rows are handled in the proof. The [closure matrix](../../../research/obstruction-closure-matrix/README.md)
+The other seven rows are proved in Lean under `NoFive` alone. The [closure matrix](../../../research/obstruction-closure-matrix/README.md)
 distinguishes formalized implications from empirical exclusions.
+
+**PROVEN in Lean, conditional on S(5) ≤ 160.**
+[`BlueprintS6.five_le_mixedLabels_of_noFive`](../../ClassicalSchur/FourSplitClosure.lean)
+proves that every proper six-colouring through 546 has at least five split
+pairs without any Ramsey premise, combining `SevenIsolatedColumns`,
+`SevenLastExclusion`, `Initial13Exclusion`, `Signature905Exclusion` and
+`OtherSignaturesExclusion`.
+
+**PROVEN in Lean, conditional on S(5) ≤ 160 and two row exclusions.**
+[`schurNumber_six_of_two_rows`](../../ClassicalSchur/FourSplitClosure.lean)
+uses no Ramsey premise and reduces S(6) = 545 to S(5) ≤ 160 together with
+`exactlyFive` and `sixTo272` alone.
 
 **PROVEN in Lean, conditional on S(5) ≤ 160 and five row exclusions.**
 [`schurNumber_six_of_five_rows`](../../ClassicalSchur/SevenLastExclusion.lean)
@@ -71,11 +82,11 @@ lake comparator --config comparator/six/closure.json
 lake comparator --config comparator/six/config.json
 ```
 
-* [`closure.json`](closure.json) requires ten successes. It checks
+* [`closure.json`](closure.json) requires twelve successes. It checks
   the unique row for every word through 546, the proper 545-colouring,
-  545 ≤ S(6), the five-colour premise in both directions, and six
-  conditional equalities. It checks the five-, six- and seven-row theorems
-  without a Ramsey premise. At the Ramsey threshold 62 it checks
+  the five-split lower bound under `NoFive`, 545 ≤ S(6), the five-colour
+  premise in both directions, and seven conditional equalities. It checks
+  the two-, five-, six- and seven-row theorems without a Ramsey premise. At the Ramsey threshold 62 it checks
   both `NoFive` and S(5) ≤ 160 as inputs. At 60 it checks the
   blueprint implication. The solution compares the independently
   declared rows with the rows in the public proof.
@@ -102,7 +113,7 @@ the Lean sources in the Git checkout, including new files that Git
 doesn't ignore. When adding a standalone proof, include it in the
 library's imports. Both challenges stay outside the proof library.
 
-Only the seven inputs above may contain placeholders. Only those inputs,
+Only the four inputs above may contain placeholders. Only those inputs,
 `remainingRows`, `no_proper546` and the two unconditional equality
 declarations may depend on an open proof. The audit lists the open inputs
 reachable from each final theorem, so the list can shrink as proofs land.

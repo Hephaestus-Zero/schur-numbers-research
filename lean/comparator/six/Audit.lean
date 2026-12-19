@@ -14,8 +14,6 @@ run_cmd do
   let standard := #[``propext, ``Quot.sound, ``Classical.choice]
   let inputs := #[
     ``BlueprintS6.noFive, ``BlueprintS6.ramseyFour60,
-    ``BlueprintS6.no_initial13,
-    ``BlueprintS6.no_signature905, ``BlueprintS6.no_otherSignatures,
     ``BlueprintS6.no_exactlyFive, ``BlueprintS6.no_sixTo272]
   for n in #[``unique_row, ``unique_first546_row, ``proper_first546,
       ``no_proper_long_word_of_row_exclusions, ``no_atMostThree, ``no_outside18,
@@ -44,6 +42,15 @@ run_cmd do
       ``Reflection546.SevenLastEndpoints.excluded,
       ``BlueprintS6.no_sevenLast_of_noFive, ``BlueprintS6.no_sevenLast,
       ``BlueprintS6.no_row_of_at364, ``BlueprintS6.rows_of_five, ``schurNumber_six_of_five_rows,
+      ``Initial13Exclusion.no_initial13_of_noFive,
+      ``Signature905Exclusion.no_signature905_of_noFive,
+      ``OtherSignaturesExclusion.no_otherSignatures_of_noFive,
+      ``BlueprintS6.no_initial13_of_noFive, ``BlueprintS6.no_initial13,
+      ``BlueprintS6.no_signature905_of_noFive, ``BlueprintS6.no_signature905,
+      ``BlueprintS6.no_otherSignatures_of_noFive, ``BlueprintS6.no_otherSignatures,
+      ``BlueprintS6.five_le_mixedLabels_of_noFive,
+      ``BlueprintS6.rows_of_two, ``BlueprintS6.no_proper546_of_two_rows,
+      ``schurNumber_six_of_two_rows,
       ``BlueprintS6.no_sevenPair_of_bounds, ``BlueprintS6.no_sevenPair,
       ``SparseTerminal.seventeen_le_splits_of_six_dvd, ``SparseTerminal.seventeen_le_splits,
       ``SparseTerminal.two_terminal_sites_of_le_sixteen,
@@ -54,11 +61,13 @@ run_cmd do
       ``BlueprintS6.no_proper546_of_obligations, ``schurNumber_six_of_obligations,
       ``SchurSixClaims.ObstructionClosure546.unique_row,
       ``SchurSixClaims.BlueprintS6.exists_schurColoring545,
+      ``SchurSixClaims.BlueprintS6.five_le_mixedLabels_of_noFive,
       ``SchurSixClaims.schurNumber_six_lower,
       ``SchurSixClaims.noFive_iff_schurNumber_le,
       ``SchurSixClaims.schurNumber_six_of_seven_rows,
       ``SchurSixClaims.schurNumber_six_of_rows_noFive,
       ``SchurSixClaims.schurNumber_six_of_five_rows,
+      ``SchurSixClaims.schurNumber_six_of_two_rows,
       ``SchurSixClaims.schurNumber_six_of_bounds,
       ``SchurSixClaims.schurNumber_six_of_rows,
       ``SchurSixClaims.schurNumber_six_of_obligations] do

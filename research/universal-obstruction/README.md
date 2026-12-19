@@ -128,11 +128,19 @@ gives at least three splits without an external Schur or Ramsey bound.
 
 **PROVEN (Lean), conditional on S(5) ≤ 160.**
 [`MixedPair546.four_le_mixedLabels`](../../lean/ClassicalSchur/MixedPair546.lean)
-gives at least four splits. Its hypothesis `NoFive` says that [1, 161]
-has no proper five-colouring. That bound is the result of
-M. J. H. Heule, "Schur number five", AAAI-18 (2018), 6598–6606,
-arXiv:1711.08076, a computer-assisted proof that is not formalized in
-Lean here.
+gives at least four splits, and
+[`BlueprintS6.five_le_mixedLabels_of_noFive`](../../lean/ClassicalSchur/FourSplitClosure.lean)
+gives **at least five splits** without any external Ramsey bound. Its hypothesis
+`NoFive` says that [1, 161] has no proper five-colouring. That bound is the
+result of M. J. H. Heule, "Schur number five", AAAI-18 (2018), 6598–6606,
+arXiv:1711.08076, a computer-assisted proof that is not formalized in Lean here.
+Together with [`SevenIsolatedColumns`](../../lean/ClassicalSchur/SevenIsolatedColumns.lean)
+and [`SevenLastExclusion`](../../lean/ClassicalSchur/SevenLastExclusion.lean),
+the Ramsey-free exclusions in
+[`Initial13Exclusion`](../../lean/ClassicalSchur/Initial13Exclusion.lean),
+[`Signature905Exclusion`](../../lean/ClassicalSchur/Signature905Exclusion.lean)
+and [`OtherSignaturesExclusion`](../../lean/ClassicalSchur/OtherSignaturesExclusion.lean)
+close every four-split row of `ObstructionClosure546` under `NoFive` alone.
 
 **PROVEN (Lean), conditional on S(5) ≤ 160 and R₄(3) ≤ 60.** If L
 occurs exactly twice, at least [17 pairs split](terminal-seventeen.md).
