@@ -28,6 +28,15 @@ open ClassicalSchur
 #print axioms Locked545.ImageCheck.feasible_iff_exists_perm
 #print axioms Locked545.ImageCheck.feasible_units_per_pattern
 #print axioms Locked545.ImageCheck.feasible_unit_totals
+#print axioms Locked545.same_core_unit
+#print axioms Locked545.proper_same_core_unit
+#print axioms Locked545.goodUnits_common_core
+#print axioms Locked545.goodUnits_distinct
+#print axioms Locked545.exists_goodUnit_other
+#print axioms Locked545.goodUnits_card_image
+#print axioms Locked545.goodUnits_le_twelve
+#print axioms Locked545.goodUnits_le_twelve_of_image
+#print axioms Locked545.goodUnits_twelve_attained
 #print axioms NineCover545.five_hit
 #print axioms CoverWords545.hits_constraints
 #print axioms NineCover545.classify_universal

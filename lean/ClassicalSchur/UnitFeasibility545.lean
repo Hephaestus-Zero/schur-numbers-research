@@ -93,17 +93,20 @@ private theorem checkFixed_pin {w : Nat → Fin 6} {i k c : Nat} {K : List Nat}
           rw [show i + (k + 1) = (i + 1) + k by omega]
           exact ih h.2 (by simpa using hk)
 
+theorem checkFixed_sound {K : List Nat} {w : Nat → Fin 6}
+    (h : checkFixed w 1 K = true) : Completes K w := by
+  intro i c hn _ hk hd
+  have hpin := checkFixed_pin h hk hd
+  rwa [show 1 + (i - 1) = i by omega] at hpin
+
 theorem checkWord_sound {K : List Nat} {u p : Nat} {both : Bool}
     (h : checkWord K u p both = true) : Feasible K u both := by
   simp only [checkWord, Bool.and_eq_true] at h
   obtain ⟨⟨hc, hi⟩, hb⟩ := h
-  refine ⟨readWord p, ?_, checkProper_sound hi, ?_⟩
-  · intro i c hn _ hk hd
-    have hpin := checkFixed_pin hc hk hd
-    rwa [show 1 + (i - 1) = i by omega] at hpin
-  · intro he
-    apply checkProper_sound
-    simpa [he] using hb
+  refine ⟨readWord p, checkFixed_sound hc, checkProper_sound hi, ?_⟩
+  intro he
+  apply checkProper_sound
+  simpa [he] using hb
 
 theorem hasTarget_of_check {u m : Nat} {w : Nat → Fin 6} {t : Tree}
     (hm : Known m w) (hp : SchurColoring 545 (unitImage u w))

@@ -81,6 +81,43 @@ by x. A common bit at x + y would witness a monochromatic sum, including
 the case x = y. The proof checks actual words for positive claims. A
 failed attempt to construct a word supplies no negative evidence.
 
+## How many proper images can one word have?
+
+**PROVEN (Lean).** The sharp maximum for a fixed tracked word is **12**.
+It holds even if the word is improper. More generally, having just one
+tracked unit image suffices for the upper bound. This explains why the
+20 jointly possible multipliers for pattern 4 cannot all work on one
+completion.
+
+The [proof](../../lean/ClassicalSchur/UnitOrbit545.lean) first shows
+that two proper images of the same word at distinct residues cannot
+complete a common tracked pattern, even after separate colour
+permutations. To see this, take one image as the source and multiply
+by the quotient of the two residues. Fifteen pairs of fixed sites rule
+out all returns to the same pattern except the identity and a possible
+reversal for pattern 4. Each separating pair has equal pinned colours
+on one side and different pinned colours on the other. The checked
+refutation for pattern 4 at residue 545 rules out reversal when both
+words are proper. For a tracked source, every proper image is tracked,
+so distinct good residues give distinct partitions up to renaming.
+
+With at least two proper images, at least one completes a pattern other
+than pattern 4. Multiplication by its unit permutes the 144 residue
+classes under consideration. Taking that image as the new source
+preserves the number of proper images, and its row in the table bounds
+the count by 12.
+
+The pattern 4 witness at residue 85 in the
+[count certificate](../../lean/ClassicalSchur/UnitFeasibleCert545.lean)
+is itself proper. Its twelve good residues are
+
+> 1, 61, 73, 85, 205, 319, 331, 349, 355, 421, 445, 493.
+
+The theorem `goodUnits_twelve_attained` checks the pins and all twelve
+images of this one word. The distinction between images is
+`goodUnits_distinct`. These results leave the existence of proper words
+outside the 23 families open.
+
 ## How the membership proof works
 
 **PROVEN (Lean).** After normalizing the source colours it suffices to
@@ -123,6 +160,6 @@ uv run --no-project python -I -B research/edit-bound-545/unit_images.py
 ```
 
 Use `--output-dir DIR` to write both candidates in an existing directory.
-The default Lean build imports `ClassicalSchur.UnitImages545` and
-`ClassicalSchur.UnitFeasibility545`. The proofs use only the standard
-axioms.
+The default Lean build imports `ClassicalSchur.UnitImages545`,
+`ClassicalSchur.UnitFeasibility545` and `ClassicalSchur.UnitOrbit545`.
+The proofs use only the standard axioms.

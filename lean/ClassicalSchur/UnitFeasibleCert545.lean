@@ -3455,6 +3455,10 @@ private theorem counted23 : Counted ((cores[22]?).getD []) :=
   ⟨checked23.1, verdicts23, checked23.2, by decide +kernel,
     by decide +kernel, by decide +kernel⟩
 
+/-- Reuse the fourth row's explicit witnesses and refutations. -/
+def fourthVerdict (u : Nat) : Option Verdict :=
+  List.lookup u (units.zip verdicts4)
+
 theorem allCounts : ∀ K ∈ cores, Counted K := by
   simp only [cores, List.forall_mem_cons]
   exact ⟨counted1, counted2, counted3, counted4,

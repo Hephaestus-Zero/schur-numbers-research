@@ -63,10 +63,9 @@ theorem unitImage_inverse_apply {u v i : ℕ} {w : ℕ → Fin 6}
   rw [Nat.mul_mod_mod, ← Nat.mul_assoc, ← Nat.mod_mul_mod, huv, one_mul]
   rw [Nat.mod_eq_of_lt (by omega)]
 
-/-- A unit has an inverse whose pullback recovers the original proper prefix. -/
-private theorem exists_proper_inverse {u : ℕ} {w : ℕ → Fin 6}
-    (hu : u.Coprime 546) (hw : SchurColoring 545 w) :
-    ∃ v : ℕ, u * v % 546 = 1 ∧ v.Coprime 546 ∧ SchurColoring 545 (unitImage v (unitImage u w)) := by
+/-- A multiplicative inverse among the unit residues modulo 546. -/
+theorem unit_inverse546 {u : ℕ} (hu : u.Coprime 546) :
+    ∃ v : ℕ, u * v % 546 = 1 ∧ v.Coprime 546 := by
   let v := ((u : ZMod 546)⁻¹).val
   have huv : u * v % 546 = 1 := by
     have h := congrArg ZMod.val (ZMod.mul_val_inv hu)
@@ -76,6 +75,13 @@ private theorem exists_proper_inverse {u : ℕ} {w : ℕ → Fin 6}
   have hv : v.Coprime 546 := by
     apply Nat.coprime_of_mul_modEq_one u
     simpa [Nat.ModEq, Nat.mul_comm] using huv
+  exact ⟨v, huv, hv⟩
+
+/-- A unit has an inverse whose pullback recovers the original proper prefix. -/
+private theorem exists_proper_inverse {u : ℕ} {w : ℕ → Fin 6}
+    (hu : u.Coprime 546) (hw : SchurColoring 545 w) :
+    ∃ v : ℕ, u * v % 546 = 1 ∧ v.Coprime 546 ∧ SchurColoring 545 (unitImage v (unitImage u w)) := by
+  obtain ⟨v, huv, hv⟩ := unit_inverse546 hu
   have hback : SchurColoring 545 (unitImage v (unitImage u w)) := by
     intro x y hx hy hxy hcol
     rw [unitImage_inverse_apply huv (by omega : x ≤ 545),
@@ -264,8 +270,9 @@ theorem clash_false {u m a b d : Nat} {w : Nat → Fin 6}
   exact hp a b ha hb hab (Fin.ext (e₁.trans e₂.symm)) (Fin.ext (e₃.trans e₁.symm))
 
 theorem Known.cases_addPin {m : Nat} {w : Nat → Fin 6} (hm : Known m w) (i : Nat) :
-    Known (ImageCheck.addPin m i 0) w ∨ Known (ImageCheck.addPin m i 1) w ∨ Known (ImageCheck.addPin m i 2) w ∨
-    Known (ImageCheck.addPin m i 3) w ∨ Known (ImageCheck.addPin m i 4) w ∨ Known (ImageCheck.addPin m i 5) w := by
+    Known (ImageCheck.addPin m i 0) w ∨ Known (ImageCheck.addPin m i 1) w ∨
+    Known (ImageCheck.addPin m i 2) w ∨ Known (ImageCheck.addPin m i 3) w ∨
+    Known (ImageCheck.addPin m i 4) w ∨ Known (ImageCheck.addPin m i 5) w := by
   have hd : (w i).val = 0 ∨ (w i).val = 1 ∨ (w i).val = 2 ∨
       (w i).val = 3 ∨ (w i).val = 4 ∨ (w i).val = 5 := by omega
   have he := hm.addPin i

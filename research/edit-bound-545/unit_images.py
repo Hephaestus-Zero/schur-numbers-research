@@ -301,6 +301,9 @@ namespace ClassicalSchur.Locked545.ImageCheck"""]
     membership.append("""private theorem toHasRow {K : List Nat} (r : {ts : List Tree // checkRow K ts = true}) :
     HasRow K := ⟨r.1, r.2⟩""")
     membership.append(aggregate("allRows", "HasRow", "toHasRow checked"))
+    counts.append("""/-- Reuse the fourth row's explicit witnesses and refutations. -/
+def fourthVerdict (u : Nat) : Option Verdict :=
+  List.lookup u (units.zip verdicts4)""")
     counts.append(aggregate("allCounts", "Counted", "counted"))
     return {
         "UnitImageCert545.lean": "\n\n".join(membership).encode(),
