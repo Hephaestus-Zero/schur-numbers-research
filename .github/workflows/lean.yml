@@ -28,6 +28,8 @@ jobs:
         run: |
           python3 -I -B research/edit-bound-545/three_source.py
           python3 -I -B research/edit-bound-545/three_source.py --losses
+      - name: Reproduce the 545 unit image certificates
+        run: python3 -I -B research/edit-bound-545/unit_images.py
 
   obstruction:
     name: Check the 546 obstruction

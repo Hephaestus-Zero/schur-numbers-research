@@ -24,6 +24,11 @@ and keep each distinct pattern once, in order of first appearance.
 The [scan](scan.py) produces 23 patterns. This does not classify all
 proper 545-words.
 
+**PROVEN (Lean).** Every [proper unit image](unit-images.md) of a
+completion also belongs to a tracked pattern up to renaming. The edit
+bound then counts fixed sites of the destination pattern. All five
+nine-pair tests carry over even when neither word is proper.
+
 ## Charging several forced recolourings
 
 **PROVEN.** Fix a partial colouring K on [1,n] and a candidate colour c

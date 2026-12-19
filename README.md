@@ -63,10 +63,12 @@ spine; run `proof-blueprint spine` for the current graph.
 
 **PROVEN in Lean.** For any completion of one of the 23 patterns in the
 [edit bound](research/edit-bound-545/README.md), reaching 546 requires
-at least 51 changes on fixed sites, even after relabelling. The same
-note gives a parity restriction for arbitrary proper 545-colourings and
-proves that any universal fixed test needs at least eight complementary
-pairs.
+at least 51 changes on fixed sites, even after relabelling. Every
+[proper unit image](research/edit-bound-545/unit-images.md) of such a
+completion is again a tracked completion up to relabelling. The edit
+bound note also gives a parity restriction for arbitrary proper
+545-colourings and proves that any universal fixed test needs at least
+eight complementary pairs.
 
 **EMPIRICALLY VERIFIED.** For those 23 patterns at least four source
 colours must each lose at least four fixed sites. The

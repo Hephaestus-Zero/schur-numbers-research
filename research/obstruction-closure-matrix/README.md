@@ -352,6 +352,7 @@ added to the exclusions in the split table. See also the related
 
 | Route | Established part | Missing step |
 |---|---|---|
+| Unit images of the 23 locked patterns | **PROVEN (Lean).** [Every proper image](../edit-bound-545/unit-images.md) is a tracked completion up to renaming, even when the source is improper. The 51-edit lower bound applies on the destination’s fixed sites. All five nine-pair tests survive without properness. | This closes no additional split row. A proper word outside these families would stay outside under every unit giving a proper image. |
 | Changes to the 23 locked patterns | **EMPIRICALLY VERIFIED.** Under any colour permutation, at least four source colours must each lose at least four fixed sites. The [loss-set check](../edit-bound-545/source-losses.md) covers all 460 choices with checked LRAT proofs. | Certify the finite premise in Lean. The patterns need not cover every 545-prefix. |
 | Limit of the loss-set test | **PROVEN.** [Lean](../../lean/ClassicalSchur/SourceLossCeiling545.lean) rules out a uniform threshold above four for this test using pattern 3. | A higher edit bound needs another argument. The partial colouring supplies no extension to 546. |
 | Six direct pairs | **EMPIRICALLY VERIFIED.** [Family checks](../edit-bound-545/README.md) and separate sample checks | Prove every colour has a pair summing to 546 on every proper 545-word. Restriction to [216,330] is optional. |
