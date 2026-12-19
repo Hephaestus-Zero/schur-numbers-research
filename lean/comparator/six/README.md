@@ -29,6 +29,14 @@ this implication to the eight named inputs in the blueprint.
 The other three rows are handled in the proof. The [closure matrix](../../../research/obstruction-closure-matrix/README.md)
 distinguishes formalized implications from empirical exclusions.
 
+**PROVEN (Lean), conditional on S(5) ≤ 160 and six row exclusions.**
+[`schurNumber_six_of_rows_noFive`](../../ClassicalSchur/SevenIsolatedColumns.lean)
+takes the six exclusions directly. The five-colour bound rules out the
+two `sevenPair` supports using 336 marked sites and the 331-site bound
+for isolated monochromatic triangles. This implication requires no
+Ramsey bound. The eight open blueprint inputs remain unchanged because
+its proofs of the other six exclusions still use the Ramsey premise.
+
 **PROVEN (Lean), conditional on S(5) ≤ 160 and seven row exclusions.**
 [`schurNumber_six_of_seven_rows`](../../ClassicalSchur/SixClosure.lean)
 takes the six exclusions above and one for `sevenPair`, with the same
@@ -54,11 +62,11 @@ lake comparator --config comparator/six/closure.json
 lake comparator --config comparator/six/config.json
 ```
 
-* [`closure.json`](closure.json) requires eight successes. It checks
+* [`closure.json`](closure.json) requires nine successes. It checks
   the unique row for every word through 546, the proper 545-colouring,
-  545 ≤ S(6), the five-colour premise in both directions, and four
-  conditional equalities. It checks the seven-exclusion theorem without
-  a Ramsey premise. At the Ramsey threshold 62 it checks
+  545 ≤ S(6), the five-colour premise in both directions, and five
+  conditional equalities. It checks the six-row and seven-row theorems
+  without a Ramsey premise. At the Ramsey threshold 62 it checks
   both `NoFive` and S(5) ≤ 160 as inputs. At 60 it checks the
   blueprint implication. The solution compares the independently
   declared rows with the rows in the public proof.

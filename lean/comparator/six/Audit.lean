@@ -22,6 +22,8 @@ run_cmd do
       ``no_outside18_of_noFive, ``remaining_rows_of_noFive,
       ``BlueprintS6.five_le_mixedLabels_of_listed,
       ``BlueprintS6.no_proper546_of_seven_rows, ``schurNumber_six_of_seven_rows,
+      ``BlueprintS6.no_sevenPair_of_noFive, ``BlueprintS6.no_proper546_of_rows_noFive,
+      ``schurNumber_six_of_rows_noFive,
       ``BlueprintS6.no_sevenPair_of_bounds, ``BlueprintS6.no_sevenPair,
       ``SparseTerminal.seventeen_le_splits_of_six_dvd, ``SparseTerminal.seventeen_le_splits,
       ``SparseTerminal.two_terminal_sites_of_le_sixteen,
@@ -35,6 +37,7 @@ run_cmd do
       ``SchurSixClaims.schurNumber_six_lower,
       ``SchurSixClaims.noFive_iff_schurNumber_le,
       ``SchurSixClaims.schurNumber_six_of_seven_rows,
+      ``SchurSixClaims.schurNumber_six_of_rows_noFive,
       ``SchurSixClaims.schurNumber_six_of_bounds,
       ``SchurSixClaims.schurNumber_six_of_rows,
       ``SchurSixClaims.schurNumber_six_of_obligations] do

@@ -36,13 +36,15 @@ forced-endpoint restriction to narrow the listed-row obligations.
 The [S(6) Comparator checks](lean/comparator/six/README.md) separate the
 conditional proof from the unconditional equality. On pushes to main
 and pull requests affecting Lean, [CI](.github/workflows/six-comparator.yml)
-requires eight checks covering the lower bound, the unique row, the
-five-colour premise and four conditional equalities. One of these,
-[`schurNumber_six_of_seven_rows`](lean/ClassicalSchur/SixClosure.lean),
-uses S(5) ≤ 160 and seven exclusions with no Ramsey hypothesis.
+requires nine checks covering the lower bound, the unique row, the
+five-colour premise and five conditional equalities. They include the
+[seven-row route](lean/ClassicalSchur/SixClosure.lean).
+
+**PROVEN in Lean, conditional on S(5) ≤ 160 and six row exclusions.**
 [`schurNumber_six_of_rows_noFive`](lean/ClassicalSchur/SevenIsolatedColumns.lean)
-also proves the `sevenPair` exclusion from S(5) ≤ 160, leaving six.
-It reports the equality as open while the eight inputs are unfinished.
+combines those inputs without a Ramsey hypothesis. The blueprint still
+takes the Ramsey bound as a premise in its six open row arguments. CI reports the
+unconditional equality as open while the eight inputs remain unfinished.
 The manual workflow requires full acceptance by default. The separate
 [538 Comparator configuration](lean/comparator.json) remains available
 for its original Palomar preflight.
@@ -67,9 +69,12 @@ spine; run `proof-blueprint spine` for the current graph.
 
 **PROVEN in Lean.** For any completion of one of the 23 patterns in the
 [edit bound](research/edit-bound-545/README.md), reaching 546 requires
-at least 51 changes on fixed sites, even after relabelling. Among these,
+at least 60 changes on fixed sites, even after relabelling. Among these,
 [the colour at 546 loses at least 27 fixed sites, a second colour loses
 at least 12 and a third loses at least 5](research/edit-bound-545/source-profile.md).
+For a proper source, [releasing a palette of colours](research/edit-bound-545/release.md)
+reduces to testing the sites left after inclusion-maximal transfers to
+frozen colours. The four-colour residual problems remain open.
 Every [proper unit image](research/edit-bound-545/unit-images.md) of such a
 completion is again a tracked completion up to relabelling. For a
 proper tracked word the [possible counts of proper images](research/edit-bound-545/unit-images.md#which-counts-actually-occur)

@@ -5,11 +5,12 @@ Authors: Adam McKenna
 -/
 import SchurSixSpec
 import ClassicalSchur.BlueprintS6
+import ClassicalSchur.SevenIsolatedColumns
 
 /-!
 # S(6) Comparator solution
 
-The equality uses the project's top-level theorem directly. The eight
+The equality uses the project's top-level theorem directly. The nine
 closure proofs are independent of all open blueprint inputs.
 -/
 
@@ -78,6 +79,10 @@ theorem schurNumber_six_of_seven_rows (hfive : schurNumber 5 ≤ 160)
       ¬ ObstructionClosure546.InRow c (.listed .sevenPair))
     (hrows : BlueprintS6.RemainingRows) : schurNumber 6 = 545 :=
   ClassicalSchur.schurNumber_six_of_seven_rows hfive hseven (toRows hrows)
+
+theorem schurNumber_six_of_rows_noFive (hfive : schurNumber 5 ≤ 160)
+    (hrows : BlueprintS6.RemainingRows) : schurNumber 6 = 545 :=
+  ClassicalSchur.schurNumber_six_of_rows_noFive hfive (toRows hrows)
 
 theorem schurNumber_six_of_bounds (hfive : schurNumber 5 ≤ 160)
     (hfour62 : TriangleRamsey 4 62) (hrows : BlueprintS6.RemainingRows) :

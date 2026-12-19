@@ -204,7 +204,7 @@ class CliTests(unittest.TestCase):
         accepted = lake_report(config=config)
         result, summary = self.run_gate(json.dumps(accepted), 0, "--closure")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Lake comparator accepted all 8 S(6) closure targets.", result.stdout)
+        self.assertIn("Lake comparator accepted all 9 S(6) closure targets.", result.stdout)
         self.assertEqual(summary, "")
 
         rejected = lake_report(open_proof=True, config=config)
