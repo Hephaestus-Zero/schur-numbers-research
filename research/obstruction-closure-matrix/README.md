@@ -110,18 +110,23 @@ five-colour premise.
 **PROVEN, conditional on S(5) ≤ 160.** The producer
 [`no_atMostThree`](../../lean/ClassicalSchur/ObstructionClosureProducers546.lean)
 excludes the row with at most three splits for every proper six-colouring
-through 546. Under the additional premise R₅(3) ≤ 307, `no_outside18`
-excludes the four-split row outside the listed 18 supports. The theorem
-`remaining_rows` combines both exclusions with unique coverage. A proper
-colouring must then occupy one of the five listed four-split groups or
-have at least five splits. Both bounds are explicit hypotheses. An internal
-Lean proof also excludes the pair of four-split supports listed below; the
-remaining rows still require exclusion.
+through 546. Under the same hypothesis, `no_outside18_of_noFive` excludes
+the four-split row outside the listed 18 supports. The [degree argument](../../lean/ClassicalSchur/Reflection546NoFive.lean)
+eliminates three of the 21 candidate supports without a Ramsey bound.
+The [six witnesses](../../lean/ClassicalSchur/Reflection546NoFive.lean#L223-L232)
+list the selected sites, multiplier and marked residues for each orientation.
+By `remaining_rows_of_noFive`, a proper colouring must occupy one of the
+five listed four-split groups or have at least five splits. With exactly
+four splits, [`four_pair_low_endpoint18_of_noFive`](../../lean/ClassicalSchur/Reflection546Force.lean)
+also forces the three low endpoints other than 182 to have colour L.
+
+An internal Lean proof also excludes the pair of four-split supports
+listed below. The remaining rows still require exclusion.
 
 | Branch | Status and dependencies | What remains |
 |---|---|---|
 | 0–3 splits | **PROVEN.** Lean excludes 0–2 splits without external bounds. **PROVEN, conditional on S(5) ≤ 160.** Lean also excludes three splits. **EMPIRICALLY VERIFIED, conditional on the graph checks, without S(5).** The [independent calculation](../five-split-strengthening/README.md) excludes at most three splits. | Certify the remaining graph exclusions for the unconditional four-split bound. |
-| Exactly 4, outside the 18 supports | **PROVEN, conditional on S(5) ≤ 160 and R₅(3) ≤ 307.** The Lean producer rules out this row. | Eliminate the five listed groups. |
+| Exactly 4, outside the 18 supports | **PROVEN, conditional on S(5) ≤ 160.** The Lean producer rules out this row. | Eliminate the five listed groups. |
 | Exactly 4, thirteen of the 18 supports | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307 and R₄(3) ≤ 62.** Initial reduction to five | Certify the finite eliminations and representative coverage. |
 | Exactly 4, (14,182,196,231) or (56,105,182,238) | **PROVEN, conditional on S(5) ≤ 160 and R₄(3) ≤ 62.** [`support0_excluded` and `support1_excluded`](../../lean/ClassicalSchur/SevenFullExclusions.lean) use `NoFive` and `TriangleRamsey 4 62` as their only bound hypotheses and derive the low-endpoint colours in the proof. See the [independent review](../../docs/skeptic-universal-obstruction-2026-12-17.md). | Discharge the two premises for this row. |
 | Exactly 4, (56,182,231,238) | **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160 and the listed-support finite checks.** A newer internal replay excludes this support without an external Ramsey bound. The older translation and equality test uses R₄(3) ≤ 60. | Certify the newer replay; Lean task 17 concerns the older route. |
@@ -134,17 +139,13 @@ remaining rows still require exclusion.
 
 **PROVEN, conditional on S(5) ≤ 160.** In each of the five listed
 four-split groups, the smaller endpoints of the three split pairs with
-labels other than 182 have colour L. With the additional premise
-R₅(3) ≤ 307, the same restriction applies to any proper word with exactly
-four splits. See [`listed_row_low_endpoint18` and `four_pair_low_endpoint18`](../../lean/ClassicalSchur/Reflection546Force.lean)
+labels other than 182 have colour L. The same restriction applies to any
+proper word with exactly four splits. See [`listed_row_low_endpoint18` and `four_pair_low_endpoint18_of_noFive`](../../lean/ClassicalSchur/Reflection546Force.lean)
 and the [independent review](../../docs/skeptic-universal-obstruction-2026-12-17.md).
 
-**PROVEN (Lean), conditional on S(5) ≤ 160.** The
-[reviewed revision of PR #2](../../docs/skeptic-pr-2-four-splits-2026-12-18.md)
+**PROVEN (Lean), conditional on S(5) ≤ 160.** [PR #2](https://github.com/mysticflounder/schur-numbers-research/pull/2)
 derives the 18-support reduction and low-endpoint restriction without
-R₅(3) ≤ 307. See [`four_pair_low_endpoint18_of_noFive` at the reviewed commit](https://github.com/mysticflounder/schur-numbers-research/blob/9fa788f62e8f6c2bb4edd9da010309ff030e4a19/lean/ClassicalSchur/Reflection546Force.lean#L117-L123).
-The table tracks the main branch. [PR #2](https://github.com/mysticflounder/schur-numbers-research/pull/2)
-was open at the time of review.
+R₅(3) ≤ 307. See the [review of PR #2](../../docs/skeptic-pr-2-four-splits-2026-12-18.md).
 
 **PROVEN.** Every site of colour L below 546 in a proper word belongs to a
 split pair. [`endpoint_colour_is_mixed`](../../lean/ClassicalSchur/Reflection546Force.lean#L15)

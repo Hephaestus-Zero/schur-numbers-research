@@ -128,3 +128,30 @@ jobs:
           lake env lean ClassicalSchur/Stronger545AxiomAudit.lean > stronger545-axioms.txt
           cat stronger545-axioms.txt
           grep -qxF "'ClassicalSchur.Stronger545.many_partitions' depends on axioms: [propext, Classical.choice, Quot.sound]" stronger545-axioms.txt
+
+  obstruction546:
+    name: Audit the four-split reduction at 546
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LEAN_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare the standard-library-only audit
+        run: |
+          mkdir audit546
+          cp -R lean/lean-toolchain lean/ClassicalSchur audit546/
+          printf '%s\n' 'name = "Audit546"' '[[lean_lib]]' 'name = "ClassicalSchur"' > audit546/lakefile.toml
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: audit546
+          build-args: ClassicalSchur.ObstructionClosure546AxiomAudit
+          use-github-cache: "false"
+      - name: Check all 13 axiom reports
+        working-directory: audit546
+        run: |
+          lake env lean ClassicalSchur/ObstructionClosure546AxiomAudit.lean > axioms.txt
+          cat axioms.txt
+          python3 ../lean/check_obstruction_axioms.py < axioms.txt

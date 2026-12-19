@@ -5,6 +5,7 @@ Authors: Adam McKenna
 Ported from schur-numbers at bd2c6056f02bf693a102a4a75bbd118e1b405701.
 -/
 import ClassicalSchur.Reflection546ForceData
+import ClassicalSchur.Reflection546NoFive
 import ClassicalSchur.ObstructionClosure546
 
 /-! Endpoint-colour assignments in the 18-placement census. -/
@@ -113,8 +114,15 @@ theorem listed_row_low_endpoint18 {c : Nat → Fin 6} (hc : Proper 546 c) (hfive
   repeat' split at hx
   all_goals simpa [or_comm, or_assoc, or_left_comm] using hx
 
-/-- For exactly four mixed pairs at 546, every smaller endpoint apart from
-182 has the colour of 546. -/
+/-- With four mixed pairs, all low endpoints except 182 have the terminal
+colour under the five-colour Schur bound alone. -/
+theorem four_pair_low_endpoint18_of_noFive {c : Nat → Fin 6} (hc : Proper 546 c) (hfive : NoFive)
+    (hsize : (MixedPair546.mixedLabels c).length=4) :
+    ∀ x∈MixedPair546.mixedLabels c, x≠182 → c x = c 546 := by
+  obtain ⟨a,b,d,_,_,_,_,_,hposs,hform⟩ := four_pair_support18_of_noFive hc hfive hsize
+  exact low_endpoint_of_listed_support hc hfive hposs (fun {x} hx => (hform x).mp hx)
+
+/-- The original argument using the five-colour Ramsey bound. -/
 theorem four_pair_low_endpoint18 {c : Nat → Fin 6} (hc : Proper 546 c) (hfive : NoFive)
     (hr : IntervalExtension.RamseyFive307)
     (hsize : (MixedPair546.mixedLabels c).length=4) :
