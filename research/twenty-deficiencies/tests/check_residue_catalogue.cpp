@@ -13,7 +13,9 @@ namespace {
 using namespace std;
 using Word = unsigned __int128;
 using Graph = array<Word, 92>;
-#ifdef INCLUDE_TWENTY
+#ifdef AT_LEAST_THIRTY
+constexpr int Target = 30;
+#elif defined(INCLUDE_TWENTY)
 constexpr int Target = 20;
 #else
 constexpr int Target = 21;

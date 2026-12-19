@@ -9,6 +9,13 @@ A site is matched if it has the same colour as its complement to 546. A label $d
 * [The calculation for 21](docs/reports/threshold.md) gives the new bound. The Lean proof has two explicit finite premises. Two independent searches agree on all 1,226,832 raw catalogue rows. The balanced search is external to Lean.
 * [The original calculation for 20](docs/reports/residues.md) introduces the lift argument, the window bound and the weighted deletion tests.
 * [Two missing translates](docs/reports/tight.md) give the product bound 720 and characterize its equality shift. This proof is entirely in Lean.
+* [Three shifts at 68 signs](docs/reports/border.md) rule out a second class of size 19 or less at the next threshold.
+
+## Intersections of two different good colours
+
+* [The shift by 91](docs/reports/involution.md) has **at most ten points** when at most eight noncentral labels are deficient. Lean reduces the word to six opposite pairs. A finite search outside Lean excludes all normalized lifts. Other shifts remain open.
+* [Parallel edges](docs/reports/neighbours.md) and [two-edge paths](docs/reports/paths.md) force **26 deficient pairs among any twelve points** in an intersection. The Lean proof also gives four starts of one deficient direction under the eight-label assumption.
+* [A separate graph calculation](docs/reports/edges.md) raises the edge bound to **30 of 66** using two checked DRAT proofs. The bound is sharp for the graph conditions alone.
 
 ## The other case for the final colour
 
@@ -21,15 +28,20 @@ A site is matched if it has the same colour as its complement to 546. A label $d
 Use Lean 4.37.0, Python 3.10 or later and a C++20 compiler with unsigned 128-bit integers. The Python scripts use the standard library. Each note gives details of its assumptions and controls.
 
 ```sh
-for part in residues tight threshold even packing
+for part in residues tight threshold even packing border neighbours paths involution
 do
   ./scripts/check_"$part".sh --replay || exit 1
 done
 python3 tests/test_residues.py
 python3 tests/test_threshold.py
 python3 tests/check_profiles.py
+python3 tests/check_involution.py
+python3 tests/check_border.py --independent
+python3 profiles/involution.py --jobs 6
 python3 threshold/check.py --signs 70 --independent --jobs 2
 ```
+
+For the independent graph bound run `python3 profiles/edges.py` with Kissat and drat-trim on PATH. The shift-by-91 verifier uses the Lean bound of 26 and needs no SAT solver.
 
 The Lean scripts also run without `--replay` if the additional proof checkers are unavailable. The final command rebuilds the catalogues and can take many minutes. Add `--keep PATH` to keep the outputs in a new directory. Use `python3 residues/check.py --independent` for the previous threshold.
 
