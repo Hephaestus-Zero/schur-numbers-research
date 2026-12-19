@@ -236,17 +236,22 @@ occurs exactly twice, its earlier site x is a multiple of six at most 161.
 See [`terminal_step_dvd_and_bound`](../../lean/ClassicalSchur/SparseTerminalRuns.lean).
 
 **PROVEN (Lean), conditional on S(5) ≤ 160 and R₄(3) ≤ 60.** In this
-two-site case at least **16 pairs split**. The proof uses S(5) ≤ 160
-only to obtain 6 ∣ x. The [direct theorem and its corollary](../../lean/ClassicalSchur/SparseTerminalSixteen.lean)
-count signed neighbours at 0 and 6. They cover x = 6 and the other
-divisors of 546. See the [counting argument](../universal-obstruction/terminal-sixteen.md).
+two-site case at least **17 pairs split**. The [direct theorem](../../lean/ClassicalSchur/SparseTerminalSeventeen.lean)
+takes 6 ∣ x as a premise. Its corollary uses S(5) ≤ 160 only to obtain
+that divisibility. The [signed-neighbour argument](../universal-obstruction/terminal-seventeen.md)
+rules out equality in the [sixteen-split bound](../universal-obstruction/terminal-sixteen.md)
+and includes every possible x that divides 546. It needs no smaller
+Schur bounds.
 
-**PROVEN (pen-and-paper), conditional on S(5) ≤ 160, R₄(3) ≤ 60 and
-the Schur bounds through four colours.** A further internal argument
-gives **at least 17 splits** in this case. It uses separate run counts for x = 6
-and x ≥ 12. The earlier [prefix palette bound](../../lean/ClassicalSchur/SparseTerminalRuns.lean)
-requires x ∤ 546 and gives at least 15, 16 or 17 splits at x ≥ 6, 15
-or 46 respectively. The additional run counts are unpublished here.
+**PROVEN (Lean), conditional on the same two bounds.** With at most 16
+splits, [two different split labels](../../lean/ClassicalSchur/SparseTerminalSeventeen.lean)
+must have an endpoint of colour L below 546. At least one such endpoint
+lies in [1,161]. Cases with three or more occurrences of L, including
+546, remain open in general.
+
+**PROVEN (Lean), conditional on R₄(3) ≤ 60.** In the two-site case
+with x ∤ 546, the [prefix palette bound](../../lean/ClassicalSchur/SparseTerminalRuns.lean)
+gives at least 12 splits plus the number of distinct colours before x.
 
 ## Five-split coverage
 

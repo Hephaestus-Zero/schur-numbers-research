@@ -135,8 +135,10 @@ arXiv:1711.08076, a computer-assisted proof that is not formalized in
 Lean here.
 
 **PROVEN (Lean), conditional on S(5) ≤ 160 and R₄(3) ≤ 60.** If L
-occurs exactly twice, at least [16 pairs split](terminal-sixteen.md).
-The proof counts signed neighbours at vertices 0 and 6.
+occurs exactly twice, at least [17 pairs split](terminal-seventeen.md).
+The [sixteen-split bound](terminal-sixteen.md) counts signed neighbours
+at 0 and 6. Equality would force at least 60 independent neighbours at
+272. With at most 16 splits, two different split labels must carry L.
 
 **PROVEN (Lean), conditional on the residual graph exclusions.**
 [`ThreeSplit.four_le_of_residual_exclusions`](../../lean/ClassicalSchur/ThreeSplitResidual.lean)

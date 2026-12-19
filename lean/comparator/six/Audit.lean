@@ -20,6 +20,8 @@ run_cmd do
   for n in #[``unique_row, ``unique_first546_row, ``proper_first546,
       ``no_proper_long_word_of_row_exclusions, ``no_atMostThree, ``no_outside18,
       ``BlueprintS6.no_sevenPair_of_bounds, ``BlueprintS6.no_sevenPair,
+      ``SparseTerminal.seventeen_le_splits_of_six_dvd, ``SparseTerminal.seventeen_le_splits,
+      ``SparseTerminal.two_terminal_sites_of_le_sixteen,
       ``BlueprintS6.exists_schurColoring545, ``schurNumber_six_lower,
       ``schurNumber_le_iff_noProper_succ, ``noFive_iff_schurNumber_le,
       ``schurNumber_six_of_bounds,

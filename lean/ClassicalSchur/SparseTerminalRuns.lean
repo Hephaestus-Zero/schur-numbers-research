@@ -282,14 +282,15 @@ theorem sites_card_le_118 {c : ℕ → Fin 6} {x : ℕ} {d : Fin 6}
   omega
 
 /-- An upper step-pair site of colour `c (546-x)` reserves its folded split
-label. Such upper sites have distinct labels. -/
-theorem exists_reserved_splits {c : ℕ → Fin 6} {x : ℕ}
+label. Such sites have distinct labels and unreserved predecessors. -/
+theorem exists_reserved_splits_with_predecessors {c : ℕ → Fin 6} {x : ℕ}
     (hc : Proper 546 c) (hR : TriangleRamsey 4 60) (ht : TerminalTwice c x) :
     ∃ U : Finset ℤ,
       (sites c (c (546 - x))).card ≤ 59 + U.card ∧
       (∀ u ∈ U, (x : ℤ) < u ∧ u ∈ sites c (c (546 - x))) ∧
       (U.image (fun u ↦ rep 546 u.toNat)).card = U.card ∧
-      U.image (fun u ↦ rep 546 u.toNat) ⊆ (MixedPair546.mixedLabels c).toFinset := by
+      U.image (fun u ↦ rep 546 u.toNat) ⊆ (MixedPair546.mixedLabels c).toFinset ∧
+      (∀ u ∈ U, u - (x : ℤ) ∈ sites c (c (546 - x)) ∧ u - (x : ℤ) ∉ U) := by
   classical
   obtain ⟨I, P, h, hI⟩ := sites_stepCover hc hR ht (terminal_partner_ne hc ht)
   let U := P.image (· + (x : ℤ))
@@ -311,7 +312,7 @@ theorem exists_reserved_splits {c : ℕ → Fin 6} {x : ℕ}
     refine ⟨by omega, hhi, ?_⟩
     rw [hconv] at hyxc ⊢
     exact mixed_upper_of_pair hc (by omega) (by omega) hyc hyxc
-  refine ⟨U, by omega, fun u hu ↦ ⟨(hU u hu).1, (hU u hu).2.1⟩, ?_, ?_⟩
+  refine ⟨U, by omega, fun u hu ↦ ⟨(hU u hu).1, (hU u hu).2.1⟩, ?_, ?_, ?_⟩
   · apply Finset.card_image_of_injOn
     intro u hu v hv he
     have ⟨h₁, hcol₁⟩ := mem_sites.mp (hU u hu).2.1
@@ -336,6 +337,27 @@ theorem exists_reserved_splits {c : ℕ → Fin 6} {x : ℕ}
     apply List.mem_toFinset.mpr
     exact List.mem_filter.mpr
       ⟨List.mem_range'.mpr ⟨rep 546 u.toNat - 1, by omega, by omega⟩, decide_eq_true hrm⟩
+  · intro u hu
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hu
+    rw [add_sub_cancel_right]
+    refine ⟨?_, ?_⟩
+    · rw [h.cover]
+      exact Finset.mem_union_left _ (h.pairs_subset hy)
+    · intro hyU
+      obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hyU
+      exact h.independent z (h.pairs_subset hz) (h.pairs_subset hy)
+
+/-- The partner-colour population gives a lower bound on the number of
+distinct reserved labels. -/
+theorem exists_reserved_splits {c : ℕ → Fin 6} {x : ℕ}
+    (hc : Proper 546 c) (hR : TriangleRamsey 4 60) (ht : TerminalTwice c x) :
+    ∃ U : Finset ℤ,
+      (sites c (c (546 - x))).card ≤ 59 + U.card ∧
+      (∀ u ∈ U, (x : ℤ) < u ∧ u ∈ sites c (c (546 - x))) ∧
+      (U.image (fun u ↦ rep 546 u.toNat)).card = U.card ∧
+      U.image (fun u ↦ rep 546 u.toNat) ⊆ (MixedPair546.mixedLabels c).toFinset := by
+  obtain ⟨U, hcard, hsite, himage, hsub, _⟩ := exists_reserved_splits_with_predecessors hc hR ht
+  exact ⟨U, hcard, hsite, himage, hsub⟩
 
 open scoped BigOperators in
 /-- Of the 545 sites below the endpoint, exactly one has terminal colour. -/
@@ -518,7 +540,7 @@ private theorem sites_reflect_card {c : ℕ → Fin 6} {d : Fin 6} {t : ℕ}
     rw [hco]
     exact (he v.toNat (by omega) (by omega)).mp hcolor
 
-private theorem mem_split_of_mixed {c : ℕ → Fin 6} {t : ℕ}
+theorem mem_split_of_mixed {c : ℕ → Fin 6} {t : ℕ}
     (ht : 0 < t) (ht' : t < 546) (hm : Mixed 546 c t) :
     rep 546 t ∈ (MixedPair546.mixedLabels c).toFinset := by
   have hmid : t ≠ 273 := by

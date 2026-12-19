@@ -4,7 +4,8 @@
 Let w be a proper six-colouring of 1 through 546, including the
 restriction on doubled summands. Suppose L = w(546) occurs only at x
 and 546. Then at least 16 of the pairs (i, 546−i), for 1 ≤ i ≤ 272,
-have different colours.
+have different colours. The [seventeen-split proof](terminal-seventeen.md)
+rules out equality under the same assumptions.
 
 The [Lean proof](../../lean/ClassicalSchur/SparseTerminalSixteen.lean)
 uses S(5) ≤ 160 only to get 6 ∣ x. Indeed, L must appear among the

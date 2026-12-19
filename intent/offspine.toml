@@ -223,6 +223,20 @@ registered_at = "2026-12-18T09:43:11+00:00"
 updated_at = "2026-12-18T09:43:11+00:00"
 
 [[offspine]]
+symbol = "ClassicalSchur.SparseTerminal.seventeen_le_splits"
+category = "diagnostic"
+reason = "Bounds splits when the terminal colour occurs twice. It constrains several open rows without excluding an entire row."
+registered_at = "2026-12-19T03:02:30+00:00"
+updated_at = "2026-12-19T03:02:30+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.SparseTerminal.two_terminal_sites_of_le_sixteen"
+category = "diagnostic"
+reason = "For up to sixteen splits, two distinct labels must carry the terminal colour. Candidate supports still need an exclusion proof."
+registered_at = "2026-12-19T03:02:30+00:00"
+updated_at = "2026-12-19T03:02:30+00:00"
+
+[[offspine]]
 symbol = "ClassicalSchur.StepBall.walk_card_lower_bound"
 category = "diagnostic"
 reason = "Reviewed conditional component of universal obstruction"

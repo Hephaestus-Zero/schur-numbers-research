@@ -38,6 +38,8 @@ import ClassicalSchur.ExclusivePalette182
 import ClassicalSchur.DiagonalRows182
 import ClassicalSchur.SparseTerminalRuns
 import ClassicalSchur.SparseTerminalSixteen
+import ClassicalSchur.SparseTerminalSigned
+import ClassicalSchur.SparseTerminalSeventeen
 import ClassicalSchur.Swap42Certificate
 import ClassicalSchur.Retained78Witnesses
 import ClassicalSchur.Retained78Links
