@@ -52,17 +52,20 @@ jobs:
       - name: Install the pinned Lean toolchain
         working-directory: lean
         run: bash ../.github/scripts/install-lean.sh
-      - name: Build the obstruction audit
-        working-directory: lean
+      - name: Prepare the standard-library-only audit
         run: |
-          lake exe cache get
-          lake build --log-level=error ClassicalSchur.ObstructionClosure546AxiomAudit
-      - name: Check the axioms of the 546 obstruction-closure declarations
-        working-directory: lean
+          mkdir audit546
+          cp -R lean/lean-toolchain lean/ClassicalSchur audit546/
+          printf '%s\n' 'name = "Audit546"' '[[lean_lib]]' 'name = "ClassicalSchur"' > audit546/lakefile.toml
+      - name: Build the obstruction audit without Mathlib
+        working-directory: audit546
+        run: lake build --log-level=error ClassicalSchur.ObstructionClosure546AxiomAudit
+      - name: Check all 13 obstruction axiom reports
+        working-directory: audit546
         run: |
-          lake env lean ClassicalSchur/ObstructionClosure546AxiomAudit.lean > obstruction-closure-546-axioms.txt
-          cat obstruction-closure-546-axioms.txt
-          python3 check_obstruction_closure_axioms.py < obstruction-closure-546-axioms.txt
+          lake env lean ClassicalSchur/ObstructionClosure546AxiomAudit.lean > obstruction-546-axioms.txt
+          cat obstruction-546-axioms.txt
+          python3 ../lean/check_obstruction_axioms.py < obstruction-546-axioms.txt
 
   build:
     name: Build and print axioms
@@ -94,6 +97,12 @@ jobs:
         run: |
           lake build --log-level=error SchurProofLibrary
           lake env lean comparator/six/Audit.lean
+      - name: Check all 13 obstruction axiom reports in the full project
+        working-directory: lean
+        run: |
+          lake env lean ClassicalSchur/ObstructionClosure546AxiomAudit.lean > obstruction-546-axioms.txt
+          cat obstruction-546-axioms.txt
+          python3 check_obstruction_axioms.py < obstruction-546-axioms.txt
       - name: Check the eleven-site and seven-gap projection proofs
         working-directory: lean
         run: lake env lean ClassicalSchur/Projection182AxiomAudit.lean
@@ -128,30 +137,3 @@ jobs:
           lake env lean ClassicalSchur/Stronger545AxiomAudit.lean > stronger545-axioms.txt
           cat stronger545-axioms.txt
           grep -qxF "'ClassicalSchur.Stronger545.many_partitions' depends on axioms: [propext, Classical.choice, Quot.sound]" stronger545-axioms.txt
-
-  obstruction546:
-    name: Audit the four-split reduction at 546
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      LEAN_NUM_THREADS: "1"
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Prepare the standard-library-only audit
-        run: |
-          mkdir audit546
-          cp -R lean/lean-toolchain lean/ClassicalSchur audit546/
-          printf '%s\n' 'name = "Audit546"' '[[lean_lib]]' 'name = "ClassicalSchur"' > audit546/lakefile.toml
-      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
-        with:
-          lake-package-directory: audit546
-          build-args: ClassicalSchur.ObstructionClosure546AxiomAudit
-          use-github-cache: "false"
-      - name: Check all 13 axiom reports
-        working-directory: audit546
-        run: |
-          lake env lean ClassicalSchur/ObstructionClosure546AxiomAudit.lean > axioms.txt
-          cat axioms.txt
-          python3 ../lean/check_obstruction_axioms.py < axioms.txt

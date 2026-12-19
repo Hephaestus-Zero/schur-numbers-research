@@ -10,7 +10,8 @@ import SchurSixSpec
 
 The first target asks for S(6) = 545 with no hypotheses. The remaining targets
 check row coverage, both forms of the lower bound, the five-colour premise,
-and the implications from the six exclusions at Ramsey thresholds 62 and 60.
+the seven exclusions without a Ramsey assumption and the six exclusions
+at Ramsey thresholds 62 and 60.
 -/
 
 namespace SchurSixClaims
@@ -38,6 +39,12 @@ theorem schurNumber_six_lower : 545 ≤ schurNumber 6 := by
   sorry
 
 theorem noFive_iff_schurNumber_le : MixedPairCore.NoFive ↔ schurNumber 5 ≤ 160 := by
+  sorry
+
+theorem schurNumber_six_of_seven_rows (hfive : schurNumber 5 ≤ 160)
+    (hseven : ∀ {c : ℕ → Fin 6}, ObstructionClosure546.Proper c → BlueprintS6.LowEndpoints c →
+      ¬ ObstructionClosure546.InRow c (.listed .sevenPair))
+    (hrows : BlueprintS6.RemainingRows) : schurNumber 6 = 545 := by
   sorry
 
 theorem schurNumber_six_of_bounds (hfive : schurNumber 5 ≤ 160)

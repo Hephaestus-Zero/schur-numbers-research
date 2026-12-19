@@ -148,10 +148,17 @@ witness has unequal colours at its endpoints. All six colours in that
 witness still need distinct pairs. The finite check and counting
 argument are in [CoverLower545](../../lean/ClassicalSchur/CoverLower545.lean).
 
-**PROVEN.** In fact at least **eight** pairs are necessary. Suppose a
-test has at most seven. In any witness, three distinct selected indices
-must together cover at least two colours. Otherwise five other colours
-require five further indices, giving at least eight in total.
+**PROVEN (Lean).** Every finite universal test needs at least **eight**
+distinct complementary-pair representatives. The theorem
+[`eight_le_universal`](../../lean/ClassicalSchur/CoverEight545.lean#L738)
+accepts arbitrary finite sets of sites. It
+[folds a universal set into the interval 1 through 273](../../lean/ClassicalSchur/CoverLower545.lean#L95)
+without increasing its size. The midpoint counts once.
+
+Suppose a test has at most seven folded representatives. In any witness,
+three distinct selected indices must together cover at least two
+colours. Otherwise five other colours require five further indices,
+giving at least eight in total.
 
 This rule also excludes pairs of indices. If some required row has
 every possible third choice forbidden by the rule, the two indices

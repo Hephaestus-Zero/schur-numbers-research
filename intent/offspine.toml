@@ -333,3 +333,10 @@ category = "diagnostic"
 reason = "Audited conditional component toward universal obstruction"
 registered_at = "2026-12-18T09:03:06+00:00"
 updated_at = "2026-12-18T09:03:06+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.schurNumber_six_of_seven_rows"
+category = "diagnostic"
+reason = "Comparator checks the numerical five-colour bound and seven specialized exclusions without a Ramsey hypothesis."
+registered_at = "2026-12-19T05:35:26+00:00"
+updated_at = "2026-12-19T05:35:26+00:00"

@@ -10,13 +10,19 @@ in this repository.
 **CONJECTURED.** S(6) = 545 for ordinary Schur colourings, including
 doubled summands. The lower bound is checked. The upper bound is open.
 
-**EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160, R₅(3) ≤ 307
-and the finite reductions below.** A proper word through 546 would
-have **at least five splits**. An internal listed-support check leaves
-six supports, and a common-colour separation check excludes those six
-without an external four-colour Ramsey bound. The earlier replays of
-the last 85 four-split assignments retain their R₄(3) ≤ 60 premise.
-The computational exclusions still need certification.
+**EMPIRICALLY VERIFIED, conditional on S(5) ≤ 160 and the finite
+listed-support and common-colour separation checks, including their
+coverage.** A proper word through 546 would have **at least five splits**.
+The first check leaves six supports and the second excludes those six.
+This route uses no external Ramsey bound. The earlier replays of the
+last 85 four-split assignments retain their R₄(3) ≤ 60 premise. The
+computational exclusions still need certification.
+
+**PROVEN (Lean), conditional on S(5) ≤ 160 and exclusion of all five
+listed groups under the forced low-endpoint restriction.**
+[`five_le_mixedLabels_of_listed`](../../lean/ClassicalSchur/SixClosure.lean)
+gives the five-split minimum from these hypotheses. The finite checks
+above would have to supply the listed exclusions.
 
 **EMPIRICALLY VERIFIED, conditional on S(5) ≤ 161 and the shared
 mathematical deductions and graph checks.** The [five-split calculation](../five-splits-546/README.md),
@@ -26,11 +32,12 @@ coverage and alternate graph replays have passed; a complete independent
 audit of the shared deductions and mark data remains open. The case of
 six or more splits remains open.
 
-**PROVEN (Lean), conditional on S(5) ≤ 161 and two graph certificates.**
-[`six_le_mixedLabels_of_graph_certificates`](../../lean/ClassicalSchur/Threshold162Closure.lean)
-reduces the six-split minimum to `NoFive162`, `Old161GraphCertificate`
-and `New162GraphCertificate`. The [Lean status](../five-split-strengthening/lean-status.md)
-lists what the graph replays still have to supply.
+**PROVEN (Lean), conditional on S(5) ≤ 161, `Old161GraphCertificate`
+and `New162GraphCertificate`.**
+[`six_le_mixedLabels_of_schurNumber`](../../lean/ClassicalSchur/Threshold162Closure.lean#L168)
+gives at least six splits in a proper word through 546.
+The [Lean status](../five-split-strengthening/lean-status.md) lists what
+the two graph replays still have to supply.
 
 Some results below still rely on internal Lean files or computational
 records. The [public Lean blueprint](../../lean/ClassicalSchur/BlueprintS6.lean)
@@ -50,14 +57,21 @@ challenge](../../lean/comparator/six/SchurSixChallenge.lean) states both
 the implication and the unconditional equality. The implication,
 unique-row and lower-bound proofs are complete. The equality is open.
 
+**PROVEN (Lean), conditional on S(5) ≤ 160 and seven row exclusions.**
+[`schurNumber_six_of_seven_rows`](../../lean/ClassicalSchur/SixClosure.lean)
+uses no Ramsey premise. It takes the five listed exclusions with the
+low endpoints forced, plus the exactly-five and six-to-272 exclusions
+with 182 among the splits. The extra exclusion relative to the blueprint
+is `sevenPair`.
+
 **PROVEN (Lean), conditional on S(5) ≤ 160, R₄(3) ≤ 62 and the six
 specialized row exclusions.** Once those exclusions are supplied,
 [`schurNumber_six_of_rows`](../../lean/ClassicalSchur/SixClosure.lean)
-uses 62 to derive R₅(3) ≤ 307 and handle the `sevenPair` group.
-The internal proof of that group is public here as
+uses 62 only to handle the `sevenPair` group via
 [`no_sevenPair_of_bounds`](../../lean/ClassicalSchur/SixClosure.lean).
 Its only bound inputs are `NoFive` and `TriangleRamsey 4 62`.
-The blueprint still invokes 60 in the three open rows `sevenLast`,
+The blueprint derives R₅(3) ≤ 307 for the open rows and still invokes
+60 in the three open rows `sevenLast`,
 `signature905` and `otherSignatures`. [Comparator](../../lean/comparator/six/README.md)
 also checks `schurNumber_six_of_bounds` with S(5) ≤ 160 directly.
 
@@ -120,8 +134,9 @@ five listed four-split groups or have at least five splits. With exactly
 four splits, [`four_pair_low_endpoint18_of_noFive`](../../lean/ClassicalSchur/Reflection546Force.lean)
 also forces the three low endpoints other than 182 to have colour L.
 
-An internal Lean proof also excludes the pair of four-split supports
-listed below. The remaining rows still require exclusion.
+**PROVEN (Lean), conditional on S(5) ≤ 160 and R₄(3) ≤ 62.** The two
+supports in `sevenPair` are [excluded](../../lean/ClassicalSchur/SevenFullExclusions.lean).
+The remaining six rows still require exclusion.
 
 | Branch | Status and dependencies | What remains |
 |---|---|---|
@@ -152,8 +167,15 @@ split pair. [`endpoint_colour_is_mixed`](../../lean/ClassicalSchur/Reflection546
 
 **PROVEN (Lean), conditional on w(182) ≠ L and w(364) ≠ L.**
 At least [16 of the labels 1,…,90 are deficient](../../lean/ClassicalSchur/DestinationProjection182.lean).
-The [rainbow column count plus the split count](../../lean/ClassicalSchur/RainbowColumns182.lean)
-is at least 17.
+The rainbow column count plus the split count is [at least 17](../../lean/ClassicalSchur/RainbowColumns182.lean#L75) and
+[at least 18 if label 91 splits](../../lean/ClassicalSchur/RainbowColumns182.lean#L92).
+
+**PROVEN (Lean), conditional on the listed support and the low-endpoint
+condition.** For a proper word with support (26,156,182,208),
+(52,130,182,234) or (78,104,182,260), suppose each split label other than
+182 has colour L at its smaller endpoint.
+[`one_column_restriction`](../../lean/ClassicalSchur/RainbowColumns182.lean#L140)
+gives w(182) ≠ L, w(364) ≠ L and at least 15 rainbow columns.
 
 **EMPIRICALLY VERIFIED, conditional on the same branch and the internal
 intersection certificates.** The [projection calculation](../universal-obstruction/projection-182.md)
@@ -384,7 +406,8 @@ added to the exclusions in the split table. See also the related
   tracks work to discharge this dependence. The older matched-neighbourhood
   route retains three supports with just 62; the later internal
   listed-support and common-colour checks give the five-split minimum
-  above without an external R₄ input, conditional on their finite checks.
+  above without an external Ramsey input, conditional on S(5) ≤ 160 and
+  their finite checks.
 
 The coverage check concerns the branch definitions and support lists.
 The four-split table check compares the matrix with the merged replay

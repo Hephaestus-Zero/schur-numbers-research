@@ -48,12 +48,12 @@ padded ordered support and the new boundary hit when a 161-site test fails.
 
 **PROVEN, conditional on S(5) ≤ 161, `Old161GraphCertificate`, and
 `New162GraphCertificate`.**
-`Threshold162.six_le_mixedLabels_of_graph_certificates` derives six mixed
-pairs from `NoFive162` and the two explicitly stated graph-certificate
-premises `Old161GraphCertificate` and `New162GraphCertificate`. Those premises
-remain open: exhaustive exact-type coverage, reduction to the 504 partitions,
-and checked graph exclusions are needed, as is the original 161-site graph
-calculation. The theorem therefore does not close the six-split conclusion.
+[`Threshold162.six_le_mixedLabels_of_schurNumber`](../../lean/ClassicalSchur/Threshold162Closure.lean#L168)
+derives at least six mixed pairs in a proper word through 546 from the
+numerical Schur bound and both graph certificates. The graph certificate
+premises remain open. The remaining work includes exhaustive exact-type
+coverage, reduction to the 504 partitions, and checked exclusions for both
+the original 161-site calculation and its 162-site extension.
 
 The named module builds and axiom checks use Lean's `propext`,
 `Classical.choice`, and `Quot.sound` only, where axioms are needed; no new

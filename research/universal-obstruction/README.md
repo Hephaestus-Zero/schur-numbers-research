@@ -145,11 +145,12 @@ at 0 and 6. Equality would force at least 60 independent neighbours at
 also gives at least four splits without the five-colour bound.
 The required graph certificates remain open.
 
-**PROVEN (Lean), conditional on S(5) ≤ 161 and two graph certificates.**
-[`Threshold162.six_le_mixedLabels_of_graph_certificates`](../../lean/ClassicalSchur/Threshold162Closure.lean)
-gives at least six splits. The [certificate description](../five-split-strengthening/lean-status.md)
-distinguishes the proved reduction from the missing proofs of
-`Old161GraphCertificate` and `New162GraphCertificate`.
+**PROVEN (Lean), conditional on S(5) ≤ 161, `Old161GraphCertificate`
+and `New162GraphCertificate`.**
+[`Threshold162.six_le_mixedLabels_of_schurNumber`](../../lean/ClassicalSchur/Threshold162Closure.lean#L168)
+gives at least six splits in every proper word through 546. The
+[certificate description](../five-split-strengthening/lean-status.md)
+lists the remaining work for both graph certificates.
 
 The following local lemma describes how a monochromatic modular triangle
 forces split occurrences. It is independent of the five-colour bound.
@@ -185,7 +186,8 @@ labels among 1,…,90 are deficient, even after omitting 91. The proof of
 [`Translated182.sixteen_le_deficient`](../../lean/ClassicalSchur/DestinationProjection182.lean)
 uses no external bound. Call a column *rainbow* if its three sites are
 matched and have three different colours. For columns 1,…,90 the
-[number of rainbow columns plus the number of splits is at least 17](../../lean/ClassicalSchur/RainbowColumns182.lean).
+number of rainbow columns plus the number of splits is [at least 17](../../lean/ClassicalSchur/RainbowColumns182.lean#L75) and
+[at least 18 when label 91 splits](../../lean/ClassicalSchur/RainbowColumns182.lean#L92).
 
 The [projection notes](projection-182.md) separate this result from
 the finite checks for both choices of the special colours, including

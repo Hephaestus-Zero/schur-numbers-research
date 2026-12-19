@@ -28,9 +28,19 @@ distinct residues require at least four colours.
 ## Both special colours differ from L
 
 **PROVEN (Lean).** In this branch [H ≥ 16](../../lean/ClassicalSchur/DestinationProjection182.lean).
-The [number of fully matched, three-colour columns plus the split count
-is at least 17](../../lean/ClassicalSchur/RainbowColumns182.lean).
-Neither bound uses an external Ramsey input.
+The number of fully matched, three-colour columns plus the split count
+is [at least 17](../../lean/ClassicalSchur/RainbowColumns182.lean#L75) and
+[at least 18 when label 91 splits](../../lean/ClassicalSchur/RainbowColumns182.lean#L92).
+The bounds follow from properness through 546 and the two inequalities
+defining this branch.
+
+**PROVEN (Lean), conditional on the listed support and the low-endpoint
+condition.** For a proper word with support (26,156,182,208),
+(52,130,182,234) or (78,104,182,260), suppose each split label other than
+182 has colour L at its smaller endpoint.
+[`one_column_restriction`](../../lean/ClassicalSchur/RainbowColumns182.lean#L140)
+then gives both w(182) ≠ L and w(364) ≠ L, as well as at least 15 fully
+matched, three-colour columns.
 
 **EMPIRICALLY VERIFIED, conditional on the internal intersection, integer
 feasibility and placement checks.** The two-shift and quadratic counts

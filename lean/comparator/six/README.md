@@ -29,10 +29,17 @@ this implication to the eight named inputs in the blueprint.
 The other three rows are handled in the proof. The [closure matrix](../../../research/obstruction-closure-matrix/README.md)
 distinguishes formalized implications from empirical exclusions.
 
+**PROVEN (Lean), conditional on S(5) ≤ 160 and seven row exclusions.**
+[`schurNumber_six_of_seven_rows`](../../ClassicalSchur/SixClosure.lean)
+takes the six exclusions above and one for `sevenPair`, with the same
+forced low endpoints as the other listed groups. The five-colour bound
+alone rules out at most three splits and four splits outside the 18
+listed supports. This implication has no Ramsey hypothesis.
+
 **PROVEN (Lean), conditional on S(5) ≤ 160, R₄(3) ≤ 62 and the same
 six specialized exclusions.** [`schurNumber_six_of_rows`](../../ClassicalSchur/SixClosure.lean)
-uses the weaker Ramsey bound to derive R₅(3) ≤ 307 and exclude
-`sevenPair`. The blueprint still uses R₄(3) ≤ 60 when it supplies
+uses the Ramsey bound at 62 to exclude `sevenPair`. The blueprint still
+derives R₅(3) ≤ 307 for the open row arguments and uses R₄(3) ≤ 60 for
 `sevenLast`, `signature905` and `otherSignatures`.
 
 ## Running the checks
@@ -47,10 +54,11 @@ lake comparator --config comparator/six/closure.json
 lake comparator --config comparator/six/config.json
 ```
 
-* [`closure.json`](closure.json) requires seven successes. It checks
+* [`closure.json`](closure.json) requires eight successes. It checks
   the unique row for every word through 546, the proper 545-colouring,
-  545 ≤ S(6), the five-colour premise in both directions, and three
-  conditional equalities. At the Ramsey threshold 62 it checks
+  545 ≤ S(6), the five-colour premise in both directions, and four
+  conditional equalities. It checks the seven-exclusion theorem without
+  a Ramsey premise. At the Ramsey threshold 62 it checks
   both `NoFive` and S(5) ≤ 160 as inputs. At 60 it checks the
   blueprint implication. The solution compares the independently
   declared rows with the rows in the public proof.

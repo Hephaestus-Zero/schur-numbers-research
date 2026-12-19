@@ -19,6 +19,9 @@ run_cmd do
     ``BlueprintS6.no_exactlyFive, ``BlueprintS6.no_sixTo272]
   for n in #[``unique_row, ``unique_first546_row, ``proper_first546,
       ``no_proper_long_word_of_row_exclusions, ``no_atMostThree, ``no_outside18,
+      ``no_outside18_of_noFive, ``remaining_rows_of_noFive,
+      ``BlueprintS6.five_le_mixedLabels_of_listed,
+      ``BlueprintS6.no_proper546_of_seven_rows, ``schurNumber_six_of_seven_rows,
       ``BlueprintS6.no_sevenPair_of_bounds, ``BlueprintS6.no_sevenPair,
       ``SparseTerminal.seventeen_le_splits_of_six_dvd, ``SparseTerminal.seventeen_le_splits,
       ``SparseTerminal.two_terminal_sites_of_le_sixteen,
@@ -31,6 +34,7 @@ run_cmd do
       ``SchurSixClaims.BlueprintS6.exists_schurColoring545,
       ``SchurSixClaims.schurNumber_six_lower,
       ``SchurSixClaims.noFive_iff_schurNumber_le,
+      ``SchurSixClaims.schurNumber_six_of_seven_rows,
       ``SchurSixClaims.schurNumber_six_of_bounds,
       ``SchurSixClaims.schurNumber_six_of_rows,
       ``SchurSixClaims.schurNumber_six_of_obligations] do
