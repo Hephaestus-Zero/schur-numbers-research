@@ -81,10 +81,10 @@ jobs:
         run: |
           lake exe cache get
           lake build --log-level=error
-      - name: Audit the S(6) dependencies and name every open input
+      - name: Audit every proof module and name the open S(6) inputs
         working-directory: lean
         run: |
-          lake build --log-level=error SchurSixSolution
+          lake build --log-level=error SchurProofLibrary
           lake env lean comparator/six/Audit.lean
       - name: Check the eleven-site and seven-gap projection proofs
         working-directory: lean

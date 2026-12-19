@@ -69,13 +69,23 @@ Manual dispatch defaults to `require_closed`, which also fails on the
 open outcome.
 
 The separate [Lean workflow](../../../.github/workflows/lean.yml) builds
-the solution and runs [`Audit.lean`](Audit.lean) in its own checkout.
-The audit checks axiom dependencies and lists reachable placeholders.
-A new placeholder outside the eight named inputs fails the audit.
+[the proof library](../../SchurProofLibrary.lean) and runs
+[`Audit.lean`](Audit.lean) in its own checkout. The audit checks the
+axioms of every declaration in each proof module, including private
+lemmas and generated declarations. It also checks the import list against
+the Lean sources in the Git checkout, including new files that Git
+doesn't ignore. When adding a standalone proof, include it in the
+library's imports. Both challenges stay outside the proof library.
+
+Only the eight inputs above may contain placeholders. Only those inputs,
+`remainingRows`, `no_proper546` and the two unconditional equality
+declarations may depend on an open proof. The audit lists the open inputs
+reachable from each final theorem, so the list can shrink as proofs land.
+
 To run the audit and report tests, use these commands from `lean/`.
 
 ```sh
-lake build SchurSixSolution
+lake build SchurProofLibrary
 lake env lean comparator/six/Audit.lean
 uv run --no-project python -B -m unittest discover -s comparator/six -v
 ```
