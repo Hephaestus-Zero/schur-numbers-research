@@ -519,10 +519,9 @@ theorem card_forced_add_matchingNumber_le (hA : SumFree (A : Set ℕ)) {D : Fins
   have h3 := card_le_card hF
   omega
 
-/-- Interval absorption, equation (1) of the note: the least number of
-deletions from `A` that make `(A \ D) ∪ [L, U]` sumfree is `|F| + ν(G)`. -/
-theorem absorptionCost_eq (hA : SumFree (A : Set ℕ)) (hAL : ∀ a ∈ A, a < L) (hLU : L ≤ U)
-    (hU : U < 2 * L) :
+/-- Equation (1) when the interval `[L, U]` is nonempty. -/
+private theorem absorptionCost_eq_of_le (hA : SumFree (A : Set ℕ)) (hAL : ∀ a ∈ A, a < L)
+    (hLU : L ≤ U) (hU : U < 2 * L) :
     absorptionCost A L U =
       (absorptionForced A L U).card + matchingNumber (absorptionGraph A L U) := by
   obtain ⟨C, hCsub, hC, hCcard⟩ := exists_isVertexCover_card_eq_matchingNumber (A := A) hLU
@@ -538,6 +537,36 @@ theorem absorptionCost_eq (hA : SumFree (A : Set ℕ)) (hAL : ∀ a ∈ A, a < L
     · rintro _ ⟨D, -, hD, rfl⟩
       exact card_forced_add_matchingNumber_le hA hD
 
+
+/-- Interval absorption, equation (1) of the note: the least number of
+deletions from `A` that make `(A \ D) ∪ [L, U]` sumfree is `|F| + ν(G)`.
+When `U < L` both sides are `0`. -/
+theorem absorptionCost_eq (hA : SumFree (A : Set ℕ)) (hAL : ∀ a ∈ A, a < L)
+    (hU : U < 2 * L) :
+    absorptionCost A L U =
+      (absorptionForced A L U).card + matchingNumber (absorptionGraph A L U) := by
+  by_cases hLU : L ≤ U
+  · exact absorptionCost_eq_of_le hA hAL hLU hU
+  have hc : absorptionCost A L U = 0 := by
+    apply Nat.eq_zero_of_le_zero
+    apply Nat.sInf_le
+    refine ⟨∅, Finset.empty_subset _, ?_, rfl⟩
+    rw [Finset.sdiff_empty, Set.Icc_eq_empty hLU, Set.union_empty]
+    exact hA
+  have hf : absorptionForced A L U = ∅ := by
+    apply Finset.filter_eq_empty_iff.mpr
+    intro a ha h
+    have := pos_of_mem_of_sumFree hA (Finset.mem_coe.mpr ha)
+    omega
+  have hm : matchingNumber (absorptionGraph A L U) = 0 := by
+    apply Nat.eq_zero_of_le_zero
+    have h := matchingNumber_le_card_of_isVertexCover (G := absorptionGraph A L U)
+      (C := ∅) (by
+        intro a b hab
+        exact absurd (le_trans hab.2.2.2.1 hab.2.2.2.2) hLU)
+    simpa using h
+  rw [hc, hf, hm, Finset.card_empty]
+
 /-- Attainment in (1): there is a vertex cover `C ⊆ A \ F` of the residual
 graph with `|C| = ν(G)`, and deleting `F ∪ C` attains the least number of
 deletions. -/
@@ -549,7 +578,7 @@ theorem exists_absorption_optimal (hA : SumFree (A : Set ℕ)) (hAL : ∀ a ∈ 
       (absorptionForced A L U ∪ C).card = absorptionCost A L U := by
   obtain ⟨C, hCsub, hC, hCcard⟩ := exists_isVertexCover_card_eq_matchingNumber (A := A) hLU
   refine ⟨C, hCsub, hC, hCcard, sumFree_forced_union_cover hA hAL hU hC, ?_⟩
-  rw [absorptionCost_eq hA hAL hLU hU, card_union_of_disjoint
+  rw [absorptionCost_eq hA hAL hU, card_union_of_disjoint
     (Disjoint.mono_right hCsub disjoint_sdiff), hCcard]
 
 /-- The lower bound also holds when other points join the colour class of
@@ -780,7 +809,7 @@ private theorem sumFree_example_base : SumFree (({5, 8, 9, 12} : Finset ℕ) : S
 /-- The least number of deletions in the example of §1.3 is `2`
 (`|F| + ν(G) = 1 + 1`). -/
 theorem absorptionCost_example : absorptionCost {5, 8, 9, 12} 13 16 = 2 := by
-  rw [absorptionCost_eq sumFree_example_base (by decide) (by norm_num) (by norm_num),
+  rw [absorptionCost_eq sumFree_example_base (by decide) (by norm_num),
     absorptionForced_example, matchingNumber_example]
   rfl
 

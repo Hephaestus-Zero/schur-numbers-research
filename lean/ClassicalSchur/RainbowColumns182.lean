@@ -86,6 +86,31 @@ theorem seventeen_le_rainbow_add_splits (hw : MixedPairCore.Proper 546 w)
   have := card_erase_add_one hz
   omega
 
+open scoped Classical in
+/-- If `91` is also split, its folded label is a nonzero projected split
+other than `0`, which raises the bound to `18`. -/
+theorem eighteen_le_rainbow_add_splits_of_91 (hw : MixedPairCore.Proper 546 w)
+    (ha : w 182 ≠ w 546) (hb : w 364 ≠ w 546) (h91 : 91 ∈ mixedLabels w) :
+    18 ≤ (rainbowLabels w).card + (mixedLabels w).length := by
+  have hm : 182 ∈ mixedLabels w := mem_mixedLabels.mpr ⟨by decide, by decide,
+    fun e => hw 182 182 (by decide) (by decide) (by decide) ⟨rfl, e⟩⟩
+  set I := (mixedLabels w).toFinset.image foldLabel with hI
+  have h0 : 0 ∈ I := mem_image.mpr ⟨182, List.mem_toFinset.mpr hm, rfl⟩
+  have h91' : 91 ∈ I.erase 0 :=
+    mem_erase.mpr ⟨by decide, mem_image.mpr ⟨91, List.mem_toFinset.mpr h91, rfl⟩⟩
+  have hsub : (Icc 1 90).filter (DeficientLabel w) ⊆ rainbowLabels w ∪ ((I.erase 0).erase 91) := by
+    intro d hd
+    obtain ⟨hd', hdef'⟩ := mem_filter.mp hd
+    by_cases hp : d ∈ projectedSplits (mixedLabels w)
+    · exact mem_union_right _ (mem_erase.mpr ⟨by have := (mem_Icc.mp hd').2; omega, hp⟩)
+    · exact mem_union_left _ (rainbow_of_deficient hd' hdef' hp)
+  have h16 := (sixteen_le_deficient hw ha hb).trans ((card_le_card hsub).trans (card_union_le _ _))
+  have e1 := card_erase_add_one h0
+  have e2 := card_erase_add_one h91'
+  have hi : I.card ≤ (mixedLabels w).length :=
+    card_image_le.trans (List.toFinset_card_le _)
+  omega
+
 theorem sixteen_le_rainbow_add_splits (hw : MixedPairCore.Proper 546 w)
     (ha : w 182 ≠ w 546) (hb : w 364 ≠ w 546) :
     16 ≤ (rainbowLabels w).card + (mixedLabels w).length :=
@@ -115,7 +140,7 @@ force both central colours to avoid the terminal colour. -/
 theorem one_column_restriction (hw : Proper w)
     (hrow : mixedLabels w ∈ [[26,156,182,208], [52,130,182,234], [78,104,182,260]])
     (hlow : ∀ x ∈ mixedLabels w, x ≠ 182 → w x = w 546) :
-    15 ≤ (rainbowLabels w).card := by
+    w 182 ≠ w 546 ∧ w 364 ≠ w 546 ∧ 15 ≤ (rainbowLabels w).card := by
   have hcheck : ∀ l ∈ [[26,156,182,208], [52,130,182,234], [78,104,182,260]],
       (projectedSplits l).card ≤ 1 ∧
       ∃ d ∈ l, 0 < d ∧ d < 182 ∧ 182 - d ∈ l ∧ d + 182 ∈ l := by decide
@@ -131,6 +156,6 @@ theorem one_column_restriction (hw : Proper w)
     rw [show 182 - d + (d + 182) = 364 by omega]
     exact ⟨hy.trans hz.symm, hz.trans e.symm⟩
   have := sixteen_le_rainbow_add_projected hw ha hb
-  omega
+  exact ⟨ha, hb, by omega⟩
 
 end ClassicalSchur.Translated182

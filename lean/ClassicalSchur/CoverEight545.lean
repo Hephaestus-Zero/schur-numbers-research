@@ -721,16 +721,22 @@ private theorem no_cut {S : Finset ℕ} (hs : S.card ≤ 7) (h : Hits S)
     · exact ih hx hz ht
     · exact ih hy hz ht
 
-theorem eight_le_universal {S : Finset ℕ} (hr : ∀ x ∈ S, 1 ≤ x ∧ x ≤ 273)
-    (hu : Universal S) : 8 ≤ S.card := by
+/-- Every set that meets each constraint row has at least eight elements. -/
+theorem eight_le_hits {S : Finset ℕ}
+    (hh : ∀ r ∈ constraints, S ∩ r.toFinset ≠ ∅) : 8 ≤ S.card := by
   have h : Hits S := by
     intro r hm
-    obtain ⟨x, hx⟩ := Finset.ne_empty_iff_nonempty.mp (hits_constraints S hr hu r hm)
+    obtain ⟨x, hx⟩ := Finset.ne_empty_iff_nonempty.mp (hh r hm)
     exact ⟨x, (Finset.mem_inter.mp hx).1, List.mem_toFinset.mp (Finset.mem_inter.mp hx).2⟩
   by_contra! hs
   obtain ⟨x, hx, hxr⟩ := row_hit h 48
   obtain ⟨y, hy, hyr⟩ := row_hit h (hint 0 x - 1)
   exact no_cut (by omega) h hx hy
     (List.all_eq_true.mp (List.all_eq_true.mp replay x hxr) y hyr)
+
+/-- Every universal set has at least eight sites. -/
+theorem eight_le_universal {S : Finset ℕ} (hu : Universal S) : 8 ≤ S.card :=
+  (eight_le_hits (hits_constraints _ (foldedSites_range S) (universal_fold hu))).trans
+    (foldedSites_card_le S)
 
 end ClassicalSchur.CoverEight545

@@ -12,8 +12,8 @@ monochromatic triangle has fewer than `N` vertices, assuming the stated
 triangle Ramsey bound. Vertices may have any nonempty type equipped with an
 embedding into the natural numbers. -/
 theorem finite_card_lt_of_triangle_free {α : Type*} [DecidableEq α] [Nonempty α]
-    {k N : ℕ} (hR : TriangleRamsey k N) (encode : α ↪ ℕ)
-    (V : Finset α) (K : Finset (Fin 6)) (edge : α → α → Fin 6)
+    {k N m : ℕ} (hR : TriangleRamsey k N) (encode : α ↪ ℕ)
+    (V : Finset α) (K : Finset (Fin m)) (edge : α → α → Fin m)
     (hK : K.card ≤ k)
     (hcolour : ∀ x ∈ V, ∀ y ∈ V, x ≠ y → edge x y ∈ K)
     (hfree : ∀ x ∈ V, ∀ y ∈ V, ∀ z ∈ V,
@@ -50,6 +50,30 @@ theorem finite_card_lt_of_triangle_free {α : Type*} [DecidableEq α] [Nonempty 
     (by intro e; subst z; exact (lt_irrefl _) (lt_trans hab hbc))
     ⟨Fin.ext habc, Fin.ext hac⟩
 
+/-- Excluding two distinct colours from every edge of a `(k + 2)`-colouring
+leaves `k` colours, so a triangle-free vertex set has fewer than `N`
+vertices under `R_k(3) ≤ N`. -/
+theorem finite_card_lt_of_two_avoided {α : Type*} [DecidableEq α] [Nonempty α] {k N : ℕ}
+    (hR : TriangleRamsey k N) (encode : α ↪ ℕ) (V : Finset α)
+    (edge : α → α → Fin (k + 2)) (a b : Fin (k + 2)) (hab : a ≠ b)
+    (ha : ∀ x ∈ V, ∀ y ∈ V, x ≠ y → edge x y ≠ a)
+    (hb : ∀ x ∈ V, ∀ y ∈ V, x ≠ y → edge x y ≠ b)
+    (hfree : ∀ x ∈ V, ∀ y ∈ V, ∀ z ∈ V,
+      x ≠ y → y ≠ z → x ≠ z →
+      ¬ (edge x y = edge y z ∧ edge x y = edge x z)) :
+    V.card < N := by
+  classical
+  let K : Finset (Fin (k + 2)) := (Finset.univ.erase a).erase b
+  have hK : K.card ≤ k := by
+    have hbmem : b ∈ (Finset.univ : Finset (Fin (k + 2))).erase a := by simp [Ne.symm hab]
+    dsimp [K]
+    rw [Finset.card_erase_of_mem hbmem, Finset.card_erase_of_mem (Finset.mem_univ a)]
+    simp
+  exact finite_card_lt_of_triangle_free hR encode V K edge hK (by
+    intro x hx y hy hxy
+    simp only [K, Finset.mem_erase, Finset.mem_univ, and_true]
+    exact ⟨hb x hx y hy hxy, ha x hx y hy hxy⟩) hfree
+
 /-- In a six-colour setting, excluding two distinct colours from every
 edge leaves four colours. The conclusion uses the explicitly supplied
 four-colour Ramsey bound. -/
@@ -62,18 +86,7 @@ theorem finite_card_le_61_of_two_avoided {α : Type*} [DecidableEq α] [Nonempty
       x ≠ y → y ≠ z → x ≠ z →
       ¬ (edge x y = edge y z ∧ edge x y = edge x z)) :
     V.card ≤ 61 := by
-  classical
-  let K : Finset (Fin 6) := (Finset.univ.erase a).erase b
-  have hK : K.card ≤ 4 := by
-    dsimp [K]
-    have hbmem : b ∈ (Finset.univ : Finset (Fin 6)).erase a := by
-      simp [Ne.symm hab]
-    rw [Finset.card_erase_of_mem hbmem, Finset.card_erase_of_mem (Finset.mem_univ a)]
-    decide
-  have hcard := finite_card_lt_of_triangle_free hR encode V K edge hK (by
-    intro x hx y hy hxy
-    simp only [K, Finset.mem_erase, Finset.mem_univ, and_true]
-    exact ⟨hb x hx y hy hxy, ha x hx y hy hxy⟩) hfree
+  have := finite_card_lt_of_two_avoided (k := 4) hR encode V edge a b hab ha hb hfree
   omega
 
 end ClassicalSchur

@@ -251,10 +251,11 @@ private theorem exists_ordered_triangle {V : Finset ℕ} (c : ℕ → ℕ → �
 
 /-- Parity refinement of one pigeonhole step: if `R_k(3) ≤ N`, and
 `M = (k + 1)(N − 1) + 1` and `N − 1` are odd, then `R_{k+1}(3) ≤ M`. -/
-theorem triangleRamsey_succ_of_odd {k N : ℕ} (hR : TriangleRamsey k N) (hN : 2 ≤ N)
+theorem triangleRamsey_succ_of_odd {k N : ℕ} (hR : TriangleRamsey k N)
     (hM : Odd ((k + 1) * (N - 1) + 1)) (hN' : Odd (N - 1)) :
     TriangleRamsey (k + 1) ((k + 1) * (N - 1) + 1) := by
   classical
+  have hN : 2 ≤ N := by obtain ⟨r, hr⟩ := hN'; omega
   intro V K c hK hV hc
   rcases Nat.lt_or_ge ((k + 1) * (N - 1) + 1) V.card with hgt | hle
   · exact triangleRamsey_succ hR V K c hK (by omega) hc
@@ -369,11 +370,19 @@ theorem schur_six_bounds_of_four_sixtyOne (h : TriangleRamsey 4 61) :
     ¬ CoveredBySumFree (Set.Icc 1 1802) 6 := by
   have h5 : TriangleRamsey 5 302 := triangleRamsey_succ h
   have h6 : TriangleRamsey 6 1807 :=
-    triangleRamsey_succ_of_odd h5 (by norm_num) ⟨903, by norm_num⟩ ⟨150, by norm_num⟩
+    triangleRamsey_succ_of_odd h5 ⟨903, by norm_num⟩ ⟨150, by norm_num⟩
   have h6' : TriangleRamsey 6 1808 := triangleRamsey_succ h5
   exact ⟨h6, not_coveredBySumFree_Icc_sub_one_of_triangleRamsey h6, h6',
     not_coveredBySumFree_Icc_sub_one_of_triangleRamsey h6',
     not_coveredBySumFree_Icc_six_of_triangleRamsey_four_sixtyOne h⟩
+
+/-- `R_4(3) ≤ 60` implies `R_6(3) ≤ 1778`, so `S(6) ≤ 1776`. Neither parity
+step applies: `5 · 59 + 1 = 296` is even, and so is `297 − 1`. The centred
+bound gives only `[1, 1778]`. -/
+theorem schur_six_bounds_of_four_sixty (h : TriangleRamsey 4 60) :
+    TriangleRamsey 6 1778 ∧ ¬ CoveredBySumFree (Set.Icc 1 1777) 6 := by
+  have h6 : TriangleRamsey 6 1778 := triangleRamsey_succ (triangleRamsey_succ h)
+  exact ⟨h6, not_coveredBySumFree_Icc_sub_one_of_triangleRamsey h6⟩
 
 end ParityRoute
 
@@ -386,7 +395,7 @@ section Examples
 example : TriangleRamsey 2 7 :=
   triangleRamsey_succ_of_odd (k := 1) (N := 4)
     (fun V K c hK hV hc => triangleRamsey_ramseyBound 1 V K c hK (by simp [ramseyBound]; omega) hc)
-    (by norm_num) ⟨3, by norm_num⟩ ⟨1, by norm_num⟩
+    ⟨3, by norm_num⟩ ⟨1, by norm_num⟩
 
 /-- The classical route with `R_2(3) ≤ 6`: `[1, 5]` is not covered by two
 sumfree sets. -/

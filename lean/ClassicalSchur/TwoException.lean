@@ -186,4 +186,87 @@ theorem no_two {c : ZMod 546 → Fin 5} {d : Vertex}
   rw [card_union_of_disjoint (neighbours_disjoint hij), hci, hcj] at hcount
   omega
 
+/-- `no_two` for every difference other than `273`. The cases `0` and `±182`
+reduce to `d = 1`, and a difference above `273` to its negative. -/
+theorem no_two_of_ne_273 {c : ZMod 546 → Fin 5} {d : Vertex} (h273 : d ≠ 273)
+    (hsym : ∀ x, c (-x) = c x)
+    (htri : ∀ x y, x ≠ 0 → y ≠ 0 → x ≠ y → c x = c y → c (y-x) = c x →
+      x ∈ offsets d ∨ y ∈ offsets d) : False := by
+  by_cases hdeg : d = 0 ∨ d = 182 ∨ d = -182
+  · apply no_two (d := 1) (by decide) (by decide) (by decide) hsym
+    intro x y hx hy hxy h1 h2
+    have sub : ∀ z : Vertex, z ≠ 0 → z ∈ offsets d → z ∈ offsets 1 := by
+      intro z hz hm
+      rcases offsets_mem.mp hm with h | h | h | h <;>
+        rcases hdeg with rfl | rfl | rfl <;> simp_all [offsets_mem]
+    rcases htri x y hx hy hxy h1 h2 with h | h
+    · exact Or.inl (sub x hx h)
+    · exact Or.inr (sub y hy h)
+  push Not at hdeg
+  obtain ⟨h0, h182, h364⟩ := hdeg
+  have hpos : 0 < d.val := Nat.pos_of_ne_zero ((ZMod.val_ne_zero d).mpr h0)
+  have hval : d.val ≠ 273 := by
+    intro e
+    apply h273
+    have := ZMod.natCast_zmod_val d
+    rw [e] at this
+    rw [← this]
+    rfl
+  rcases lt_or_gt_of_ne hval with hlt | hgt
+  · exact no_two hpos hlt h182 hsym htri
+  · have hv := val_neg_label hpos
+    have hlt := ZMod.val_lt d
+    apply no_two (d := -d) (by omega) (by omega) (fun e => h364 (by rw [← neg_neg d, e]))
+      hsym
+    intro x y hx hy hxy h1 h2
+    have same : ∀ z : Vertex, z ∈ offsets d → z ∈ offsets (-d) := by
+      intro z hm
+      rcases offsets_mem.mp hm with h | h | h | h <;> simp [offsets_mem, h]
+    rcases htri x y hx hy hxy h1 h2 with h | h
+    · exact Or.inl (same x h)
+    · exact Or.inr (same y h)
+
+/-- No set of at most two unsigned differences other than `273` meets every
+monochromatic triangle in two edge occurrences. The triangle `(182, 364)`
+forces `±182` into the set, so the other difference does the work. -/
+theorem no_two_general {c : ZMod 546 → Fin 5} {d₁ d₂ : Vertex}
+    (h₁ : d₁ ≠ 273) (h₂ : d₂ ≠ 273) (hsym : ∀ x, c (-x) = c x)
+    (htri : ∀ x y, x ≠ 0 → y ≠ 0 → x ≠ y → c x = c y → c (y-x) = c x →
+      (x = d₁ ∨ x = -d₁ ∨ x = d₂ ∨ x = -d₂) ∨ (y = d₁ ∨ y = -d₁ ∨ y = d₂ ∨ y = -d₂)) :
+    False := by
+  have h182 := htri 182 364 (by decide) (by decide) (by decide)
+    (by rw [show (364 : Vertex) = -182 by decide, hsym])
+    (by rw [show (364 : Vertex) - 182 = 182 by decide])
+  have key : (d₁ = 182 ∨ d₁ = -182) ∨ (d₂ = 182 ∨ d₂ = -182) := by
+    have e : (364 : Vertex) = -182 := by decide
+    rw [e] at h182
+    rcases h182 with (h | h | h | h) | (h | h | h | h)
+    all_goals
+      first
+      | exact Or.inl (Or.inl h.symm)
+      | exact Or.inl (Or.inr h.symm)
+      | exact Or.inr (Or.inl h.symm)
+      | exact Or.inr (Or.inr h.symm)
+      | exact Or.inl (Or.inl (neg_inj.mp h).symm)
+      | exact Or.inr (Or.inl (neg_inj.mp h).symm)
+      | exact Or.inl (Or.inr (by rw [← neg_neg d₁, ← h]))
+      | exact Or.inr (Or.inr (by rw [← neg_neg d₂, ← h]))
+  rcases key with hd | hd
+  · apply no_two_of_ne_273 h₂ hsym
+    intro x y hx hy hxy hc hc'
+    have sub : ∀ z : Vertex, (z = d₁ ∨ z = -d₁ ∨ z = d₂ ∨ z = -d₂) → z ∈ offsets d₂ := by
+      intro z hz
+      rcases hd with rfl | rfl <;> rcases hz with rfl | rfl | rfl | rfl <;> simp [offsets_mem]
+    rcases htri x y hx hy hxy hc hc' with h | h
+    · exact Or.inl (sub x h)
+    · exact Or.inr (sub y h)
+  · apply no_two_of_ne_273 h₁ hsym
+    intro x y hx hy hxy hc hc'
+    have sub : ∀ z : Vertex, (z = d₁ ∨ z = -d₁ ∨ z = d₂ ∨ z = -d₂) → z ∈ offsets d₁ := by
+      intro z hz
+      rcases hd with rfl | rfl <;> rcases hz with rfl | rfl | rfl | rfl <;> simp [offsets_mem]
+    rcases htri x y hx hy hxy hc hc' with h | h
+    · exact Or.inl (sub x h)
+    · exact Or.inr (sub y h)
+
 end ClassicalSchur.TwoException

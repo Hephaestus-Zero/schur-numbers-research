@@ -154,4 +154,21 @@ theorem six_le_mixedLabels_of_properWord
     6 ≤ (ObstructionClosure546.mixedLabels (ObstructionClosure546.extendWord w)).length :=
   six_le_obstruction_mixedLabels hfive hold hnew ((ObstructionClosure546.proper_extendWord w).mpr hw)
 
+/-- `S(5) ≤ 161` gives this module's `NoFive162`, which has the same body as
+`Multiplier162.NoFive162`. -/
+theorem noFive162_of_schurNumber_le (h : schurNumber 5 ≤ 161) : NoFive162 :=
+  Multiplier162.noFive162_of_schurNumber_le h
+
+theorem schurNumber_le_of_noFive162 (h : NoFive162) : schurNumber 5 ≤ 161 :=
+  Multiplier162.schurNumber_le_of_noFive162 h
+
+/-- The two graph certificates, together with `schurNumber 5 ≤ 161`, force
+at least six mixed complementary pairs in every proper six-colouring
+through 546. -/
+theorem six_le_mixedLabels_of_schurNumber
+    (hfive : schurNumber 5 ≤ 161) (hold : Old161GraphCertificate)
+    (hnew : New162GraphCertificate)
+    {c : Nat → Fin 6} (hc : Proper 546 c) : 6 ≤ (MixedPair546.mixedLabels c).length :=
+  six_le_mixedLabels_of_graph_certificates (noFive162_of_schurNumber_le hfive) hold hnew hc
+
 end ClassicalSchur.Threshold162

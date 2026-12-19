@@ -268,7 +268,7 @@ theorem absorptionCost_singleton {A : Finset ℕ} {M : ℕ} (hA : SumFree (A : S
           omega
         rfl)
     rwa [card_map] at h
-  rw [absorptionCost_eq hA hAM le_rfl (by omega), hF]
+  rw [absorptionCost_eq hA hAM (by omega), hF]
   exact congrArg _ (le_antisymm (matchingNumber_le_card_of_isVertexCover hcov) hle)
 
 /-- For a Schur colouring `c` of `[1, M − 1]`, the least number of points to
@@ -309,13 +309,13 @@ theorem absorptionCost_colourClass {M : ℕ} (hc : SchurColoring (M - 1) c) (i :
 
 /-! ### T-102: the distance to a colouring that colours `M` -/
 
-/-- **T-102.** If `c'` is a Schur colouring of `[1, M]`, then `c'` differs
-from any colouring `c` at no fewer points of `[1, M − 1]` than the number of
-blockers of `M` in the colour `c' M` (the blocked pairs are disjoint, and
-each needs a changed point). -/
-theorem blockerCount_le_card_ne {n M : ℕ} (c : ℕ → Fin n) {c' : ℕ → Fin n}
-    (hc' : SchurColoring M c') :
-    blockerCount c M (c' M) ≤ ((Icc 1 (M - 1)).filter fun x => c' x ≠ c x).card := by
+/-- **T-102**, local form. If `c'` has no blocker of `M` in its own colour
+`c' M`, then `c'` differs from `c` at no fewer points of `[1, M − 1]` coloured
+`c' M` by `c` than the number of blockers of `M` in colour `c' M` for `c`. -/
+theorem blockerCount_le_card_ne_local {n M : ℕ} (c c' : ℕ → Fin n)
+    (hc' : ∀ a, 1 ≤ a → a ≤ M / 2 → ¬ (c' a = c' M ∧ c' (M - a) = c' M)) :
+    blockerCount c M (c' M) ≤
+      ((Icc 1 (M - 1)).filter fun x => c x = c' M ∧ c' x ≠ c x).card := by
   classical
   unfold blockerCount
   refine card_le_card_of_injOn (fun a => if c' a ≠ c a then a else M - a) ?_ ?_
@@ -326,17 +326,59 @@ theorem blockerCount_le_card_ne {n M : ℕ} (c : ℕ → Fin n) {c' : ℕ → Fi
     dsimp only
     by_cases h : c' a ≠ c a
     · rw [ite_eq_left h]
-      exact ⟨⟨ha1, by omega⟩, h⟩
+      exact ⟨⟨ha1, by omega⟩, hca, h⟩
     · rw [ite_eq_right h]
       push Not at h
-      refine ⟨⟨by omega, by omega⟩, fun hMa => ?_⟩
-      refine hc' a (M - a) (by omega) (by omega) (by omega) ?_ ?_
-      · rw [h, hMa, hca, hcMa]
-      · rw [show a + (M - a) = M by omega, h, hca]
+      refine ⟨⟨by omega, by omega⟩, hcMa, fun hMa => ?_⟩
+      exact hc' a ha1 ha2 ⟨h.trans hca, hMa.trans hcMa⟩
   · intro a ha b hb hab
     rw [mem_coe, mem_filter, mem_Icc] at ha hb
     simp only at hab
     split_ifs at hab <;> omega
+
+/-- **T-102.** If `c'` is a Schur colouring of `[1, M]`, then `c'` differs
+from any colouring `c` at no fewer points of `[1, M − 1]` than the number of
+blockers of `M` in the colour `c' M` (the blocked pairs are disjoint, and
+each needs a changed point). -/
+theorem blockerCount_le_card_ne {n M : ℕ} (c : ℕ → Fin n) {c' : ℕ → Fin n}
+    (hc' : SchurColoring M c') :
+    blockerCount c M (c' M) ≤ ((Icc 1 (M - 1)).filter fun x => c' x ≠ c x).card := by
+  refine (blockerCount_le_card_ne_local c c' ?_).trans
+    (card_le_card fun x hx => by
+      rw [mem_filter] at hx ⊢; exact ⟨hx.1, hx.2.2⟩)
+  rintro a ha1 ha2 ⟨h1, h2⟩
+  exact hc' a (M - a) (by omega) (by omega) (by omega) (h1.trans h2.symm)
+    (by rw [show a + (M - a) = M by omega, h1])
+
+/-- **T-102** for a partial colouring `K`. If `v` is a Schur colouring of
+`[1, M]`, the pairs `{a, M − a}` that `K` colours `v M` at both ends number
+at most the sites of `[1, M − 1]` that `K` colours `v M` and `v` colours
+otherwise. -/
+theorem fixed_pairs_le_fixed_changes {n M : ℕ} (K : ℕ → Option (Fin n)) {v : ℕ → Fin n}
+    (hv : SchurColoring M v) :
+    ((Icc 1 (M / 2)).filter fun a => K a = some (v M) ∧ K (M - a) = some (v M)).card ≤
+      ((Icc 1 (M - 1)).filter fun x => K x = some (v M) ∧ some (v x) ≠ K x).card := by
+  classical
+  let c : ℕ → Fin n := fun x => (K x).getD (v x)
+  have h := blockerCount_le_card_ne_local c v (by
+    rintro a ha1 ha2 ⟨h1, h2⟩
+    exact hv a (M - a) (by omega) (by omega) (by omega) (h1.trans h2.symm)
+      (by rw [show a + (M - a) = M by omega, h1]))
+  refine le_trans (card_le_card ?_) (h.trans (card_le_card ?_))
+  · intro a ha
+    rw [mem_filter] at ha ⊢
+    refine ⟨ha.1, ?_, ?_⟩
+    · simp [c, ha.2.1]
+    · simp [c, ha.2.2]
+  · intro x hx
+    rw [mem_filter] at hx ⊢
+    obtain ⟨hx1, hcx, hne⟩ := hx
+    refine ⟨hx1, ?_⟩
+    cases hK : K x with
+    | none => simp [c, hK] at hne
+    | some u =>
+      simp only [c, hK, Option.getD_some] at hcx hne
+      exact ⟨by rw [hcx], fun e => hne (Option.some_injective _ e)⟩
 
 /-- **T-102**, minimum form: at least `min_i B_i(M)` changed points. -/
 theorem iInf_blockerCount_le_card_ne {n M : ℕ} (c : ℕ → Fin n) {c' : ℕ → Fin n}

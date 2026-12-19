@@ -15,19 +15,48 @@ variable {k : ℕ} {w : ℕ → Fin k} {i : Fin k} {a b d : ℕ}
 def Matched545 (w : ℕ → Fin k) (i : Fin k) (a : ℕ) : Prop :=
   1 ≤ a ∧ a ≤ 545 ∧ w a = i ∧ w (546 - a) = i
 
+/-- A site `a ∈ [1, 2h − 1]` and its reflection `2h − a` both have colour `i`. -/
+def MatchedAt (h : ℕ) (w : ℕ → Fin k) (i : Fin k) (a : ℕ) : Prop :=
+  1 ≤ a ∧ a ≤ 2 * h - 1 ∧ w a = i ∧ w (2 * h - a) = i
+
+/-- Parity on `[1, 2h − 1]` for odd `h`: if `a` is matched and `b`, `d` have
+the same colour with `a + b ≡ d (mod h)`, then `a + b + d` is odd. Only the
+first summand needs a matching reflection. -/
+theorem matchedParity_odd {h : ℕ} (hh : h % 2 = 1) (hw : SchurColoring (2 * h - 1) w)
+    (ha : MatchedAt h w i a)
+    (hb : 1 ≤ b) (hb' : b ≤ 2 * h - 1) (hbi : w b = i)
+    (hd : 1 ≤ d) (hd' : d ≤ 2 * h - 1) (hdi : w d = i)
+    (hs : (a + b) % h = d % h) : (a + b + d) % 2 = 1 := by
+  obtain ⟨ha, ha', hai, hr⟩ := ha
+  by_contra he
+  have hpos : 0 < h := by omega
+  have e1 := Nat.div_add_mod (a + b) h
+  have e2 := Nat.div_add_mod d h
+  rw [hs] at e1
+  have q1 : (a + b) / h < 4 := by
+    by_contra hq
+    have := Nat.mul_le_mul_left h (show 4 ≤ (a + b) / h by omega)
+    omega
+  have q2 : d / h < 2 := by
+    by_contra hq
+    have := Nat.mul_le_mul_left h (show 2 ≤ d / h by omega)
+    omega
+  have cases : a + b = d ∨ 2 * h - a + d = b := by
+    generalize (a + b) / h = x at e1 q1
+    generalize d / h = y at e2 q2
+    interval_cases x <;> interval_cases y <;> omega
+  rcases cases with h1 | h1
+  · apply hw a b ha hb (by omega) (hai.trans hbi.symm)
+    rw [h1, hdi, hai]
+  · apply hw (2 * h - a) d (by omega) hd (by omega) (hr.trans hdi.symm)
+    rw [h1, hbi, hr]
+
 /-- Only the first summand needs a matching reflection. -/
 theorem matchedParity545 (hw : SchurColoring 545 w) (ha : Matched545 w i a)
     (hb : 1 ≤ b) (hb' : b ≤ 545) (hbi : w b = i)
     (hd : 1 ≤ d) (hd' : d ≤ 545) (hdi : w d = i)
-    (hs : (a + b) % 273 = d % 273) : (a + b + d) % 2 = 1 := by
-  obtain ⟨ha, ha', hai, hr⟩ := ha
-  by_contra he
-  have cases : a + b = d ∨ 546 - a + d = b := by omega
-  rcases cases with h | h
-  · apply hw a b ha hb (by omega) (hai.trans hbi.symm)
-    rw [h, hdi, hai]
-  · apply hw (546 - a) d (by omega) hd (by omega) (hr.trans hdi.symm)
-    rw [h, hbi, hr]
+    (hs : (a + b) % 273 = d % 273) : (a + b + d) % 2 = 1 :=
+  matchedParity_odd (h := 273) (by decide) hw ha hb hb' hbi hd hd' hdi hs
 
 private theorem sameLift {x y s : ℕ} (hx : x ≤ 545) (hy : y ≤ 545)
     (h : x % 273 = y % 273) (hp : (x + s) % 2 = (y + s) % 2) : x = y := by
