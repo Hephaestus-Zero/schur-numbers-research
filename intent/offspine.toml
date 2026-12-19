@@ -279,6 +279,41 @@ registered_at = "2026-12-18T06:43:27+00:00"
 updated_at = "2026-12-18T06:43:27+00:00"
 
 [[offspine]]
+symbol = "ClassicalSchur.Reflection546.SevenLastEndpoints.Profile.centre_cases"
+category = "diagnostic"
+reason = "Proves endpoint restrictions for the sevenLast branch. Its counting exclusion is still open on the equality spine."
+registered_at = "2026-12-19T09:41:05+00:00"
+updated_at = "2026-12-19T09:41:05+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Reflection546.SevenLastEndpoints.Profile.forced_labels"
+category = "diagnostic"
+reason = "Proves endpoint restrictions for the sevenLast branch. Its counting exclusion is still open on the equality spine."
+registered_at = "2026-12-19T09:41:05+00:00"
+updated_at = "2026-12-19T09:41:05+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Reflection546.SevenLastEndpoints.Profile.terminal_sites"
+category = "diagnostic"
+reason = "Proves endpoint restrictions for the sevenLast branch. Its counting exclusion is still open on the equality spine."
+registered_at = "2026-12-19T09:41:05+00:00"
+updated_at = "2026-12-19T09:41:05+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Reflection546.SevenLastEndpoints.of_row"
+category = "diagnostic"
+reason = "Proves endpoint restrictions for the sevenLast branch. Its counting exclusion is still open on the equality spine."
+registered_at = "2026-12-19T09:41:04+00:00"
+updated_at = "2026-12-19T09:41:04+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Reflection546.SevenLastEndpoints.of_sparse"
+category = "diagnostic"
+reason = "Proves endpoint restrictions for the sevenLast branch. Its counting exclusion is still open on the equality spine."
+registered_at = "2026-12-19T09:41:05+00:00"
+updated_at = "2026-12-19T09:41:05+00:00"
+
+[[offspine]]
 symbol = "ClassicalSchur.Reflection546.pullback_two_split_occurrences546"
 category = "diagnostic"
 reason = "Audited conditional component toward universal obstruction"
