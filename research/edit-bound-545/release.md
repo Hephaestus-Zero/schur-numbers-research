@@ -67,6 +67,28 @@ R = {0} and j = 0. Sites are numbered from 1.
   The maximal transfers {1,7} and {4} each leave a forbidden sum.
   There is no repair.
 
+### Forcing one crossing
+
+**PROVEN in Lean.** Suppose x is the only old site with a legal crossing
+to the frozen colour d. For a repair with a released endpoint,
+[`update_of_unique_crossing`](../../lean/ClassicalSchur/Release.lean)
+allows us to set x to d. All old sites of d are frozen. Any other site
+newly coloured d would itself give a legal crossing, since all its
+companions of colour d in the original word remain d. The endpoint is
+outside this class. Thus setting x to d is safe, and every maximal
+transfer contains x.
+
+For a proper tracked 545-word,
+[`tracked_repair_iff_forced`](../../lean/ClassicalSchur/ReleaseCounts545.lean)
+combines this update with the representative endpoint test. For example,
+if site 395 is the unique crossing into 5 for mask 0134, testing 395 in
+colour 5 suffices. This still requires a colouring of the remaining sites.
+
+**PROVEN by direct check.** The endpoint restriction matters. Starting
+with the one-site word `0` and releasing {0}, the unique crossing to
+colour 1 is legal on the old interval. The word `01` is proper, but
+changing its first site to 1 makes 1 + 1 = 2 monochromatic.
+
 ## What five mask counts determine
 
 Write a mask as its four released colour labels, numbered 0 through 5.
@@ -148,3 +170,97 @@ Run the checks from the repository root.
 ```sh
 uv run --offline --no-project --no-cache python -I -B research/edit-bound-545/release_counts.py
 ```
+
+## Mask 2345 without counts
+
+**PROVEN in Lean, conditional on the pattern and alignment.** Let the
+source be a proper completion of pattern 4 with source colours 0 and 1
+mapped respectively to pattern colours 2 and 0. Release 2, 3, 4 and 5.
+There are **at most three inclusion-maximal transfer sets** for any such
+source. A single proper source attains the bound.
+
+The construction in [`Release2345.lean`](../../lean/ClassicalSchur/Release2345.lean)
+uses two sets H₀ and H₁. A site lies in Hᵢ when putting it in source
+colour i causes no sum using the fixed sites of that colour. The second
+set is sum-free. From the first, remove one of six lists Oₖ to obtain
+a sum-free set. The choice is admissible when Oₖ avoids the old sites
+of colour 0. Put Uₖ = (H₀ ∖ Oₖ) ∪ H₁. The residual domain Dₖ consists
+of the old sites outside Uₖ together with 546.
+
+| k | Oₖ | Sites in Uₖ | Sites in Dₖ |
+|---:|---|---:|---:|
+| 0 | 158, 265, 281, 388 | 185 | 361 |
+| 1 | 98, 158, 388, 448 | 185 | 361 |
+| 2 | 98, 158, 265, 388 | 185 | 361 |
+| 3 | 98, 205, 341, 448 | 187 | 359 |
+| 4 | 98, 205, 158, 448 | 186 | 360 |
+| 5 | 98, 205, 158, 265 | 186 | 360 |
+
+For an admissible k, keep the old frozen sites unchanged. Send all
+released sites in H₀ ∖ Oₖ to 0 and those in the rest of Uₖ to 1.
+Overlapping hulls cause no conflict. Conversely, after any feasible
+transfer the new word still agrees with every fixed pin. In particular,
+183, 256, 290 and 363 still have colour 0. The case split
+`avoid_omit` uses sums with these four pins to find a list avoiding
+all sites then coloured 0. Thus the transferred set is contained in
+the transfer for an admissible k.
+
+The domains satisfy D₃ ⊂ D₄ ⊂ D₁ and D₅ ⊂ D₂. Together with D₀, these
+make three chains. Within each chain, a smaller residual domain gives
+a larger transfer when both choices are admissible. Only one distinct
+maximal set can come from each chain.
+
+### Three tests for the whole aligned family
+
+**PROVEN in Lean.** Fix any endpoint colour j in {2, 3, 4, 5}.
+If **any** aligned completion admits a repair, then at least one of
+**D₀, D₃, D₅** admits a proper colouring using the released colours
+with 546 coloured j. Restrict a residual solution to the smallest
+domain of its chain.
+
+Conversely, start with the [synthetic example](#a-reproducible-example)
+and change sites 98 and 448 to colour 3. This proper source admits
+all three choices at once. A solution on **any one** gives a repair
+of that source. The proof of
+[`exists_repair_iff_three`](../../lean/ClassicalSchur/ReleaseExample545.lean)
+uses this same witness in the reverse direction. It releases 377 sites.
+For a specified source, `repair_iff_six` instead tests those k for which
+the omission list is admissible. The three colourability tests remain open.
+
+### When every candidate can move together
+
+**PROVEN in Lean, conditional on the pattern and alignment.** Let F be
+the number of frozen old sites and C the number of distinct released
+sites that can individually move to a frozen colour. A transfer for
+an admissible k covers at least 185 sites together with the frozen
+sites. Consequently F + C ≥ 185. If F + C ≤ 185, equality holds, every
+candidate can move together and exactly one maximal transfer remains.
+Its residual domain has 361 sites, so it is one of **D₀, D₁, D₂**.
+
+In particular, the [five counts and two crossing observations](#what-five-mask-counts-determine)
+give the required alignment for a proper tracked source and F = 170.
+If there are at most 15 directed crossings in mask 2345,
+[`of_counts`](../../lean/ClassicalSchur/Release2345.lean)
+gives exactly 15 directed crossings at 15 distinct sites.
+The word determines which of the three 361-site domains to test.
+
+**EMPIRICALLY VERIFIED.** The [replay](release_2345.py) realizes all
+three domains with the same 15 mask counts, the same populations, the
+same 6/9 split and even the same list of 15 directed crossings for 2345.
+It also checks an example where one of 15 candidates has two possible
+destinations. In a different example F + C = 186 and all candidates
+cannot move together. Sites 98 and 281 can only move to 0, but
+98 + 183 = 281 and 183 already has colour 0.
+
+To check the examples, the six domains and the CNF encoding, run
+
+```sh
+uv run --offline --no-project --no-cache python -I -B research/edit-bound-545/release_2345.py
+```
+
+Add `--cnf-dir scratch/2345` to write `2345-0.cnf` through `2345-5.cnf`.
+Each file lists sites in increasing order in a comment. The four
+variables for site index i, starting at index zero, are 4i + 1 through
+4i + 4. Each site gets exactly one colour. The clauses exclude every
+monochromatic sum, including doubles, and fix the endpoint to the
+first colour by permutation. These files encode the open tests.

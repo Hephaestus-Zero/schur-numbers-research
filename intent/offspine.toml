@@ -97,6 +97,34 @@ registered_at = "2026-12-18T09:43:13+00:00"
 updated_at = "2026-12-18T09:43:13+00:00"
 
 [[offspine]]
+symbol = "ClassicalSchur.Locked545.Release2345.exists_repair_iff_three"
+category = "diagnostic"
+reason = "Three explicit residual colouring problems characterize existence of a mask-2345 repair among all aligned pattern-4 completions. The problems are open."
+registered_at = "2026-12-19T08:20:06+00:00"
+updated_at = "2026-12-19T08:20:06+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Locked545.Release2345.exists_three_maximal"
+category = "diagnostic"
+reason = "A synthetic proper source attains three distinct maximal transfer sets. This tests the sharpness of the bound without any coverage claim."
+registered_at = "2026-12-19T08:20:06+00:00"
+updated_at = "2026-12-19T08:20:06+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Locked545.Release2345.maximal_card_le_three"
+category = "diagnostic"
+reason = "For aligned pattern 4, three chains of covers bound the number of maximal transfer sets under mask 2345 without a count assumption."
+registered_at = "2026-12-19T08:20:06+00:00"
+updated_at = "2026-12-19T08:20:06+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Locked545.Release2345.of_counts"
+category = "diagnostic"
+reason = "The reported alignment and counts reduce each qualifying pattern-4 source to one of three 361-site tests. Source membership and colourability are separate questions."
+registered_at = "2026-12-19T08:20:06+00:00"
+updated_at = "2026-12-19T08:20:06+00:00"
+
+[[offspine]]
 symbol = "ClassicalSchur.Locked545.alignment_of_five_counts_and_crossings"
 category = "diagnostic"
 reason = "Five mask counts and two crossing conditions select a single pattern and label map for a proper tracked source. They do not imply membership."
@@ -137,6 +165,13 @@ category = "diagnostic"
 reason = "Kernel-checked distribution of edits over three source colours for 23 locked patterns. Universal coverage of proper 545-prefixes remains open."
 registered_at = "2026-12-19T03:45:38+00:00"
 updated_at = "2026-12-19T03:45:38+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Locked545.tracked_repair_iff_forced"
+category = "diagnostic"
+reason = "For a tracked completion, a unique crossing to a frozen destination can be imposed together with a released endpoint. This leaves the residual colouring test open."
+registered_at = "2026-12-19T08:20:05+00:00"
+updated_at = "2026-12-19T08:20:05+00:00"
 
 [[offspine]]
 symbol = "ClassicalSchur.Locked545.tracked_repair_iff_maximal"
@@ -230,6 +265,13 @@ registered_at = "2026-12-18T09:03:05+00:00"
 updated_at = "2026-12-18T09:03:05+00:00"
 
 [[offspine]]
+symbol = "ClassicalSchur.Release.MaximalTransfer.mem_of_unique_crossing"
+category = "diagnostic"
+reason = "A unique crossing into one frozen colour must occur in each maximal transfer. It need not determine the remaining transfer sites."
+registered_at = "2026-12-19T08:20:05+00:00"
+updated_at = "2026-12-19T08:20:05+00:00"
+
+[[offspine]]
 symbol = "ClassicalSchur.Release.repair_iff_maximal"
 category = "diagnostic"
 reason = "For a proper source and a released endpoint, it suffices to solve the residual problems after inclusion-maximal transfers to frozen colours."
@@ -256,6 +298,13 @@ category = "diagnostic"
 reason = "Reviewed conditional component of universal obstruction"
 registered_at = "2026-12-18T09:43:10+00:00"
 updated_at = "2026-12-18T09:43:10+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.SevenIsolatedColumns.marks_card_le_315_designated"
+category = "diagnostic"
+reason = "The marked-site graph and period count give a 315-site bound in all translates. The optional six-row proof uses it to eliminate both sevenPair supports under NoFive."
+registered_at = "2026-12-19T08:20:07+00:00"
+updated_at = "2026-12-19T08:20:07+00:00"
 
 [[offspine]]
 symbol = "ClassicalSchur.SevenStarts.seven_starts_one_row"
