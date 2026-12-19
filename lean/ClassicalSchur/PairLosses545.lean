@@ -10,7 +10,8 @@ import ClassicalSchur.PairTrace545
 
 A cut records whether a site has a specified colour. To force a site into
 the pair, the checker rules out each outside colour using a previous
-decision or disjoint fixed-site blockers. A two-colour trace closes a branch.
+decision or disjoint fixed-site blockers. A branch closes by a
+two-colour trace or by a monochromatic sum on sites of known colour.
 -/
 
 namespace ClassicalSchur.Locked545
@@ -19,16 +20,25 @@ namespace ClassicalSchur.Locked545
 charges for assigning colour `d` to `x`, in low-to-high order. -/
 inductive PairCase where
   | done (t : PairTrace)
+  | mono (x y : ℕ)
+  | clash (x y : ℕ) (d : Fin 6)
   | force (x bits : ℕ) (next : PairCase)
   | cut (x : ℕ) (d : Fin 6) (yes no : PairCase)
 
 private def addCaseSite (M : ℕ → ℕ) (d : Fin 6) (x : ℕ) (j : ℕ) : ℕ :=
   if j == d.val then M j ||| (1 <<< x) else M j
 
+/-- A sum whose three sites are all marked, allowing repeated summands. -/
+def checkSum (S x y : ℕ) : Bool :=
+  decide (0 < x ∧ 0 < y ∧ x + y ≤ 546) &&
+    S.testBit x && S.testBit y && S.testBit (x + y)
+
 /-- S records sites forced into the pair. YES and NO record individual
 colour decisions made on the current branch. -/
 def checkPairCase (p a b q : ℕ) : PairCase → ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Bool
   | .done t, S, _, _ => S.testBit 546 && checkPairTrace S t (1 <<< 546) 0
+  | .mono x y, S, _, _ => a == b && checkSum S x y
+  | .clash x y d, _, YES, _ => checkSum (YES d.val) x y
   | .force x bits next, S, YES, NO =>
     decide (1 ≤ x ∧ x ≤ 546) &&
       (((List.range 6).all fun d =>
@@ -62,25 +72,38 @@ private theorem addCaseSite_sound {P : Fin 6 → ℕ → Prop} {M : ℕ → ℕ}
     exact markedSite_add (hM d) hx
   · exact hM j
 
-theorem checkPairCase_sound {K : List ℕ} {w v : ℕ → Fin 6}
+private theorem checkSum_sound {v : ℕ → Fin 6} {d : Fin 6} {S x y : ℕ}
+    (hv : SchurColoring 546 v) (hS : ∀ i, S.testBit i = true → v i = d)
+    (h : checkSum S x y = true) : False := by
+  simp only [checkSum, Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨⟨hx, hy, hxy⟩, h₁⟩, h₂⟩, h₃⟩ := h
+  exact hv x y hx hy hxy ((hS x h₁).trans (hS y h₂).symm)
+    ((hS (x + y) h₃).trans (hS x h₁).symm)
+
+private theorem checkPairCase_aux {K : List ℕ} {w v : ℕ → Fin 6}
     (hk : K ∈ cores) (hw : Completes K w) (hv : SchurColoring 546 v)
     (π : Equiv.Perm (Fin 6)) {a b : Fin 6} {q : ℕ} {c : PairCase}
     (hsmall : ∀ d : Fin 6, d ≠ a → d ≠ b →
-      (changedFixedSitesOf K (π ∘ w) v (π d)).card < q)
-    (h : checkPairCase (pack K) a.val b.val q c 0 (fun _ => 0) (fun _ => 0) = true) :
-    False := by
-  suffices sound : ∀ (S : ℕ) (YES NO : ℕ → ℕ),
+      (changedFixedSitesOf K (π ∘ w) v (π d)).card < q) :
+    ∀ (S : ℕ) (YES NO : ℕ → ℕ),
       (∀ x, S.testBit x = true → v x = π a ∨ v x = π b) →
       (∀ (d : Fin 6) x, (YES d.val).testBit x = true → v x = π d) →
       (∀ (d : Fin 6) x, (NO d.val).testBit x = true → v x ≠ π d) →
-      checkPairCase (pack K) a.val b.val q c S YES NO = true → False by
-    exact sound 0 (fun _ => 0) (fun _ => 0) (by simp) (by simp) (by simp) h
-  clear h
+      checkPairCase (pack K) a.val b.val q c S YES NO = true → False := by
   induction c with
   | done t =>
     intro S YES NO hS _ _ hc
     rw [checkPairCase, Bool.and_eq_true] at hc
     exact checkPairTrace_sound hv hc.1 hS hc.2
+  | mono x y =>
+    intro S _ _ hS _ _ hc
+    rw [checkPairCase, Bool.and_eq_true, beq_iff_eq] at hc
+    have he : a = b := Fin.ext hc.1
+    subst b
+    exact checkSum_sound hv (fun i hi ↦ (hS i hi).elim id id) hc.2
+  | clash x y d =>
+    intro _ YES _ _ hY _ hc
+    exact checkSum_sound hv (hY d) hc
   | cut x d yes no ihy ihn =>
     intro S YES NO hS hY hN hc
     simp only [checkPairCase, Bool.and_eq_true] at hc
@@ -107,6 +130,30 @@ theorem checkPairCase_sound {K : List ℕ} {w v : ℕ → Fin 6}
       · exact Or.inr (hd.symm.trans (congrArg π hb))
       have hl := lossPack_sound hk hw hv π (markedSite_add (hY d) hd.symm) hp
       exact (not_le_of_gt (hsmall d ha hb) hl).elim
+
+theorem checkPairCase_sound {K : List ℕ} {w v : ℕ → Fin 6}
+    (hk : K ∈ cores) (hw : Completes K w) (hv : SchurColoring 546 v)
+    (π : Equiv.Perm (Fin 6)) {a b : Fin 6} {q : ℕ} {c : PairCase}
+    (hsmall : ∀ d : Fin 6, d ≠ a → d ≠ b →
+      (changedFixedSitesOf K (π ∘ w) v (π d)).card < q)
+    (h : checkPairCase (pack K) a.val b.val q c 0 (fun _ => 0) (fun _ => 0) = true) :
+    False := by
+  exact checkPairCase_aux hk hw hv π (c := c) hsmall 0 (fun _ => 0) (fun _ => 0)
+    (by simp) (by simp) (by simp) h
+
+/-- For a single exempt colour, the terminal site starts in the palette. -/
+theorem checkTerminalCase_sound {K : List ℕ} {w v : ℕ → Fin 6}
+    (hk : K ∈ cores) (hw : Completes K w) (hv : SchurColoring 546 v)
+    (π : Equiv.Perm (Fin 6)) {a : Fin 6} {q : ℕ} {c : PairCase}
+    (ha : v 546 = π a)
+    (hsmall : ∀ d : Fin 6, d ≠ a → (changedFixedSitesOf K (π ∘ w) v (π d)).card < q)
+    (h : checkPairCase (pack K) a.val a.val q c (1 <<< 546) (fun _ => 0) (fun _ => 0) = true) :
+    False := by
+  refine checkPairCase_aux hk hw hv π (a := a) (b := a) (q := q) (c := c)
+    (fun d hd _ ↦ hsmall d hd) (1 <<< 546) (fun _ => 0) (fun _ => 0) ?_ (by simp) (by simp) h
+  have hseed := markedSite_add (P := fun i ↦ v i = π a) (S := 0) (x := 546) (by simp) ha
+  rw [Nat.zero_or] at hseed
+  exact fun i hi ↦ Or.inl (hseed i hi)
 
 /-- Every pair is tested, even if a row omits an entry or repeats a key. -/
 def checkPairRow (K : List ℕ) (q : ℕ) (row : List (ℕ × ℕ × PairCase)) : Bool :=

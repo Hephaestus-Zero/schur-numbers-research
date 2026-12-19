@@ -97,6 +97,20 @@ registered_at = "2026-12-18T09:43:13+00:00"
 updated_at = "2026-12-18T09:43:13+00:00"
 
 [[offspine]]
+symbol = "ClassicalSchur.Locked545.frozen_complement"
+category = "diagnostic"
+reason = "Freezing all fixed pins outside a released palette forces all 51 or more fixed-site edits to stay inside that palette."
+registered_at = "2026-12-19T04:13:24+00:00"
+updated_at = "2026-12-19T04:13:24+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Locked545.source_loss_profile"
+category = "diagnostic"
+reason = "Among the fixed-site edits in any tracked 545-pattern the terminal colour loses at least 27 pins, a second colour at least 12, and a third at least 5."
+registered_at = "2026-12-19T04:13:24+00:00"
+updated_at = "2026-12-19T04:13:24+00:00"
+
+[[offspine]]
 symbol = "ClassicalSchur.Locked545.three_source_colours_lose_five"
 category = "diagnostic"
 reason = "Kernel-checked distribution of edits over three source colours for 23 locked patterns. Universal coverage of proper 545-prefixes remains open."

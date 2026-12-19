@@ -13,8 +13,9 @@ relabelling. In the second theorem one choice of pattern works for every
 comparison. This includes [proper unit images](unit-images.md), counting
 pins of the destination pattern.
 
-The [51-edit bound](README.md) measures total changes. This theorem
-controls how they are distributed. The [four-colour test](source-losses.md)
+The [51-edit bound](README.md) measures total changes. Combining the
+three-colour theorem with the checks at 546 gives [losses of at least
+27, 12 and 5 in distinct colours](source-profile.md). The [four-colour test](source-losses.md)
 asks for four losses in each of four colours and uses a different finite
 premise. Its ceiling of four applies to that premise. Coverage of arbitrary
 proper 545-prefixes remains open.

@@ -11,9 +11,11 @@ and the colour assigned to 546 is 3 in that pattern's labelling
 (colours numbered 0 through 5). The weaker certificate for this one case
 does not show that 51 is attainable.
 
-**PROVEN in Lean.** At least [three source colours each lose at least
-five fixed sites](pair-losses.md) under any relabelling. This distribution
-bound also holds for an improper source completion.
+**PROVEN in Lean.** Among the fixed sites that change, [at least 27
+start in the colour at 546, 12 in another colour and 5 in a third](source-profile.md).
+If all fixed sites of certain colours keep their colours, no changed
+fixed site can take any of those colours. These bounds hold under any
+relabelling, even for an improper source completion.
 
 **EMPIRICALLY VERIFIED.** Under any relabelling, at least four original
 colours each lose at least four fixed sites. The [loss-set check](source-losses.md)

@@ -118,15 +118,24 @@ theorem checkPairTrace_sound {v : ℕ → Fin 6} (hv : SchurColoring 546 v)
   · exact trace_contradiction hv (a := b) (b := a) (fun x hx => (hp x hx).symm)
       (hb ▸ hstart) (hzero a) h
 
-/-- Each thirty-bit record packs two fixed sites and a site of the target colour. -/
+/-- If both targets already have colour d, only the remaining fixed pin is charged. -/
+private def singleLoss (p x d used u z : ℕ) : Bool :=
+  decide (1 ≤ u ∧ u ≤ 545 ∧ 1 ≤ z ∧ z ≤ 546) && !used.testBit u &&
+    ((p >>> (3 * (u - 1))) % 8 == d) && (u + z == x || u + x == z || x + z == u)
+
+/-- Each thirty-bit record packs a fixed site u, a second site z and a target x.
+If z is marked as a target, charge only u. Otherwise charge the pair of fixed sites. -/
 def lossPack (p T d : ℕ) : ℕ → ℕ → ℕ → Bool
   | 0, _, _ => true
   | k + 1, bits, used =>
     let u := bits % 1024
-    let v := (bits >>> 10) % 1024
+    let z := (bits >>> 10) % 1024
     let x := (bits >>> 20) % 1024
-    T.testBit x && decide (1 ≤ x ∧ x ≤ 546) && validEdge p x d used u v &&
-      lossPack p T d k (bits >>> 30) (mark used u v)
+    T.testBit x && decide (1 ≤ x ∧ x ≤ 546) &&
+      if T.testBit z then
+        singleLoss p x d used u z && lossPack p T d k (bits >>> 30) (mark used u u)
+      else
+        validEdge p x d used u z && lossPack p T d k (bits >>> 30) (mark used u z)
 
 private theorem lossPack_shrink {S : Finset ℕ} {m u v : ℕ}
     (mu : m.testBit u = false) (mv : m.testBit v = false) (hd : u ∈ S ∨ v ∈ S) :
@@ -170,23 +179,44 @@ theorem lossPack_sound {K : List ℕ} {w v : ℕ → Fin 6}
     let u := bits % 1024
     let z := (bits >>> 10) % 1024
     let x := (bits >>> 20) % 1024
-    change (T.testBit x && decide (1 ≤ x ∧ x ≤ 546) && validEdge (pack K) x d.val m u z &&
-      lossPack (pack K) T d.val k (bits >>> 30) (mark m u z)) = true at h
-    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-    obtain ⟨⟨⟨ht, hx, hx'⟩, he⟩, hr⟩ := h
-    simp only [validEdge, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
-      beq_iff_eq, Bool.or_eq_true] at he
-    obtain ⟨⟨⟨⟨⟨⟨hu, hu', hz, hz'⟩, mu⟩, mz⟩, pu⟩, pz⟩, eq⟩ := he
-    have hd : v u ≠ π d ∨ v z ≠ π d := by
-      by_contra! same
-      have a := same.1.trans (ha x ht).symm
-      have b := same.2.trans (ha x ht).symm
-      rcases eq with ((e | e) | e) | e
-      · exact hv u z hu hz (by omega) (a.trans b.symm) (by rw [e, a])
-      · exact hv u x hu hx (by omega) a (by rw [e, a, b])
-      · exact hv z x hz hx (by omega) b (by rw [e, a, b])
-      · exact hv x x hx hx (by omega) rfl (by rw [e, a])
-    have hs := lossPack_shrink mu mz (hd.imp (fixed u hu hu' pu) (fixed z hz hz' pz))
-    exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih _ hr) hs)
+    change (T.testBit x && decide (1 ≤ x ∧ x ≤ 546) &&
+      if T.testBit z then
+        singleLoss (pack K) x d.val m u z && lossPack (pack K) T d.val k (bits >>> 30) (mark m u u)
+      else
+        validEdge (pack K) x d.val m u z && lossPack (pack K) T d.val k (bits >>> 30) (mark m u z))
+      = true at h
+    rw [Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨⟨ht, hx, hx'⟩, he⟩ := h
+    split at he
+    · rename_i htz
+      simp only [singleLoss, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
+        beq_iff_eq, Bool.or_eq_true] at he
+      obtain ⟨⟨⟨⟨⟨hu, hu', hz, hz'⟩, mu⟩, pu⟩, eq⟩, hr⟩ := he
+      have hd : v u ≠ π d := by
+        intro same
+        have a := same.trans (ha x ht).symm
+        have b := (ha z htz).trans (ha x ht).symm
+        rcases eq with (e | e) | e
+        · exact hv u z hu hz (by omega) (a.trans b.symm) (by rw [e, a])
+        · exact hv u x hu hx (by omega) a (by rw [e, a, b])
+        · exact hv x z hx hz (by omega) b.symm (by rw [e, a])
+      have hs := lossPack_shrink mu mu (Or.inl (fixed u hu hu' pu hd))
+      exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih _ hr) hs)
+    · rw [Bool.and_eq_true] at he
+      obtain ⟨he, hr⟩ := he
+      simp only [validEdge, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
+        beq_iff_eq, Bool.or_eq_true] at he
+      obtain ⟨⟨⟨⟨⟨⟨hu, hu', hz, hz'⟩, mu⟩, mz⟩, pu⟩, pz⟩, eq⟩ := he
+      have hd : v u ≠ π d ∨ v z ≠ π d := by
+        by_contra! same
+        have a := same.1.trans (ha x ht).symm
+        have b := same.2.trans (ha x ht).symm
+        rcases eq with ((e | e) | e) | e
+        · exact hv u z hu hz (by omega) (a.trans b.symm) (by rw [e, a])
+        · exact hv u x hu hx (by omega) a (by rw [e, a, b])
+        · exact hv z x hz hx (by omega) b (by rw [e, a, b])
+        · exact hv x x hx hx (by omega) rfl (by rw [e, a])
+      have hs := lossPack_shrink mu mz (hd.imp (fixed u hu hu' pu) (fixed z hz hz' pz))
+      exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih _ hr) hs)
 
 end ClassicalSchur.Locked545

@@ -63,8 +63,9 @@ spine; run `proof-blueprint spine` for the current graph.
 
 **PROVEN in Lean.** For any completion of one of the 23 patterns in the
 [edit bound](research/edit-bound-545/README.md), reaching 546 requires
-at least 51 changes on fixed sites, even after relabelling. At least
-[three source colours each lose five or more fixed sites](research/edit-bound-545/pair-losses.md).
+at least 51 changes on fixed sites, even after relabelling. Among these,
+[the colour at 546 loses at least 27 fixed sites, a second colour loses
+at least 12 and a third loses at least 5](research/edit-bound-545/source-profile.md).
 Every [proper unit image](research/edit-bound-545/unit-images.md) of such a
 completion is again a tracked completion up to relabelling. For a
 proper tracked word the [possible counts of proper images](research/edit-bound-545/unit-images.md#which-counts-actually-occur)

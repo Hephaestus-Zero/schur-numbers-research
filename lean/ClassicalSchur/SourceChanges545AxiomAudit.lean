@@ -1,8 +1,8 @@
 import ClassicalSchur.SourceLossCeiling545
-import ClassicalSchur.PairBound545
+import ClassicalSchur.SourceProfile545
 import Lean.Util.CollectAxioms
 
-/-! Check the unconditional pair certificates separately from the
+/-! Check the unconditional source profile separately from the
 four-colour conclusions that still assume finite checks. -/
 
 open Lean ClassicalSchur ClassicalSchur.Locked545
@@ -53,6 +53,26 @@ example : let e := instruction 1 1 2
     lossPack 0 4 1 1 e 0 = false ∧ lossPack 0 4 0 2 (e + (e <<< 30)) 0 = false := by
   decide +kernel
 
+-- With two targets already known, the third site of a sum pays on its own.
+-- Check addition, subtraction, reuse, a wrong pin colour and a missing target.
+example : let e := instruction 3 2 1
+    lossPack 0 6 0 1 e 0 = true ∧
+    lossPack 0 10 0 1 (instruction 2 3 1) 0 = true ∧
+    lossPack 0 6 0 2 (e + (e <<< 30)) 0 = false ∧
+    lossPack 0 6 0 1 (instruction 4 2 1) 0 = false ∧
+    lossPack 0 6 1 1 e 0 = false ∧ lossPack 0 4 0 1 e 0 = false := by
+  decide +kernel
+
+-- The forced set can close a monochromatic sum only for a singleton palette.
+-- An explicit colour decision must cover all three sites to close a clash.
+example : let none := fun _ : ℕ => 0
+    checkPairCase 0 1 1 12 (.mono 1 2) 14 none none = true ∧
+    checkPairCase 0 1 2 12 (.mono 1 2) 14 none none = false ∧
+    checkPairCase 0 1 1 12 (.mono 1 2) 6 none none = false ∧
+    checkPairCase 0 1 1 12 (.clash 1 2 0) 0 (fun _ => 14) none = true ∧
+    checkPairCase 0 1 1 12 (.clash 1 2 0) 0 (fun _ => 6) none = false := by
+  decide +kernel
+
 run_cmd do
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   for name in #[``changedSourceLabels_ge,
@@ -63,6 +83,19 @@ run_cmd do
       ``all_pair_rows_five,
       ``three_source_colours_lose_five,
       ``InPatterns.three_source_colours_lose_five,
+      ``cores_locked,
+      ``terminal_source_loses_twenty_seven,
+      ``fixed_adoption_forces_source_loss,
+      ``changed_pin_stays_released,
+      ``frozen_complement,
+      ``checkTerminalCase_sound,
+      ``checkTerminalRow_sound,
+      ``TerminalLossRow.exists_other,
+      ``all_terminal_rows_twelve,
+      ``second_source_loses_twelve,
+      ``frozen_loss_profile,
+      ``source_loss_profile,
+      ``InPatterns.source_loss_profile,
       ``releaseObstruction_of_changedSourceLabels_ge,
       ``changedSourceLabels_ge_perm,
       ``changedSourceLabels_ge_four,
