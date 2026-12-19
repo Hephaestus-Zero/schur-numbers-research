@@ -48,6 +48,39 @@ For u = 545 the image has a monochromatic sum 183 + 183 = 366.
 The [pattern reader](three_source.py) checks a proper source completion
 from the first product.
 
+## Counting which pattern and unit pairs are possible
+
+**PROVEN (Lean).** There are 23 distinct patterns and 144 unit residues.
+Each entry counts pairs (K, u) for which **some** completion w of K meets
+the indicated condition. Different entries can use different words.
+
+| Source pattern | Proper image | Same source and image both proper |
+|---|---:|---:|
+| Each of the 22 patterns other than pattern 4 | 12 | 12 |
+| Pattern 4 | 32 | 20 |
+| Total pairs | 296 | 284 |
+
+A pair counts once regardless of how many words, colour permutations
+or destination patterns witness it. In the last column the very same
+w must be proper before and after multiplication. See
+[`feasible_units_per_pattern` and `feasible_unit_totals`](../../lean/ClassicalSchur/UnitFeasibility545.lean).
+The [finite checker](../../lean/ClassicalSchur/UnitFeasibleCheck545.lean)
+uses three kinds of [evidence](../../lean/ClassicalSchur/UnitFeasibleCert545.lean).
+
+- **3,016 impossible images.** The checked membership tree has only
+  clashes at its leaves, ruling out every proper image.
+- **12 possible only with an improper source.** A full word gives a
+  proper image. A separate tree rules out every jointly proper witness
+  by finding a monochromatic sum in the source or in its image.
+- **284 jointly possible pairs.** One full word meets the pins and
+  passes both properness checks.
+
+The checker records sites of each colour as bits. For each positive
+summand x it compares the sites of the colour at x with their translate
+by x. A common bit at x + y would witness a monochromatic sum, including
+the case x = y. The proof checks actual words for positive claims. A
+failed attempt to construct a word supplies no negative evidence.
+
 ## How the membership proof works
 
 **PROVEN (Lean).** After normalizing the source colours it suffices to
@@ -81,14 +114,15 @@ cross-checks their order and contents against the 3,072 products.
 It propagates singleton choices using sums, positive differences and
 exact halves. When needed, it tries one further site and propagates
 each choice. A backward pass drops unused splits. The Lean proof uses
-only the resulting trees.
+the resulting trees and explicit witness words.
 
-From the repository root, check the tracked file byte for byte with
+From the repository root, check both tracked files byte for byte with
 
 ```sh
 uv run --no-project python -I -B research/edit-bound-545/unit_images.py
 ```
 
-Use `--output PATH` to write a separate candidate. The default Lean
-build imports `ClassicalSchur.UnitImages545`. The certificate and its
-soundness proof use only the standard axioms.
+Use `--output-dir DIR` to write both candidates in an existing directory.
+The default Lean build imports `ClassicalSchur.UnitImages545` and
+`ClassicalSchur.UnitFeasibility545`. The proofs use only the standard
+axioms.

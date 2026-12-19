@@ -22,6 +22,12 @@ open ClassicalSchur
 #print axioms Locked545.inPatterns_of_unitImage
 #print axioms Locked545.InPatterns.fixed_distance_by_colour
 #print axioms Locked545.InPatterns.fixed_distance
+#print axioms Locked545.ImageCheck.allCounts
+#print axioms Locked545.ImageCheck.unit_domain
+#print axioms Locked545.ImageCheck.mem_units
+#print axioms Locked545.ImageCheck.feasible_iff_exists_perm
+#print axioms Locked545.ImageCheck.feasible_units_per_pattern
+#print axioms Locked545.ImageCheck.feasible_unit_totals
 #print axioms NineCover545.five_hit
 #print axioms CoverWords545.hits_constraints
 #print axioms NineCover545.classify_universal

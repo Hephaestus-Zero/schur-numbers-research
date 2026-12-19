@@ -253,33 +253,41 @@ theorem checkTarget_sound {u m j ρ : Nat} {w : Nat → Fin 6}
     change (π.symm (unitImage u w i)).val = c
     rw [hvalue, π.symm_apply_apply]
 
+theorem clash_false {u m a b d : Nat} {w : Nat → Fin 6}
+    (hm : Known m w) (hp : SchurColoring 545 (unitImage u w))
+    (ht : check u m (.clash a b d) = true) : False := by
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq] at ht
+  obtain ⟨⟨⟨⟨⟨⟨ha, hb⟩, hab⟩, hd⟩, h₁⟩, h₂⟩, h₃⟩ := ht
+  have e₁ := hm _ _ hd h₁
+  have e₂ := hm _ _ hd h₂
+  have e₃ := hm _ _ hd h₃
+  exact hp a b ha hb hab (Fin.ext (e₁.trans e₂.symm)) (Fin.ext (e₃.trans e₁.symm))
+
+theorem Known.cases_addPin {m : Nat} {w : Nat → Fin 6} (hm : Known m w) (i : Nat) :
+    Known (ImageCheck.addPin m i 0) w ∨ Known (ImageCheck.addPin m i 1) w ∨ Known (ImageCheck.addPin m i 2) w ∨
+    Known (ImageCheck.addPin m i 3) w ∨ Known (ImageCheck.addPin m i 4) w ∨ Known (ImageCheck.addPin m i 5) w := by
+  have hd : (w i).val = 0 ∨ (w i).val = 1 ∨ (w i).val = 2 ∨
+      (w i).val = 3 ∨ (w i).val = 4 ∨ (w i).val = 5 := by omega
+  have he := hm.addPin i
+  rcases hd with h|h|h|h|h|h <;> rw [h] at he <;> simp only [he, or_true, true_or]
+
 theorem check_sound {u m : Nat} {w : Nat → Fin 6} {t : Tree}
     (hm : Known m w) (hp : SchurColoring 545 (unitImage u w))
     (ht : check u m t = true) : InPatterns (unitImage u w) := by
   induction t generalizing m with
-  | clash a b d =>
-    simp only [check, Bool.and_eq_true, decide_eq_true_eq] at ht
-    obtain ⟨⟨⟨⟨⟨⟨ha, hb⟩, hab⟩, hd⟩, h₁⟩, h₂⟩, h₃⟩ := ht
-    have e₁ := hm _ _ hd h₁
-    have e₂ := hm _ _ hd h₂
-    have e₃ := hm _ _ hd h₃
-    exact (hp a b ha hb hab (Fin.ext (e₁.trans e₂.symm)) (Fin.ext (e₃.trans e₁.symm))).elim
+  | clash a b d => exact (clash_false hm hp ht).elim
   | target j ρ =>
     exact checkTarget_sound hm ht
   | branch i t0 t1 t2 t3 t4 t5 ih0 ih1 ih2 ih3 ih4 ih5 =>
     simp only [check, Bool.and_eq_true] at ht
     obtain ⟨⟨⟨⟨⟨⟨_, h0⟩, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩ := ht
-    let k := u * i % 546
-    have he := hm.addPin k
-    have hd : (w k).val = 0 ∨ (w k).val = 1 ∨ (w k).val = 2 ∨
-        (w k).val = 3 ∨ (w k).val = 4 ∨ (w k).val = 5 := by omega
-    rcases hd with h|h|h|h|h|h <;> rw [h] at he
-    · exact ih0 he h0
-    · exact ih1 he h1
-    · exact ih2 he h2
-    · exact ih3 he h3
-    · exact ih4 he h4
-    · exact ih5 he h5
+    rcases hm.cases_addPin (u * i % 546) with h|h|h|h|h|h
+    · exact ih0 h h0
+    · exact ih1 h h1
+    · exact ih2 h h2
+    · exact ih3 h h3
+    · exact ih4 h h4
+    · exact ih5 h h5
 
 
 private theorem checkTrees_lookup {m u : Nat} {us : List Nat} {ts : List Tree}

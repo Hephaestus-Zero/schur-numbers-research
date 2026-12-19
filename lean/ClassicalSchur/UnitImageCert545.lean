@@ -151,7 +151,7 @@ private def row1 : List Tree :=
    /- 541 -/ .clash 255 255 3,
    /- 545 -/ .clash 182 363 0]
 
-private theorem covered1 : HasRow ((cores[0]?).getD []) :=
+def checked1 : {ts : List Tree // checkRow ((cores[0]?).getD []) ts = true} :=
   ⟨row1, by decide +kernel⟩
 
 private def row2 : List Tree :=
@@ -300,7 +300,7 @@ private def row2 : List Tree :=
    /- 541 -/ .clash 43 43 5,
    /- 545 -/ .clash 182 331 4]
 
-private theorem covered2 : HasRow ((cores[1]?).getD []) :=
+def checked2 : {ts : List Tree // checkRow ((cores[1]?).getD []) ts = true} :=
   ⟨row2, by decide +kernel⟩
 
 private def row3 : List Tree :=
@@ -449,7 +449,7 @@ private def row3 : List Tree :=
    /- 541 -/ .clash 163 163 3,
    /- 545 -/ .clash 269 269 3]
 
-private theorem covered3 : HasRow ((cores[2]?).getD []) :=
+def checked3 : {ts : List Tree // checkRow ((cores[2]?).getD []) ts = true} :=
   ⟨row3, by decide +kernel⟩
 
 private def row4 : List Tree :=
@@ -598,7 +598,7 @@ private def row4 : List Tree :=
    /- 541 -/ .branch 219 (.branch 167 (.clash 167 52 0) (.clash 167 167 1) (.clash 11 156 2) (.branch 182 (.clash 182 8 0) (.branch 364 (.clash 8 356 0) (.clash 182 182 1) (.clash 11 353 2) (.clash 364 167 3) (.clash 364 165 4) (.clash 364 91 5)) (.clash 182 11 2) (.clash 15 167 3) (.clash 17 165 4) (.clash 91 91 5)) (.branch 266 (.clash 12 254 0) (.clash 9 257 1) (.clash 11 255 2) (.branch 280 (.clash 280 12 0) (.clash 280 9 1) (.clash 280 11 2) (.branch 182 (.clash 182 8 0) (.branch 364 (.clash 8 356 0) (.clash 182 182 1) (.clash 11 353 2) (.clash 98 266 3) (.clash 364 165 4) (.clash 364 91 5)) (.clash 182 11 2) (.clash 182 98 3) (.clash 17 165 4) (.clash 91 91 5)) (.clash 113 167 4) (.clash 140 140 5)) (.clash 266 167 4) (.clash 133 133 5)) (.clash 167 68 5)) (.clash 219 3 1) (.clash 85 134 2) (.clash 219 219 3) (.clash 219 165 4) (.clash 219 91 5),
    /- 545 -/ .branch 3 (.branch 67 (.clash 67 67 0) (.branch 86 (.clash 86 86 0) (.branch 105 (.clash 105 54 0) (.clash 105 105 1) (.clash 105 38 2) (.clash 25 80 3) (.branch 151 (.clash 151 2 0) (.clash 4 147 1) (.clash 24 127 2) (.clash 151 47 3) (.branch 267 (.clash 267 267 0) (.clash 267 20 1) (.clash 11 256 2) (.clash 47 220 3) (.branch 43 (.clash 2 41 0) (.clash 43 43 1) (.clash 5 38 2) (.clash 43 165 3) (.target 3 181896) (.clash 43 14 5)) (.clash 113 154 5)) (.clash 151 151 5)) (.clash 14 91 5)) (.clash 86 38 2) (.clash 6 80 3) (.clash 86 8 4) (.clash 10 76 5)) (.clash 67 183 2) (.clash 67 117 3) (.clash 67 53 4) (.clash 67 9 5)) (.clash 3 15 1) (.clash 3 118 2) (.clash 3 3 3) (.clash 3 279 4) (.clash 3 88 5)]
 
-private theorem covered4 : HasRow ((cores[3]?).getD []) :=
+def checked4 : {ts : List Tree // checkRow ((cores[3]?).getD []) ts = true} :=
   ⟨row4, by decide +kernel⟩
 
 private def row5 : List Tree :=
@@ -747,7 +747,7 @@ private def row5 : List Tree :=
    /- 541 -/ .clash 71 364 3,
    /- 545 -/ .clash 191 191 1]
 
-private theorem covered5 : HasRow ((cores[4]?).getD []) :=
+def checked5 : {ts : List Tree // checkRow ((cores[4]?).getD []) ts = true} :=
   ⟨row5, by decide +kernel⟩
 
 private def row6 : List Tree :=
@@ -896,7 +896,7 @@ private def row6 : List Tree :=
    /- 541 -/ .clash 157 157 2,
    /- 545 -/ .clash 239 239 2]
 
-private theorem covered6 : HasRow ((cores[5]?).getD []) :=
+def checked6 : {ts : List Tree // checkRow ((cores[5]?).getD []) ts = true} :=
   ⟨row6, by decide +kernel⟩
 
 private def row7 : List Tree :=
@@ -1045,7 +1045,7 @@ private def row7 : List Tree :=
    /- 541 -/ .clash 271 271 3,
    /- 545 -/ .clash 263 263 3]
 
-private theorem covered7 : HasRow ((cores[6]?).getD []) :=
+def checked7 : {ts : List Tree // checkRow ((cores[6]?).getD []) ts = true} :=
   ⟨row7, by decide +kernel⟩
 
 private def row8 : List Tree :=
@@ -1194,7 +1194,7 @@ private def row8 : List Tree :=
    /- 541 -/ .clash 179 364 5,
    /- 545 -/ .clash 197 197 2]
 
-private theorem covered8 : HasRow ((cores[7]?).getD []) :=
+def checked8 : {ts : List Tree // checkRow ((cores[7]?).getD []) ts = true} :=
   ⟨row8, by decide +kernel⟩
 
 private def row9 : List Tree :=
@@ -1343,7 +1343,7 @@ private def row9 : List Tree :=
    /- 541 -/ .clash 265 265 4,
    /- 545 -/ .clash 182 313 2]
 
-private theorem covered9 : HasRow ((cores[8]?).getD []) :=
+def checked9 : {ts : List Tree // checkRow ((cores[8]?).getD []) ts = true} :=
   ⟨row9, by decide +kernel⟩
 
 private def row10 : List Tree :=
@@ -1492,7 +1492,7 @@ private def row10 : List Tree :=
    /- 541 -/ .clash 151 151 0,
    /- 545 -/ .clash 209 209 0]
 
-private theorem covered10 : HasRow ((cores[9]?).getD []) :=
+def checked10 : {ts : List Tree // checkRow ((cores[9]?).getD []) ts = true} :=
   ⟨row10, by decide +kernel⟩
 
 private def row11 : List Tree :=
@@ -1641,7 +1641,7 @@ private def row11 : List Tree :=
    /- 541 -/ .clash 45 45 5,
    /- 545 -/ .clash 182 321 1]
 
-private theorem covered11 : HasRow ((cores[10]?).getD []) :=
+def checked11 : {ts : List Tree // checkRow ((cores[10]?).getD []) ts = true} :=
   ⟨row11, by decide +kernel⟩
 
 private def row12 : List Tree :=
@@ -1790,7 +1790,7 @@ private def row12 : List Tree :=
    /- 541 -/ .clash 267 267 4,
    /- 545 -/ .clash 182 303 1]
 
-private theorem covered12 : HasRow ((cores[11]?).getD []) :=
+def checked12 : {ts : List Tree // checkRow ((cores[11]?).getD []) ts = true} :=
   ⟨row12, by decide +kernel⟩
 
 private def row13 : List Tree :=
@@ -1939,7 +1939,7 @@ private def row13 : List Tree :=
    /- 541 -/ .clash 59 364 1,
    /- 545 -/ .clash 182 295 1]
 
-private theorem covered13 : HasRow ((cores[12]?).getD []) :=
+def checked13 : {ts : List Tree // checkRow ((cores[12]?).getD []) ts = true} :=
   ⟨row13, by decide +kernel⟩
 
 private def row14 : List Tree :=
@@ -2088,7 +2088,7 @@ private def row14 : List Tree :=
    /- 541 -/ .clash 173 364 4,
    /- 545 -/ .clash 227 227 1]
 
-private theorem covered14 : HasRow ((cores[13]?).getD []) :=
+def checked14 : {ts : List Tree // checkRow ((cores[13]?).getD []) ts = true} :=
   ⟨row14, by decide +kernel⟩
 
 private def row15 : List Tree :=
@@ -2237,7 +2237,7 @@ private def row15 : List Tree :=
    /- 541 -/ .clash 153 153 2,
    /- 545 -/ .clash 182 327 1]
 
-private theorem covered15 : HasRow ((cores[14]?).getD []) :=
+def checked15 : {ts : List Tree // checkRow ((cores[14]?).getD []) ts = true} :=
   ⟨row15, by decide +kernel⟩
 
 private def row16 : List Tree :=
@@ -2386,7 +2386,7 @@ private def row16 : List Tree :=
    /- 541 -/ .clash 159 159 3,
    /- 545 -/ .clash 182 297 1]
 
-private theorem covered16 : HasRow ((cores[15]?).getD []) :=
+def checked16 : {ts : List Tree // checkRow ((cores[15]?).getD []) ts = true} :=
   ⟨row16, by decide +kernel⟩
 
 private def row17 : List Tree :=
@@ -2535,7 +2535,7 @@ private def row17 : List Tree :=
    /- 541 -/ .clash 177 364 2,
    /- 545 -/ .clash 207 207 1]
 
-private theorem covered17 : HasRow ((cores[16]?).getD []) :=
+def checked17 : {ts : List Tree // checkRow ((cores[16]?).getD []) ts = true} :=
   ⟨row17, by decide +kernel⟩
 
 private def row18 : List Tree :=
@@ -2684,7 +2684,7 @@ private def row18 : List Tree :=
    /- 541 -/ .clash 171 364 3,
    /- 545 -/ .clash 182 309 3]
 
-private theorem covered18 : HasRow ((cores[17]?).getD []) :=
+def checked18 : {ts : List Tree // checkRow ((cores[17]?).getD []) ts = true} :=
   ⟨row18, by decide +kernel⟩
 
 private def row19 : List Tree :=
@@ -2833,7 +2833,7 @@ private def row19 : List Tree :=
    /- 541 -/ .clash 69 364 0,
    /- 545 -/ .clash 182 345 0]
 
-private theorem covered19 : HasRow ((cores[18]?).getD []) :=
+def checked19 : {ts : List Tree // checkRow ((cores[18]?).getD []) ts = true} :=
   ⟨row19, by decide +kernel⟩
 
 private def row20 : List Tree :=
@@ -2982,7 +2982,7 @@ private def row20 : List Tree :=
    /- 541 -/ .clash 37 37 4,
    /- 545 -/ .clash 182 361 0]
 
-private theorem covered20 : HasRow ((cores[19]?).getD []) :=
+def checked20 : {ts : List Tree // checkRow ((cores[19]?).getD []) ts = true} :=
   ⟨row20, by decide +kernel⟩
 
 private def row21 : List Tree :=
@@ -3131,7 +3131,7 @@ private def row21 : List Tree :=
    /- 541 -/ .clash 51 51 3,
    /- 545 -/ .clash 255 255 3]
 
-private theorem covered21 : HasRow ((cores[20]?).getD []) :=
+def checked21 : {ts : List Tree // checkRow ((cores[20]?).getD []) ts = true} :=
   ⟨row21, by decide +kernel⟩
 
 private def row22 : List Tree :=
@@ -3280,7 +3280,7 @@ private def row22 : List Tree :=
    /- 541 -/ .clash 261 261 2,
    /- 545 -/ .clash 213 213 2]
 
-private theorem covered22 : HasRow ((cores[21]?).getD []) :=
+def checked22 : {ts : List Tree // checkRow ((cores[21]?).getD []) ts = true} :=
   ⟨row22, by decide +kernel⟩
 
 private def row23 : List Tree :=
@@ -3429,13 +3429,19 @@ private def row23 : List Tree :=
    /- 541 -/ .clash 57 364 0,
    /- 545 -/ .clash 182 285 0]
 
-private theorem covered23 : HasRow ((cores[22]?).getD []) :=
+def checked23 : {ts : List Tree // checkRow ((cores[22]?).getD []) ts = true} :=
   ⟨row23, by decide +kernel⟩
+
+private theorem toHasRow {K : List Nat} (r : {ts : List Tree // checkRow K ts = true}) :
+    HasRow K := ⟨r.1, r.2⟩
 
 theorem allRows : ∀ K ∈ cores, HasRow K := by
   simp only [cores, List.forall_mem_cons]
-  exact ⟨covered1, covered2, covered3, covered4, covered5, covered6, covered7, covered8,
-    covered9, covered10, covered11, covered12, covered13, covered14, covered15, covered16,
-    covered17, covered18, covered19, covered20, covered21, covered22, covered23, by simp⟩
+  exact ⟨toHasRow checked1, toHasRow checked2, toHasRow checked3, toHasRow checked4,
+    toHasRow checked5, toHasRow checked6, toHasRow checked7, toHasRow checked8,
+    toHasRow checked9, toHasRow checked10, toHasRow checked11, toHasRow checked12,
+    toHasRow checked13, toHasRow checked14, toHasRow checked15, toHasRow checked16,
+    toHasRow checked17, toHasRow checked18, toHasRow checked19, toHasRow checked20,
+    toHasRow checked21, toHasRow checked22, toHasRow checked23, by simp⟩
 
 end ClassicalSchur.Locked545.ImageCheck
