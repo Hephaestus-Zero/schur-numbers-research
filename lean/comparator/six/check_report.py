@@ -15,6 +15,7 @@ CLOSURE_THEOREMS = (
     "SchurSixClaims.noFive_iff_schurNumber_le",
     "SchurSixClaims.schurNumber_six_of_seven_rows",
     "SchurSixClaims.schurNumber_six_of_rows_noFive",
+    "SchurSixClaims.schurNumber_six_of_five_rows",
     "SchurSixClaims.schurNumber_six_of_bounds",
     "SchurSixClaims.schurNumber_six_of_rows",
     "SchurSixClaims.schurNumber_six_of_obligations",

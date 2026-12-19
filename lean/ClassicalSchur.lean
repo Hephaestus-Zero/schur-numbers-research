@@ -74,6 +74,7 @@ import ClassicalSchur.FreeSetMarks
 import ClassicalSchur.FreeSetLeaf
 import ClassicalSchur.SevenLastCertificate
 import ClassicalSchur.SevenLastCapacity
+import ClassicalSchur.SevenLastExclusion
 
 import ClassicalSchur.Multiplier162
 import ClassicalSchur.Threshold162Closure

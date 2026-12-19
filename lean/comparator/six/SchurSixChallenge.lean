@@ -51,6 +51,12 @@ theorem schurNumber_six_of_rows_noFive (hfive : schurNumber 5 ≤ 160)
     (hrows : BlueprintS6.RemainingRows) : schurNumber 6 = 545 := by
   sorry
 
+theorem schurNumber_six_of_five_rows (hfive : schurNumber 5 ≤ 160)
+    (h905 : BlueprintS6.ExcludeAt364 .signature905)
+    (hother : BlueprintS6.ExcludeAt364 .otherSignatures)
+    (hrows : BlueprintS6.ResidualRows) : schurNumber 6 = 545 := by
+  sorry
+
 theorem schurNumber_six_of_bounds (hfive : schurNumber 5 ≤ 160)
     (hfour62 : TriangleRamsey 4 62) (hrows : BlueprintS6.RemainingRows) :
     schurNumber 6 = 545 := by

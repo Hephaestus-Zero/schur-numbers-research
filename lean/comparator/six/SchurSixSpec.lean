@@ -129,6 +129,16 @@ structure RemainingRows : Prop where
   exactlyFive : ∀ {c : ℕ → Fin 6}, Proper c → 182 ∈ mixedLabels c → ¬ InRow c .exactlyFive
   sixTo272 : ∀ {c : ℕ → Fin 6}, Proper c → 182 ∈ mixedLabels c → ¬ InRow c .sixTo272
 
+/-- The three rows shared by the reductions at 364. -/
+structure ResidualRows : Prop where
+  initial13 : ∀ {c : ℕ → Fin 6}, Proper c → LowEndpoints c → ¬ InRow c (.listed .initial13)
+  exactlyFive : ∀ {c : ℕ → Fin 6}, Proper c → 182 ∈ mixedLabels c → ¬ InRow c .exactlyFive
+  sixTo272 : ∀ {c : ℕ → Fin 6}, Proper c → 182 ∈ mixedLabels c → ¬ InRow c .sixTo272
+
+/-- Only representatives with 364 in the terminal class need be excluded. -/
+def ExcludeAt364 (g : Group) : Prop :=
+  ∀ {c : ℕ → Fin 6}, Proper c → LowEndpoints c → c 364 = c 546 → ¬ InRow c (.listed g)
+
 end BlueprintS6
 
 end SchurSixClaims

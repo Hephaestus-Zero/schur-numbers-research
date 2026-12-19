@@ -191,7 +191,7 @@ theorem schurNumber_six_of_bounds (hfive : schurNumber 5 ≤ 160)
     schurNumber 6 = 545 :=
   schurNumber_six_of_rows (noFive_iff_schurNumber_le.mpr hfive) hfour62 hrows
 
-/-- The assembly of the S(6) proof from the eight open inputs. -/
+/-- Assemble the S(6) proof from both bounds and the six-row interface. -/
 theorem schurNumber_six_of_obligations (hfive : MixedPairCore.NoFive)
     (hfour60 : BlueprintS6.RamseyFour60) (hrows : BlueprintS6.RemainingRows) :
     schurNumber 6 = 545 :=

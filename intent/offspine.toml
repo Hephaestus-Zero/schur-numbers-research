@@ -1,4 +1,25 @@
 [[offspine]]
+symbol = "ClassicalSchur.BlueprintS6.no_row_of_at364"
+category = "diagnostic"
+reason = "Supplies noninitial row exclusions from terminal representatives."
+registered_at = "2026-12-19T10:06:19+00:00"
+updated_at = "2026-12-19T10:06:19+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.BlueprintS6.no_sevenLast"
+category = "diagnostic"
+reason = "Maintains the older sevenLast interface for downstream proofs."
+registered_at = "2026-12-19T10:06:18+00:00"
+updated_at = "2026-12-19T10:06:18+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.BlueprintS6.rows_of_five"
+category = "diagnostic"
+reason = "Reuses the old six-row interface with two normalized exclusions."
+registered_at = "2026-12-19T10:06:18+00:00"
+updated_at = "2026-12-19T10:06:18+00:00"
+
+[[offspine]]
 symbol = "ClassicalSchur.ChargeColourLoss.three_colour_loss"
 category = "infra"
 reason = "Task 17 five unit saving conditional on row data, clean geometry, budgets and two even forbidden shifts."
@@ -330,37 +351,30 @@ updated_at = "2026-12-19T10:00:00+00:00"
 [[offspine]]
 symbol = "ClassicalSchur.Reflection546.SevenLastEndpoints.Profile.centre_cases"
 category = "diagnostic"
-reason = "Proves endpoint restrictions for the sevenLast branch. Its counting exclusion is still open on the equality spine."
+reason = "Records the two centre patterns available before terminal recolouring."
 registered_at = "2026-12-19T09:41:05+00:00"
-updated_at = "2026-12-19T09:41:05+00:00"
+updated_at = "2026-12-19T10:06:24+00:00"
 
 [[offspine]]
 symbol = "ClassicalSchur.Reflection546.SevenLastEndpoints.Profile.forced_labels"
 category = "diagnostic"
-reason = "Proves endpoint restrictions for the sevenLast branch. Its counting exclusion is still open on the equality spine."
+reason = "Records the four labels forced by the sparse pullbacks alone."
 registered_at = "2026-12-19T09:41:05+00:00"
-updated_at = "2026-12-19T09:41:05+00:00"
+updated_at = "2026-12-19T10:06:25+00:00"
 
 [[offspine]]
 symbol = "ClassicalSchur.Reflection546.SevenLastEndpoints.Profile.terminal_sites"
 category = "diagnostic"
-reason = "Proves endpoint restrictions for the sevenLast branch. Its counting exclusion is still open on the equality spine."
+reason = "Gives the exact terminal sites in the interval under support containment."
 registered_at = "2026-12-19T09:41:05+00:00"
-updated_at = "2026-12-19T09:41:05+00:00"
+updated_at = "2026-12-19T10:06:25+00:00"
 
 [[offspine]]
 symbol = "ClassicalSchur.Reflection546.SevenLastEndpoints.of_row"
 category = "diagnostic"
-reason = "Proves endpoint restrictions for the sevenLast branch. Its counting exclusion is still open on the equality spine."
+reason = "Exposes the full endpoint profile separately for use on this row."
 registered_at = "2026-12-19T09:41:04+00:00"
-updated_at = "2026-12-19T09:41:04+00:00"
-
-[[offspine]]
-symbol = "ClassicalSchur.Reflection546.SevenLastEndpoints.of_sparse"
-category = "diagnostic"
-reason = "Proves endpoint restrictions for the sevenLast branch. Its counting exclusion is still open on the equality spine."
-registered_at = "2026-12-19T09:41:05+00:00"
-updated_at = "2026-12-19T09:41:05+00:00"
+updated_at = "2026-12-19T10:06:25+00:00"
 
 [[offspine]]
 symbol = "ClassicalSchur.Reflection546.force_double"
@@ -529,6 +543,13 @@ category = "diagnostic"
 reason = "Audited conditional component toward universal obstruction"
 registered_at = "2026-12-18T09:03:06+00:00"
 updated_at = "2026-12-18T09:03:06+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.schurNumber_six_of_five_rows"
+category = "diagnostic"
+reason = "Comparator checks this implication separately with five row inputs and no Ramsey premise."
+registered_at = "2026-12-19T10:06:18+00:00"
+updated_at = "2026-12-19T10:06:18+00:00"
 
 [[offspine]]
 symbol = "ClassicalSchur.schurNumber_six_of_rows_noFive"

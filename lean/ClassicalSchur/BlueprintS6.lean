@@ -3,20 +3,20 @@ Copyright (c) 2026 Adam McKenna. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE-APACHE.
 Authors: Adam McKenna
 -/
-import ClassicalSchur.SixClosure
+import ClassicalSchur.SevenLastExclusion
 
 /-!
 # Blueprint for the sixth Schur number
 
 The lower bound comes from `Stronger545.many_partitions`. For the upper bound,
 the coverage theorem in `ObstructionClosure546` reduces the exclusion of
-proper colourings of [1, 546] to nine rows. The two bounds and six row
+proper colourings of [1, 546] to nine rows. The two bounds and five row
 exclusions marked `sorry` below are open formalization obligations.
 
-The candidate arguments for `initial13` and `sevenPair` use R₄(3) ≤ 62.
-The other three listed groups use R₄(3) ≤ 60. The blueprint derives the
-weaker bound and R₅(3) ≤ 307 from this single Ramsey premise. The endpoint
-constraints and the split at 182 are proved before invoking the open rows.
+The candidate argument for `initial13` uses R₄(3) ≤ 62. The open rows
+`signature905` and `otherSignatures` still accept R₄(3) ≤ 60. The blueprint
+derives 62 and R₅(3) ≤ 307 from this single Ramsey premise. The three
+multiples-of-seven supports are excluded under the five-colour bound alone.
 -/
 
 namespace ClassicalSchur
@@ -39,11 +39,13 @@ theorem no_initial13 : MixedPairCore.NoFive → IntervalExtension.RamseyFive307 
     ¬ InRow c (.listed .initial13) := by
   sorry
 
-/-- Exclude the support in the `sevenLast` group. -/
+/-- Compatibility with the original row interface. The proof uses only
+the five-colour bound and properness. -/
 theorem no_sevenLast : MixedPairCore.NoFive → IntervalExtension.RamseyFive307 →
     RamseyFour60 → ∀ {c : ℕ → Fin 6}, Proper c → LowEndpoints c →
     ¬ InRow c (.listed .sevenLast) := by
-  sorry
+  intro hf _ _ c hc _
+  exact no_sevenLast_of_noFive hf hc
 
 /-- Exclude the support in the `signature905` group. -/
 theorem no_signature905 : MixedPairCore.NoFive → IntervalExtension.RamseyFive307 →
@@ -67,14 +69,14 @@ theorem no_sixTo272 : MixedPairCore.NoFive → IntervalExtension.RamseyFive307 �
     ∀ {c : ℕ → Fin 6}, Proper c → 182 ∈ mixedLabels c → ¬ InRow c .sixTo272 := by
   sorry
 
-/-- Specialize the six open row exclusions to the two proposed bound inputs. -/
+/-- Combine the five open rows with the proved sevenLast exclusion. -/
 theorem remainingRows (hfive : MixedPairCore.NoFive) (hfour60 : RamseyFour60) :
     RemainingRows := by
   have hfour62 := ramseyFour62 hfour60
   have hramsey := ramseyFive307 hfour62
   exact {
     initial13 := no_initial13 hfive hramsey hfour62
-    sevenLast := no_sevenLast hfive hramsey hfour60
+    sevenLast := fun hc _ => no_sevenLast_of_noFive hfive hc
     signature905 := no_signature905 hfive hramsey hfour60
     otherSignatures := no_otherSignatures hfive hramsey hfour60
     exactlyFive := no_exactlyFive hfive hramsey

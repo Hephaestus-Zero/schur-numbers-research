@@ -21,7 +21,7 @@ bound is open.
 
 **CONJECTURED.** S(6) = 545 is the proof-blueprint target
 [`ClassicalSchur.schurNumber_six`](lean/ClassicalSchur/BlueprintS6.lean).
-It depends on eight open inputs, two bounds and six row exclusions.
+It depends on seven open inputs, two bounds and five row exclusions.
 
 **PROVEN (Lean), conditional on those inputs.**
 [`schurNumber_six_of_obligations`](lean/ClassicalSchur/SixClosure.lean)
@@ -36,15 +36,17 @@ forced-endpoint restriction to narrow the listed-row obligations.
 The [S(6) Comparator checks](lean/comparator/six/README.md) separate the
 conditional proof from the unconditional equality. On pushes to main
 and pull requests affecting Lean, [CI](.github/workflows/six-comparator.yml)
-requires nine checks covering the lower bound, the unique row, the
-five-colour premise and five conditional equalities. They include the
-[seven-row route](lean/ClassicalSchur/SixClosure.lean).
+requires ten checks covering the lower bound, the unique row, the
+five-colour premise and six conditional equalities.
 
-**PROVEN in Lean, conditional on S(5) ≤ 160 and six row exclusions.**
-[`schurNumber_six_of_rows_noFive`](lean/ClassicalSchur/SevenIsolatedColumns.lean)
-combines those inputs without a Ramsey hypothesis. The blueprint still
-takes the Ramsey bound as a premise in its six open row arguments. CI reports the
-unconditional equality as open while the eight inputs remain unfinished.
+**PROVEN in Lean, conditional on S(5) ≤ 160 and five row exclusions.**
+[`schurNumber_six_of_five_rows`](lean/ClassicalSchur/SevenLastExclusion.lean)
+uses no Ramsey premise. All three multiples-of-seven supports are excluded.
+The two remaining singleton supports only need to be checked with site 364
+in the terminal colour. The other three rows are the thirteen initial
+supports, exactly five splits, and six or more splits.
+The blueprint still takes the Ramsey bound as an input for proposed
+row arguments. CI reports the unconditional equality as open.
 The manual workflow requires full acceptance by default. The separate
 [538 Comparator configuration](lean/comparator.json) remains available
 for its original Palomar preflight.

@@ -21,9 +21,10 @@ survey §3.1 are now library theorems (commit `15b67f7`) and were removed.
 
 Known positive controls:
 
-- `axioms` must report exactly the eleven `BlueprintS6` declarations that
-  reach `sorryAx`: the eight open inputs, `remainingRows`, `no_proper546`
-  and `schurNumber_six`.
+- `axioms` should report the open inputs listed in the
+  [live blueprint](../../docs/live-blueprint.md) together with
+  `BlueprintS6.remainingRows`, `BlueprintS6.no_proper546` and the top-level
+  `schurNumber_six`. The proved `BlueprintS6.no_sevenLast` is absent.
 - `unused` must report positions 1 and 5 of `BlueprintS6.no_sevenPair`.
 - `nofive` must report `MixedPairCore.pull_mono`.
 

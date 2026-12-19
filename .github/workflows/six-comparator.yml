@@ -77,7 +77,7 @@ jobs:
           test ! -e .lake/build/lib/lean/SchurSixChallenge.olean
           test ! -e .lake/build/lib/lean/SchurSixSolution.olean
 
-      - name: Require all nine closure targets to pass
+      - name: Require all ten closure targets to pass
         run: |
           set -euo pipefail
           report="$RUNNER_TEMP/closure-comparator.json"

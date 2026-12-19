@@ -14,7 +14,7 @@ run_cmd do
   let standard := #[``propext, ``Quot.sound, ``Classical.choice]
   let inputs := #[
     ``BlueprintS6.noFive, ``BlueprintS6.ramseyFour60,
-    ``BlueprintS6.no_initial13, ``BlueprintS6.no_sevenLast,
+    ``BlueprintS6.no_initial13,
     ``BlueprintS6.no_signature905, ``BlueprintS6.no_otherSignatures,
     ``BlueprintS6.no_exactlyFive, ``BlueprintS6.no_sixTo272]
   for n in #[``unique_row, ``unique_first546_row, ``proper_first546,
@@ -41,6 +41,9 @@ run_cmd do
       ``FreeSetCapacity.Setup.leaf_false,
       ``BlueprintS6.no_sevenPair_of_noFive, ``BlueprintS6.no_proper546_of_rows_noFive,
       ``schurNumber_six_of_rows_noFive,
+      ``Reflection546.SevenLastEndpoints.excluded,
+      ``BlueprintS6.no_sevenLast_of_noFive, ``BlueprintS6.no_sevenLast,
+      ``BlueprintS6.no_row_of_at364, ``BlueprintS6.rows_of_five, ``schurNumber_six_of_five_rows,
       ``BlueprintS6.no_sevenPair_of_bounds, ``BlueprintS6.no_sevenPair,
       ``SparseTerminal.seventeen_le_splits_of_six_dvd, ``SparseTerminal.seventeen_le_splits,
       ``SparseTerminal.two_terminal_sites_of_le_sixteen,
@@ -55,6 +58,7 @@ run_cmd do
       ``SchurSixClaims.noFive_iff_schurNumber_le,
       ``SchurSixClaims.schurNumber_six_of_seven_rows,
       ``SchurSixClaims.schurNumber_six_of_rows_noFive,
+      ``SchurSixClaims.schurNumber_six_of_five_rows,
       ``SchurSixClaims.schurNumber_six_of_bounds,
       ``SchurSixClaims.schurNumber_six_of_rows,
       ``SchurSixClaims.schurNumber_six_of_obligations] do
