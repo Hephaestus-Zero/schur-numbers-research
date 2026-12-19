@@ -358,7 +358,7 @@ theorem inPatterns_of_unitImage {u : ℕ} {w : ℕ → Fin 6}
 
 /-- One choice of destination and normalizer works simultaneously for every
 candidate through 546 and every relabelling of that candidate. Only fixed
-sites count. The bound is 52 except at core five and normalized colour 3. -/
+sites count. The target is 60 for each normalized terminal colour. -/
 theorem InPatterns.fixed_distance_by_colour {v : ℕ → Fin 6} (hv : InPatterns v) :
     ∃ K ∈ cores, ∃ π : Equiv.Perm (Fin 6), Completes K (π ∘ v) ∧
       ∀ f : ℕ → Fin 6, SchurColoring 546 f → ∀ σ : Equiv.Perm (Fin 6),
@@ -370,17 +370,15 @@ theorem InPatterns.fixed_distance_by_colour {v : ℕ → Fin 6} (hv : InPatterns
   simpa only [Function.comp_apply, Equiv.trans_apply, ne_eq, Equiv.apply_eq_iff_eq] using
     ClassicalSchur.Locked545.fixed_distance_by_colour hK hp hf (σ.trans π)
 
-/-- The weakest of the fixed-site bounds is 51. -/
+/-- Every relabelling requires at least sixty fixed-site changes. -/
 theorem InPatterns.fixed_distance {v : ℕ → Fin 6} (hv : InPatterns v) :
     ∃ K ∈ cores, ∃ π : Equiv.Perm (Fin 6), Completes K (π ∘ v) ∧
       ∀ f : ℕ → Fin 6, SchurColoring 546 f → ∀ σ : Equiv.Perm (Fin 6),
-        51 ≤ ((Finset.Icc 1 545).filter fun i =>
+        60 ≤ ((Finset.Icc 1 545).filter fun i =>
           (K[i-1]?).getD 6 < 6 ∧ v i ≠ σ (f i)).card := by
   obtain ⟨K, hK, π, hp, hd⟩ := hv.fixed_distance_by_colour
   refine ⟨K, hK, π, hp, ?_⟩
   intro f hf σ
-  refine le_trans ?_ (hd f hf σ)
-  unfold editBound
-  split <;> decide
+  exact hd f hf σ
 
 end ClassicalSchur.Locked545

@@ -10,7 +10,7 @@ any relabelling of w with a proper six-colouring v of [1,546]. At least
 For a source colour c we count positions i in [1,545] where the pattern
 is fixed, the relabelled w has colour c, and v has a different colour.
 
-The [51-edit bound](README.md) counts the total number of changes. This
+The [60-edit bound](README.md) counts the total number of changes. This
 test controls how they are distributed. Changes at the free sites are
 unrestricted. The new site 546 has no prescribed colour. These patterns
 need not cover every proper word through 545.

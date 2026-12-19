@@ -1,8 +1,9 @@
 import ClassicalSchur.SourceLossCeiling545
 import ClassicalSchur.SourceProfile545
+import ClassicalSchur.ReleaseExample545
 import Lean.Util.CollectAxioms
 
-/-! Check the unconditional source profile separately from the
+/-! Check the source profile and release lemmas separately from the
 four-colour conclusions that still assume finite checks. -/
 
 open Lean ClassicalSchur ClassicalSchur.Locked545
@@ -88,6 +89,28 @@ run_cmd do
       ``fixed_adoption_forces_source_loss,
       ``changed_pin_stays_released,
       ``frozen_complement,
+      ``Release.update_iff_unblocked,
+      ``Release.Repair.changeEndpoint,
+      ``Release.exists_repair_iff_representative,
+      ``Release.repair_iff_maximal,
+      ``Release.repair_iff,
+      ``Release.Repair.residual_candidates,
+      ``Release.repair_iff_residual_candidates,
+      ``Release.mem_candidates_iff_exists_maximalTransfer,
+      ``Release.feasible_candidates_iff_unique_maximalTransfer,
+      ``Release.image_crossing,
+      ``Release.sum_crossing,
+      ``Release.sum_released_sites,
+      ``population_add_newSites_le,
+      ``newSites_disjoint_fixedPins,
+      ``population_of_five_counts,
+      ``pattern_of_five_counts,
+      ``pattern4_hue_two,
+      ``alignment_of_five_counts,
+      ``alignment_of_five_counts_and_crossings,
+      ``transfer_disjoint_fixedPins,
+      ``tracked_repair_iff_maximal,
+      ``exists_release_count_example,
       ``checkTerminalCase_sound,
       ``checkTerminalRow_sound,
       ``TerminalLossRow.exists_other,

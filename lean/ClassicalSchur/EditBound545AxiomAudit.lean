@@ -1,5 +1,6 @@
 import ClassicalSchur
 open ClassicalSchur
+#print axioms Locked545.recheck_sound
 #print axioms Locked545.fixed_distance_by_colour
 #print axioms Locked545.fixed_distance
 #print axioms Locked545.distance_by_colour

@@ -1,3 +1,4 @@
+// Historical search for the 51 and 52 bounds. Use emit.py for the current certificates.
 // c++ -O3 -std=c++17 generate.cpp -o generate
 // ./generate < cores > certs.json
 // The input is one 545-site partial word per line, '.' denoting a free site.

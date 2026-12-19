@@ -10,7 +10,7 @@ The comparison allows arbitrary assignments at the free sites and at 546.
 
 This strengthens the [three-loss result](three-source.md) by keeping
 track of which pins change. It complements the [total of at least
-51 edits](README.md). These patterns need not describe arbitrary
+60 edits](README.md). These patterns need not describe arbitrary
 545-prefixes, so no universal obstruction row is removed.
 
 **PROVEN in Lean.** A [separate test of all pairs](pair-losses.md)

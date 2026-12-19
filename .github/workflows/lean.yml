@@ -13,7 +13,7 @@ jobs:
   coverage:
     name: Check obstruction evidence
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -32,6 +32,12 @@ jobs:
         run: python3 -I -B research/edit-bound-545/pair_losses.py
       - name: Reproduce all 138 terminal-colour certificates
         run: python3 -I -B research/edit-bound-545/terminal_losses.py
+      - name: Regenerate and independently replay all 138 fixed-site edit trees
+        run: |
+          python3 -I -B research/edit-bound-545/emit.py --check --raw-dir "$RUNNER_TEMP"/edit-trees
+          python3 -I -B research/edit-bound-545/replay_edits.py "$RUNNER_TEMP"/edit-trees
+      - name: Check the release counts and maximal transfers for a pattern 4 example
+        run: python3 -I -B research/edit-bound-545/release_counts.py
       - name: Reproduce the 545 unit image certificates
         run: |
           python3 -I -B research/edit-bound-545/unit_images.py

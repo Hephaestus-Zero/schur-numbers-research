@@ -37,10 +37,9 @@ proper word through 546.
 and a permutation π taking image colours to the labels of K. This one
 choice works against every proper candidate f through 546 and every
 relabelling σ of f. On the fixed sites of K, v differs from σ ∘ f at
-least 52 times, except when K is the fifth pattern and π(σ(f(546))) = 3.
-In that case the bound is 51. This uses
-[`InPatterns.fixed_distance_by_colour`](../../lean/ClassicalSchur/UnitImages545.lean)
-and gives no claim that either bound can be attained.
+least 60 times for every terminal colour. This follows from
+[`InPatterns.fixed_distance`](../../lean/ClassicalSchur/UnitImages545.lean).
+Attainability of 60 remains open.
 
 **EMPIRICALLY VERIFIED.** Multiplication can destroy properness of the
 prefix. In the first pattern the pins at 363 and 180 have colour 3.

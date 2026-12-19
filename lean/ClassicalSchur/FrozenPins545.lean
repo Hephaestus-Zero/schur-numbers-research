@@ -241,7 +241,7 @@ theorem frozen_complement {K : List ℕ} {w v : ℕ → Fin 6} (hk : K ∈ cores
     (hw : Completes K w) (hv : SchurColoring 546 v) (π : Equiv.Perm (Fin 6))
     {R : Finset (Fin 6)} (hfreeze : ∀ i ∈ fixedPins K, π (w i) ∉ R → v i = π (w i)) :
     v 546 ∈ R ∧ (∀ x ∈ fixedPins K, π (w x) ∈ R → v x ∈ R) ∧
-      51 ≤ ((fixedPins K).filter fun i =>
+      60 ≤ ((fixedPins K).filter fun i =>
         π (w i) ∈ R ∧ v i ∈ R ∧ π (w i) ≠ v i).card := by
   have hl := cores_locked hk hw π
   refine ⟨?_, ?_, ?_⟩
@@ -262,5 +262,86 @@ theorem frozen_complement {K : List ℕ} {w v : ℕ → Fin 6} (hk : K ∈ cores
     have he : π (w i) ≠ v i := fun h ↦ hne (by rw [← h, π.symm_apply_apply])
     obtain ⟨hs, ht⟩ := changed_pin_stays_released hl hv hfreeze hfix he
     exact Finset.mem_filter.mpr ⟨hfix, hs, ht, he⟩
+
+/-! ## Capacity for a single colour -/
+
+/-- A bit test for a blocking sum or difference using fixed sites. -/
+def sourceBlocked (K : List ℕ) (d : Fin 6) (i : ℕ) : Bool :=
+  let m := pinMasks (pack K) d.val
+  blockedAt m.1 m.2 i
+
+theorem unblocked_of_colour {K : List ℕ} {w : ℕ → Fin 6} {d : Fin 6} {i : ℕ}
+    (hk : K ∈ cores) (hw : Completes K w) (hp : SchurColoring 545 w)
+    (hi : 1 ≤ i) (hi' : i ≤ 545) (hd : w i = d) : sourceBlocked K d i = false := by
+  subst d
+  obtain ⟨hf, hr⟩ := pinMasks_sound hk hw (w i)
+  apply Bool.eq_false_iff.mpr
+  intro hb
+  have h := blockedAt_sound hi hi' hf hr hb
+  obtain ⟨j, hj, _⟩ := h.other_edit hp
+  exact (Finset.mem_filter.mp hj).2 rfl
+
+/-- The forward pin count and the number of sites not blocked by pins of colour d. -/
+def colourCapacity (K : List ℕ) (d : Fin 6) : ℕ × ℕ :=
+  let m := pinMasks (pack K) d.val
+  (((List.range' 1 545).filter fun i => m.1.testBit i).length,
+   ((List.range' 1 545).filter fun i => !blockedAt m.1 m.2 i).length)
+
+private theorem site_count (p : ℕ → Bool) :
+    ((List.range' 1 545).filter p).length =
+      ((Finset.Icc 1 545).filter fun i => p i = true).card := by
+  have hnd : ((List.range' 1 545).filter p).Nodup :=
+    List.Nodup.filter _ (by simp [List.nodup_range'])
+  rw [← List.toFinset_card_of_nodup hnd]
+  congr 1
+  ext i
+  simp only [List.mem_toFinset, List.mem_filter, Finset.mem_filter, Finset.mem_Icc]
+  have hr : i ∈ List.range' 1 545 ↔ 1 ≤ i ∧ i ≤ 545 := by
+    rw [List.mem_range']
+    constructor
+    · rintro ⟨j, hj, he⟩
+      omega
+    · intro h
+      exact ⟨i-1, by omega, by omega⟩
+  rw [hr]
+
+theorem colourCapacity_lower {K : List ℕ} {w : ℕ → Fin 6}
+    (hk : K ∈ cores) (hw : Completes K w) (d : Fin 6) :
+    (colourCapacity K d).1 ≤ ((Finset.Icc 1 545).filter fun i => w i = d).card := by
+  simp only [colourCapacity, site_count]
+  apply Finset.card_le_card
+  intro i hi
+  obtain ⟨hbound, hbit⟩ := Finset.mem_filter.mp hi
+  exact Finset.mem_filter.mpr ⟨hbound, ((pinMasks_sound hk hw d).1 i hbit).2⟩
+
+theorem unblocked_of_update {K : List ℕ} {w : ℕ → Fin 6} {d : Fin 6} {i : ℕ}
+    (hk : K ∈ cores) (hw : Completes K w) (hi : 1 ≤ i) (hi' : i ≤ 545)
+    (hp : SchurColoring 545 (Function.update w i d)) : sourceBlocked K d i = false := by
+  obtain ⟨hf, hr⟩ := pinMasks_sound hk hw d
+  apply Bool.eq_false_iff.mpr
+  intro hb
+  have h := blockedAt_sound hi hi' hf hr hb
+  have h' : LockedCore.Blocks 545 (fixedPins K) w i (Function.update w i d i) := by
+    simpa using h
+  obtain ⟨j, hj, hne, _⟩ := h'.other_edit hp
+  exact (Finset.mem_filter.mp hj).2 (Function.update_of_ne hne d w)
+
+open scoped Classical in
+/-- Count the existing sites of a colour and all possible individual additions.
+The additions need not be simultaneously legal. -/
+theorem colourCapacity_update_upper {K : List ℕ} {w : ℕ → Fin 6}
+    (hk : K ∈ cores) (hw : Completes K w) (hp : SchurColoring 545 w) (d : Fin 6) :
+    ((Finset.Icc 1 545).filter fun i =>
+      w i = d ∨ (w i ≠ d ∧ SchurColoring 545 (Function.update w i d))).card ≤
+        (colourCapacity K d).2 := by
+  simp only [colourCapacity, site_count, Bool.not_eq_true']
+  apply Finset.card_le_card
+  intro i hi
+  obtain ⟨hbound, hd⟩ := Finset.mem_filter.mp hi
+  obtain ⟨hi, hi'⟩ := Finset.mem_Icc.mp hbound
+  refine Finset.mem_filter.mpr ⟨hbound, ?_⟩
+  rcases hd with he | ⟨_, hp'⟩
+  · exact unblocked_of_colour hk hw hp hi hi' he
+  · exact unblocked_of_update hk hw hi hi' hp'
 
 end ClassicalSchur.Locked545

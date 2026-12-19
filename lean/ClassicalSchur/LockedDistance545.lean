@@ -64,12 +64,12 @@ theorem distance_by_colour {K : List ℕ} {w f : ℕ → Fin 6} (hk : K ∈ core
   obtain ⟨g,hg⟩ := verified hk
   unfold pass at hg
   have h := List.all_eq_true.mp hg (f 546).val (List.mem_range.mpr (f 546).isLt)
-  have b := check_sound (w := w) (p := pack K)
+  have b := recheck_sound (w := w) (p := pack K)
     (fun _ h₁ h₂ j he => Fin.ext (packed_colour hk hw h₁ h₂ j.isLt he))
-    hf (g (f 546).val) 546 0 (editBound K (f 546).val) (by omega) h
+    hf (g (f 546).val) [(546, (f 546).val)] 0 (editBound K (f 546).val) (by simp) h
   simpa [changes] using b
 
-/-- Even after relabelling, at least fifty-one fixed positions must change. -/
+/-- Even after relabelling, at least sixty fixed positions must change. -/
 theorem fixed_distance_by_colour {K : List ℕ} {w f : ℕ → Fin 6} (hk : K ∈ cores)
     (hw : Completes K w) (hf : SchurColoring 546 f) (σ : Equiv.Perm (Fin 6)) :
     editBound K (σ (f 546)).val ≤ ((Finset.Icc 1 545).filter fun i =>
@@ -88,19 +88,15 @@ theorem fixed_distance_by_colour {K : List ℕ} {w f : ℕ → Fin 6} (hk : K �
   · exact Finset.mem_filter.mpr ⟨h, hc, by simpa [u, hc, v] using ne⟩
   · simp [u, hc] at ne
 
-private theorem minimum_editBound (K : List ℕ) (c : ℕ) : 51 ≤ editBound K c := by
-  unfold editBound
-  split <;> decide
-
 theorem distance {K : List ℕ} {w f : ℕ → Fin 6} (hk : K ∈ cores)
     (hw : Completes K w) (hf : SchurColoring 546 f) :
-    51 ≤ ((Finset.Icc 1 545).filter fun i => w i ≠ f i).card :=
-  le_trans (minimum_editBound _ _) (distance_by_colour hk hw hf)
+    60 ≤ ((Finset.Icc 1 545).filter fun i => w i ≠ f i).card :=
+  distance_by_colour hk hw hf
 
 theorem fixed_distance {K : List ℕ} {w f : ℕ → Fin 6} (hk : K ∈ cores)
     (hw : Completes K w) (hf : SchurColoring 546 f) (σ : Equiv.Perm (Fin 6)) :
-    51 ≤ ((Finset.Icc 1 545).filter fun i =>
+    60 ≤ ((Finset.Icc 1 545).filter fun i =>
       (K[i-1]?).getD 6 < 6 ∧ w i ≠ σ (f i)).card :=
-  le_trans (minimum_editBound _ _) (fixed_distance_by_colour hk hw hf σ)
+  fixed_distance_by_colour hk hw hf σ
 
 end ClassicalSchur.Locked545

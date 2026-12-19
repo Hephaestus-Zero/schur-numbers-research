@@ -1,21 +1,25 @@
-# A 51-edit obstruction to extending a six-colouring
+# At least 60 fixed-site changes are needed to reach 546
 
-**PROVEN.** Let w be any proper completion of any of the
-[23 locked patterns](../../lean/ClassicalSchur/LockedData545.lean). If v is
-a proper six-colouring of [1,546], then v differs from w in **at least
-51 of the first 545 positions**, even after any permutation of the colours.
-In fact the differences can be counted on the fixed sites alone.
-Thus even 50 edits cannot suffice, allowing improper intermediate words.
-The bound rises to **52** unless the pattern is the fifth in the list
-and the colour assigned to 546 is 3 in that pattern's labelling
-(colours numbered 0 through 5). The weaker certificate for this one case
-does not show that 51 is attainable.
+**PROVEN in Lean.** Let w agree with the fixed sites of one of the
+[23 patterns](../../lean/ClassicalSchur/LockedData545.lean). For any proper
+six-colouring v of [1,546] and any colour permutation σ, **at least 60
+fixed sites** i satisfy w(i) ≠ σ(v(i)). This holds for every assignment to
+the free sites, including improper assignments.
+
+The bound covers all 23 × 6 choices of pattern and terminal colour,
+including pattern 5 with terminal colour 3. Whether 60 is attainable
+remains open. This argument does not show that every proper 545-word
+belongs to one of the 23 families.
 
 **PROVEN in Lean.** Among the fixed sites that change, [at least 27
 start in the colour at 546, 12 in another colour and 5 in a third](source-profile.md).
 If all fixed sites of certain colours keep their colours, no changed
 fixed site can take any of those colours. These bounds hold under any
 relabelling, even for an improper source completion.
+
+For a proper word, [releasing four colours](release.md) freezes every old
+site outside the palette. The reduction there identifies which transfers
+into frozen colours have to be tested.
 
 **EMPIRICALLY VERIFIED.** Under any relabelling, at least four original
 colours each lose at least four fixed sites. The [loss-set check](source-losses.md)
@@ -37,37 +41,40 @@ nine-pair tests carry over even when neither word is proper.
 
 ## Charging several forced recolourings
 
-**PROVEN.** Fix a partial colouring K on [1,n] and a candidate colour c
-for n+1. Form the set P of all pairs of fixed c-sites with sum n+1,
-including the midpoint once if applicable. At least |P| fixed c-sites
-must change, since distinct pairs are disjoint.
+**PROVEN.** Fix a pattern and a proper target. Start by recording the
+colour of 546. A branch keeps a list of known target colours, newest first.
+A **support** is a set of one or two fixed sites on which at least one
+colour must change. There are three ways to justify one.
 
-For each pair choose one endpoint x that changes and its destination
-colour j ≠ c. In the original fixed j-sites any of the following sets
-must lose at least one site of colour j.
+* **One known site.** Suppose t has target colour j. Two fixed j-sites
+  u and v cannot both keep j if u + v = t or |u − v| = t. This includes
+  u = v when 2u = t. A fixed j-site at 2t must also change.
+* **Two known sites.** If t and s both have target colour j, a fixed
+  j-site at t + s or |t − s| must change whenever that site lies in [1,545].
+* **A known change.** If the target colour of a fixed site is already
+  known and differs from its original colour, use that site alone.
 
-- A singleton {u} with 2u = x or u = 2x.
-- A pair {u,v} with u+v = x or |u−v| = x.
+Charging a support counts one change and reserves **every site** in it.
+Reserved sites cannot receive another charge on that path. To acquire new
+information, split on a support of the first kind. At least one endpoint
+leaves j. Try each endpoint and each of its five possible new colours,
+prepending that choice to the known colours. For a singleton only one
+endpoint is needed. A split makes no charge, so it may use reserved sites.
 
-Keeping all the indicated sites would make an ordinary monochromatic sum
-with x. Hence every collection of mutually disjoint such sets across
-the chosen destinations forces that many additional changes. They are
-all outside the original c-sites.
+For example, a terminal colour j forces a change in every complementary
+pair of fixed j-sites. If the branch assigns x in such a pair colour k,
+it can now use x to find further supports among the fixed k-sites. It
+can keep using any earlier known site as well. Every proper target follows
+at least one branch. Sixty charges along every path therefore give sixty
+distinct changed sites.
 
-Choose an unprocessed pair and branch on every endpoint and destination.
-In each branch greedily pack disjoint sets as above, excluding every site
-used by earlier packs on that path. Charge one change per set and reserve
-**all** its sites. Close a branch once the charges plus |P| reach the
-desired lower bound. If every branch closes, the bound holds. Any
-hypothetical colouring determines at least one path, so adaptive pair
-ordering is allowed. A failed attempt gives no upper bound.
-
-Adding independent costs without reserving sites would double count.
-
-The proof at 51 sometimes takes only part of a maximal disjoint family.
-An omitted support may share a site with a later one. Reserving fewer
-sites now can therefore increase the total number of disjoint supports
-available along every continuation of a branch.
+**EMPIRICALLY VERIFIED.** An [independent replay](replay_edits.py)
+counts 21,832 two-site splits and 287 single-site splits in the 138
+trees. All 197,774 paths carry exactly 60 charges, counting the shared
+subtree of a single-site split once. The [generator](emit.py) searches
+for disjoint supports and moves a charge above a split when every child
+can retain enough disjoint supports. The order and quality of these choices
+affect the size of the certificate. Only the proof checks justify the bound.
 
 **EMPIRICALLY VERIFIED.** The earlier [checker](bound.cpp) closes all 23 × 6
 cases at 50. It tries a pair maximising the minimum immediate charge and
@@ -173,16 +180,21 @@ three-index rule.
 
 ## Lean statements and scope
 
-In [LockedDistance545](../../lean/ClassicalSchur/LockedDistance545.lean),
-`Locked545.fixed_distance` gives the uniform bound and
-`Locked545.fixed_distance_by_colour` gives the stronger bound in 137
-of the 138 cases. Both compare an arbitrary completion with any
-proper six-colouring of [1,546] after an arbitrary permutation. The
-completion itself need not be proper. The [checker](../../lean/ClassicalSchur/LockedEdit545.lean)
-reserves both endpoints of each charged support and checks the additive
-relation, fixed colours and disjointness. At a split it considers each
-endpoint and every possible colour different from the terminal colour.
-The 138 trees are data. The proof uses no assumption about the generator.
+[LockedDistance545](../../lean/ClassicalSchur/LockedDistance545.lean)
+gives the uniform theorem `Locked545.fixed_distance` and its indexed form
+`Locked545.fixed_distance_by_colour`. In the
+[checker](../../lean/ClassicalSchur/LockedEdit545.lean), `recheck_sound`
+counts the differences still available outside the reserved sites.
+Every charge strictly reduces that count. At a split the proof selects
+a branch compatible with the actual target.
+
+Each generated module covers six possible terminal colours for one pattern.
+See [the first of 23 modules](../../lean/ClassicalSchur/LockedCert545_00.lean). The generator divides larger
+trees into subtrees to limit kernel memory. Each cut carries a Lean proof
+of `Continuation` for the exact packed pattern, list of known colours,
+reserved-site mask and remaining number of changes. The checker verifies
+all four parameters before using a cut. Each subtree and each root is
+checked by `decide +kernel`. No search heuristic is a proof premise.
 
 [MatchedParity545](../../lean/ClassicalSchur/MatchedParity545.lean)
 proves `matchedParity545` and `matchedUniqueLifts545` for any number of
@@ -205,15 +217,18 @@ in the 23 patterns is also checked externally.
 149,175 distinct canonical words in the two public lists match one of
 the 23 patterns up to relabelling. Lean proves the bound for every
 completion independently of this check. Run the following at the repository
-root. The emitter regenerates the 23 Lean certificate files.
+root. The emitter reads the public Lean pins. With `--check` it compares
+all 23 generated files byte for byte. Omit that flag to regenerate them.
+The historical [C++ search](generate.cpp) produced the former 51 and 52
+bounds.
 
 ```sh
 d=research/edit-bound-545
-out=$(mktemp -d)
+mkdir -p scratch
+out=$(mktemp -d scratch/edits.XXXXXX)
 uv run --offline --no-project --no-cache python -B "$d/scan.py" > "$out"/cores
-c++ -O3 -std=c++17 "$d/generate.cpp" -o "$out"/generate
-"$out"/generate < "$out"/cores > "$out"/certs.json
-uv run --offline --no-project --no-cache python -B "$d/emit.py" < "$out"/certs.json
+uv run --offline --no-project --no-cache python -B "$d/emit.py" --check --raw-dir "$out"/trees
+uv run --offline --no-project --no-cache python -B "$d/replay_edits.py" "$out"/trees
 uv run --offline --no-project --no-cache python -B "$d/hints.py"
 c++ -O3 -std=c++17 "$d/bound.cpp" -o "$out"/bound
 "$out"/bound 50 < "$out"/cores | diff -u "$d/bound.out" -

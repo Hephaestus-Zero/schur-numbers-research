@@ -59,11 +59,11 @@ theorem source_loss_profile {K : List ℕ} {w v : ℕ → Fin 6}
   exact ⟨d, e, h⟩
 
 /-- Choose the same pattern for all target colourings and relabellings.
-The profile counts losses within the total of at least 51 fixed-site edits. -/
+The profile counts losses within the total of at least 60 fixed-site edits. -/
 theorem InPatterns.source_loss_profile {w : ℕ → Fin 6} (hw : InPatterns w) :
     ∃ K ∈ cores, ∃ τ : Equiv.Perm (Fin 6), Completes K (τ ∘ w) ∧
       ∀ v : ℕ → Fin 6, SchurColoring 546 v → ∀ π : Equiv.Perm (Fin 6),
-        51 ≤ ((fixedPins K).filter fun i => π (w i) ≠ v i).card ∧
+        60 ≤ ((fixedPins K).filter fun i => π (w i) ≠ v i).card ∧
         ∃ d e : Fin 6, d ≠ v 546 ∧ e ≠ v 546 ∧ e ≠ d ∧
           27 ≤ (changedFixedSitesOf K (π ∘ w) v (v 546)).card ∧
           12 ≤ (changedFixedSitesOf K (π ∘ w) v d).card ∧
@@ -76,8 +76,8 @@ theorem InPatterns.source_loss_profile {w : ℕ → Fin 6} (hw : InPatterns w) :
     funext x
     simp [ρ]
   constructor
-  · have h51 := (frozen_complement hk ht hv ρ (R := Finset.univ) (by simp)).2.2
-    simpa [ρ] using h51
+  · have h60 := (frozen_complement hk ht hv ρ (R := Finset.univ) (by simp)).2.2
+    simpa [ρ] using h60
   · rw [← h]
     exact ClassicalSchur.Locked545.source_loss_profile hk ht hv ρ
 

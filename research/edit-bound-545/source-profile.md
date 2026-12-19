@@ -13,7 +13,7 @@ and v(i) ≠ d. Write c = v(546).
 | Some e different from both c and d | 5 |
 
 These are three distinct groups of changes within the [total of at least
-51](README.md). The three entries account for at least 44 of those
+60](README.md). The three entries account for at least 44 of those
 changes. The argument permits any assignment at the free positions of w,
 including an improper completion.
 
@@ -29,7 +29,7 @@ the fixed sites of the destination pattern.
 **PROVEN in Lean.** Choose a set R of colours allowed to change. Suppose
 that every fixed site with source colour outside R keeps its colour.
 Then c belongs to R, and every fixed site with source colour in R also
-ends in R. At least 51 fixed sites change from one colour in R to another.
+ends in R. At least 60 fixed sites change from one colour in R to another.
 The three colours in the table belong to R, so R must contain at least
 three colours.
 
@@ -45,6 +45,8 @@ For example, if four source colours are released and two are frozen,
 a new occurrence of a frozen colour among sites 1 through 545 can only
 be at a free site. Counting the possible assignments of frozen colours at
 free sites gives no upper bound on the number of changes within R.
+When **all** old sites of frozen colours stay unchanged, the
+[transfer reduction](release.md) applies to a proper source.
 
 ## Why the three bounds hold
 
