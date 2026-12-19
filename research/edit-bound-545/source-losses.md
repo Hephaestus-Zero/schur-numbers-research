@@ -13,6 +13,10 @@ track of which pins change. It complements the [total of at least
 51 edits](README.md). These patterns need not describe arbitrary
 545-prefixes, so no universal obstruction row is removed.
 
+**PROVEN in Lean.** A [separate test of all pairs](pair-losses.md)
+gives five losses in each of at least three source colours. The ceiling
+below concerns the test for four source colours.
+
 ## The loss-set test
 
 **PROVEN in Lean, conditional on the finite loss-set checks.** The

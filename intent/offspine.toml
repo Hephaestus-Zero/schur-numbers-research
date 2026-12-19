@@ -97,6 +97,13 @@ registered_at = "2026-12-18T09:43:13+00:00"
 updated_at = "2026-12-18T09:43:13+00:00"
 
 [[offspine]]
+symbol = "ClassicalSchur.Locked545.three_source_colours_lose_five"
+category = "diagnostic"
+reason = "Kernel-checked distribution of edits over three source colours for 23 locked patterns. Universal coverage of proper 545-prefixes remains open."
+registered_at = "2026-12-19T03:45:38+00:00"
+updated_at = "2026-12-19T03:45:38+00:00"
+
+[[offspine]]
 symbol = "ClassicalSchur.LockedCore.core_spec"
 category = "diagnostic"
 reason = "Audited conditional component toward universal obstruction"

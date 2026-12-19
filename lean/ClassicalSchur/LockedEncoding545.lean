@@ -38,13 +38,18 @@ private theorem packed_digit {K : List ℕ} (hd : ∀ x ∈ K, x < 8)
         Nat.shiftRight_add, hs]
       exact ih (fun y hy => hd y (by simp [hy])) (by simpa using hn)
 
+/-- The length check in `cores_valid` makes digit extraction exact throughout 1..545. -/
+theorem packed_fixed_digit {K : List ℕ} (hk : K ∈ cores) {i : ℕ} (hi : 1 ≤ i) (hi' : i ≤ 545) :
+    K[i - 1]? = some ((pack K >>> (3 * (i - 1))) % 8) := by
+  have hv := List.all_eq_true.mp cores_valid K hk
+  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq] at hv
+  exact packed_digit hv.2 (by omega)
+
 /-- A fixed three-bit digit determines the colour in every completion. -/
 theorem packed_colour {K : List ℕ} {w : ℕ → Fin 6} (hk : K ∈ cores) (hw : Completes K w)
     {i j : ℕ} (hi : 1 ≤ i) (hi' : i ≤ 545) (hj : j < 6)
     (h : ((pack K >>> (3 * (i - 1))) % 8) = j) : (w i).val = j := by
-  have hv := List.all_eq_true.mp cores_valid K hk
-  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq] at hv
   refine hw i j hi hi' ?_ hj
-  rw [packed_digit hv.2 (by omega), h]
+  rw [packed_fixed_digit hk hi hi', h]
 
 end ClassicalSchur.Locked545

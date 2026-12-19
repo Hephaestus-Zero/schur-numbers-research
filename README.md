@@ -63,8 +63,9 @@ spine; run `proof-blueprint spine` for the current graph.
 
 **PROVEN in Lean.** For any completion of one of the 23 patterns in the
 [edit bound](research/edit-bound-545/README.md), reaching 546 requires
-at least 51 changes on fixed sites, even after relabelling. Every
-[proper unit image](research/edit-bound-545/unit-images.md) of such a
+at least 51 changes on fixed sites, even after relabelling. At least
+[three source colours each lose five or more fixed sites](research/edit-bound-545/pair-losses.md).
+Every [proper unit image](research/edit-bound-545/unit-images.md) of such a
 completion is again a tracked completion up to relabelling. For a
 proper tracked word the [possible counts of proper images](research/edit-bound-545/unit-images.md#which-counts-actually-occur)
 are 1 through 10 and 12. All images counted are distinct up to colour
@@ -76,7 +77,7 @@ needs at least eight complementary pairs.
 colours must each lose at least four fixed sites. The
 [loss-set check](research/edit-bound-545/source-losses.md) gives
 the finite tests, the conditional Lean theorem and a formal limit on
-this method.
+the four-colour test.
 
 ## Repository contents
 

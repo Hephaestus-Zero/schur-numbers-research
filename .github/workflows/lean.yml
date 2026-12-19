@@ -28,6 +28,8 @@ jobs:
         run: |
           python3 -I -B research/edit-bound-545/three_source.py
           python3 -I -B research/edit-bound-545/three_source.py --losses
+      - name: Reproduce all 345 five-loss certificates
+        run: python3 -I -B research/edit-bound-545/pair_losses.py
       - name: Reproduce the 545 unit image certificates
         run: |
           python3 -I -B research/edit-bound-545/unit_images.py
