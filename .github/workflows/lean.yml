@@ -25,7 +25,9 @@ jobs:
           python3 -I -B research/universal-obstruction/nine-deficiencies/projection_formulas.py --sample
           python3 -I -B research/universal-obstruction/nine-deficiencies/six-cross.py --formulas
       - name: Rebuild the three-source formulas and check their positive controls
-        run: python3 -I -B research/edit-bound-545/three_source.py
+        run: |
+          python3 -I -B research/edit-bound-545/three_source.py
+          python3 -I -B research/edit-bound-545/three_source.py --losses
 
   obstruction:
     name: Check the 546 obstruction

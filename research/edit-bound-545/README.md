@@ -11,10 +11,10 @@ and the colour assigned to 546 is 3 in that pattern's labelling
 (colours numbered 0 through 5). The weaker certificate for this one case
 does not show that 51 is attainable.
 
-**EMPIRICALLY VERIFIED.** The [three-source check](three-source.md)
-also bounds the distribution of changes. Under any relabelling, at
-least four original colours each lose at least three fixed sites.
-The deduction in Lean takes the finite tests as a premise.
+**EMPIRICALLY VERIFIED.** Under any relabelling, at least four original
+colours each lose at least four fixed sites. The [loss-set check](source-losses.md)
+strengthens the [three-loss bound](three-source.md). The deduction
+in Lean takes the finite tests as a premise.
 
 The patterns come from the [3,072 products](../independent-site-family/packing3072/products.txt).
 Begin with the sites restricted to one colour. Repeatedly remove every site

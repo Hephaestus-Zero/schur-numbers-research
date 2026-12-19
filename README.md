@@ -68,10 +68,11 @@ note gives a parity restriction for arbitrary proper 545-colourings and
 proves that any universal fixed test needs at least eight complementary
 pairs.
 
-**EMPIRICALLY VERIFIED.** Under the same 23 patterns, at least four
-original colours must each lose at least three fixed sites. The
-[three-source check](research/edit-bound-545/three-source.md) gives
-the finite tests and the conditional Lean theorem.
+**EMPIRICALLY VERIFIED.** For those 23 patterns at least four source
+colours must each lose at least four fixed sites. The
+[loss-set check](research/edit-bound-545/source-losses.md) gives
+the finite tests, the conditional Lean theorem and a formal limit on
+this method.
 
 ## Repository contents
 

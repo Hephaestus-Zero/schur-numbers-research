@@ -1,5 +1,8 @@
 # How many source colours must lose fixed sites?
 
+The [loss-set check](source-losses.md) strengthens the per-colour
+threshold below from three to four.
+
 **EMPIRICALLY VERIFIED.** Let w complete any of the
 [23 locked patterns](../../lean/ClassicalSchur/LockedData545.lean). Compare
 any relabelling of w with a proper six-colouring v of [1,546]. At least

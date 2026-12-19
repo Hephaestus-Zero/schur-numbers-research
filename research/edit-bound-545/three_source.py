@@ -1,7 +1,8 @@
 """Check 23 × 20 three-source cases and optionally verify the LRAT proofs.
 
-The default checks all formula hashes, witnesses and the exact receipt. Use
---solve for fresh proofs, or --replay DIR to check the recorded binary traces.
+The default checks disjoint blockers. Pass --losses for explicit loss sets.
+Both modes check formula hashes, controls and the receipt. Use --solve
+for fresh proofs, or --replay DIR to check the recorded binary traces.
 """
 
 from argparse import ArgumentParser
@@ -17,6 +18,7 @@ import runpy
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parents[1] / "lean/ClassicalSchur/LockedData545.lean"
 RECEIPT = "d4ef7f072353d189083e0f8f30d5dfde91885fad9afab73184a3b627c225424d"
+LOSS_RECEIPT = "5df4e9b1428a407f724002d8318e8d7d97805a6fa8329780771ce95573db5432"
 PALETTE = range(6)
 # Lexicographic order of the forced sites in the one colourable relaxation.
 CONTROL = (
@@ -110,9 +112,14 @@ def supports(core):
     return out
 
 
-def cases(index, palette, families):
+def cases(index, palette, families, losses=False):
     name = f"{index:02}-" + "".join(map(str, palette))
     outside = set(PALETTE) - set(palette)
+    if losses:
+        sites = [x for x in range(1, 547) if all(families[x, c] for c in outside)]
+        require(sites[-1] == 546, "missing endpoint")
+        yield name, sites
+        return
     sites = [x for x in range(1, 547)
              if all(len(families[x, c]) >= 3 for c in outside)]
     require(sites[-1] == 546, "missing endpoint")
@@ -139,7 +146,7 @@ def cases(index, palette, families):
         yield f"{name}+{x}", sorted(sites + [x])
 
 
-def formula(sites, palette, w):
+def palette_rows(sites, palette):
     """At least one hue at each site. Picking any true hue preserves all bans."""
     ids = {(i, c): 3 * j + k for j, i in enumerate(sites)
            for k, c in enumerate(palette, 1)}
@@ -155,15 +162,106 @@ def formula(sites, palette, w):
                 triple = (a, a + b) if a == b else (a, b, a + b)
                 rows.extend(tuple(-ids[i, c] for i in triple) for c in palette)
 
+    return ids, rows
+
+
+def formula(sites, palette, w):
+    ids, rows = palette_rows(sites, palette)
     # Remove the endpoint and its incident clauses. Each actual word must
     # supply a satisfying assignment on all remaining sites.
     true = {ids[i, w[i]] for i in sites if i < 546}
     require(all(any((abs(x) in true) == (x > 0) for x in row)
                 for row in rows if all(abs(x) <= len(ids) - 3 for x in row)),
             "545 control failed")
+    return dimacs(ids, rows)
+
+
+def dimacs(ids, rows):
     data = (f"p cnf {len(ids)} {len(rows)}\n"
             + "".join(" ".join(map(str, row)) + " 0\n" for row in rows))
     return len(rows), data.encode("ascii")
+
+
+def loss_budget(flags, limit, new, rows):
+    """One-way prefix counts. Reaching limit+1 implies a contradiction."""
+    previous = {}
+    for i, flag in flags:
+        current = {k: new(("count", i, k)) for k in range(1, limit + 1)}
+        rows.append((-flag, current[1]))
+        for k, v in previous.items():
+            rows.append((-v, current[k]))
+            rows.append((-v, -flag, current[k + 1]) if k < limit else (-v, -flag))
+        previous = current
+
+
+def loss_formula(sites, palette, w, core, families):
+    """LossObstruction with q=4. Allow up to three lost pins per outside hue."""
+    ids, basic = palette_rows(sites, palette)
+
+    def new(key):
+        require(key not in ids, f"duplicate variable {key}")
+        ids[key] = len(ids) + 1
+        return ids[key]
+
+    outside = sorted(set(PALETTE) - set(palette))
+    lost = {i: new(("lost", i)) for i, c in enumerate(core, 1) if c in outside}
+    rows = []
+    for x, positive in zip(sites, basic[:len(sites)], strict=True):
+        escapes = []
+        for c in outside:
+            blockers_c = families[x, c]
+            if len(blockers_c) >= 4:
+                continue
+            escape = new(("escape", x, c))
+            escapes.append(escape)
+            # Taking this outside colour requires a lost pin in every support.
+            for support in blockers_c:
+                rows.append((-escape,) + tuple(lost[i] for i in support))
+        rows.append(positive + tuple(escapes))
+    rows.extend(basic[len(sites):])
+
+    control = {ids[x, w[x]] for x in sites if x < 546}
+    for c in outside:
+        flags = [(i, v) for i, v in lost.items() if core[i - 1] == c]
+        loss_budget(flags, 3, new, rows)
+        # Saturate every counter in a genuine endpoint-deleted control.
+        control.update(v for i, v in flags[:3])
+        for j, (i, _) in enumerate(flags, 1):
+            control.update(ids["count", i, k] for k in range(1, min(j, 3) + 1))
+
+    require(all(("escape", 546, c) not in ids for c in outside),
+            "unexpected escape at 546")
+    terminal = {ids[546, c] for c in palette}
+    require(all(any((abs(x) in control) == (x > 0) for x in row)
+                for row in rows if terminal.isdisjoint(map(abs, row))),
+            "loss counter or length-545 control failed")
+    return dimacs(ids, rows)
+
+
+def check_five_control(core):
+    """Test the loss-set premise at q=5 using all possible fixed blockers."""
+    removed = {1: {66, 73, 480, 492}, 2: {92, 99, 165, 172}, 4: {14, 39, 87, 364}}
+    forced = set(range(1, 547))
+    for c, losses in removed.items():
+        pins = {i for i, b in enumerate(core, 1) if b == c}
+        require(len(losses) == 4 and losses <= pins, "incorrect four-pin control")
+        kept = pins - losses
+        # If x occurs twice in x+x=2x, only 2x needs to be pinned.
+        blocked = {u // 2 for u in kept if u % 2 == 0}
+        blocked.update(u + v for u in kept for v in kept)
+        blocked.update(u - v for u in kept for v in kept if u > v)
+        forced.intersection_update(blocked)
+
+    word = (
+        "5533330000500333333350550533033000500050033333350050053353"
+        "0550550353505353500003305050330505033000335505503530000330"
+        "30333055055035300005355333050505005053305053553350050005333"
+    )
+    require(len(forced) == 175 and 546 in forced, "incorrect forced sites")
+    model = dict(zip(sorted(forced), map(int, word), strict=True))
+    require(set(model.values()) <= {0, 3, 5} and
+            all(model[a] != model[b] or model[a] != model.get(a + b)
+                for a in forced for b in forced), "invalid five-loss control")
 
 
 def verify(key, data, proof_hash, directory):
@@ -189,12 +287,16 @@ def main():
     if not __debug__:
         raise SystemExit("Run with assertions enabled for scan.py")
     parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--losses", action="store_true",
+                        help="check the stronger four-loss test")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--solve", action="store_true", help="generate and check fresh LRAT")
     group.add_argument("--replay", type=Path, metavar="DIR", help="verify stored LRAT files")
     args = parser.parse_args()
-    receipt = (HERE / "three-source.receipt").read_bytes()
-    require(sha256(receipt).hexdigest() == RECEIPT, "receipt digest mismatch")
+    filename = "source-losses.receipt" if args.losses else "three-source.receipt"
+    receipt = (HERE / filename).read_bytes()
+    digest = LOSS_RECEIPT if args.losses else RECEIPT
+    require(sha256(receipt).hexdigest() == digest, "receipt digest mismatch")
     pending = {}
     for line in receipt.decode("ascii").splitlines():
         key, size, count, cnf_hash, proof_hash = line.split()
@@ -205,18 +307,26 @@ def main():
     total = 0
     for index, core, w in patterns():
         families = supports(core)
+        if args.losses and index == 3:
+            check_five_control(core)
         for palette in combinations(PALETTE, 3):
-            for key, sites in cases(index, palette, families):
-                count, data = formula(sites, palette, w)
+            for key, sites in cases(index, palette, families, args.losses):
+                if args.losses:
+                    count, data = loss_formula(sites, palette, w, core, families)
+                else:
+                    count, data = formula(sites, palette, w)
                 size, n, digest, proof = pending.pop(key)
                 require((size, n, digest) == (len(sites), count, sha256(data).hexdigest()),
                         f"formula mismatch for {key}")
                 if args.solve or args.replay is not None:
                     verify(key, data, proof, args.replay)
                 total += 1
-    require(total == 461 and not pending, "wrong case coverage")
-    print("23 patterns, 460 palettes, 461 formula hashes and length-545 controls checked")
-    print("The 130-site model passes. The added sites have disjoint joint supports.")
+    require(total == (460 if args.losses else 461) and not pending, "wrong case coverage")
+    print(f"23 patterns, 460 palettes, {total} formula hashes and length-545 controls checked")
+    if args.losses:
+        print("The 175-site model passes with four lost pins per outside colour.")
+    else:
+        print("The 130-site model passes. The two added sites have disjoint supports.")
     if args.solve or args.replay is not None:
         print(f"{total} LRAT proofs verified")
 
