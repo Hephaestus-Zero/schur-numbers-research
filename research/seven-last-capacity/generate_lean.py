@@ -14,6 +14,7 @@ import sys
 from itertools import combinations
 from pathlib import Path
 
+sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("verify_cert", HERE / "verify_cert.py")
 vc = importlib.util.module_from_spec(spec)
