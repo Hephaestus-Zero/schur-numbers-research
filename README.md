@@ -40,6 +40,8 @@ requires eight checks covering the lower bound, the unique row, the
 five-colour premise and four conditional equalities. One of these,
 [`schurNumber_six_of_seven_rows`](lean/ClassicalSchur/SixClosure.lean),
 uses S(5) ≤ 160 and seven exclusions with no Ramsey hypothesis.
+[`schurNumber_six_of_rows_noFive`](lean/ClassicalSchur/SevenIsolatedColumns.lean)
+also proves the `sevenPair` exclusion from S(5) ≤ 160, leaving six.
 It reports the equality as open while the eight inputs are unfinished.
 The manual workflow requires full acceptance by default. The separate
 [538 Comparator configuration](lean/comparator.json) remains available
