@@ -97,6 +97,27 @@ registered_at = "2026-12-18T09:43:13+00:00"
 updated_at = "2026-12-18T09:43:13+00:00"
 
 [[offspine]]
+symbol = "ClassicalSchur.Locked545.EarlyPins.misses_prefix"
+category = "diagnostic"
+reason = "All 23 tracked patterns are excluded by their fixed sites through 100. Other prefixes still require a universal obstruction."
+registered_at = "2026-12-19T09:11:58+00:00"
+updated_at = "2026-12-19T09:11:58+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Locked545.InPatterns.prefix_changes"
+category = "diagnostic"
+reason = "Counts necessary fixed-site changes at six cutoffs for one tracked source under every target relabelling."
+registered_at = "2026-12-19T09:11:58+00:00"
+updated_at = "2026-12-19T09:11:58+00:00"
+
+[[offspine]]
+symbol = "ClassicalSchur.Locked545.InPatterns.suffix_distance"
+category = "diagnostic"
+reason = "Five disagreements survive arbitrary replacement of the suffix after 272, including a partial mirror."
+registered_at = "2026-12-19T09:11:58+00:00"
+updated_at = "2026-12-19T09:11:58+00:00"
+
+[[offspine]]
 symbol = "ClassicalSchur.Locked545.Release2345.exists_repair_iff_three"
 category = "diagnostic"
 reason = "Three explicit residual colouring problems characterize existence of a mask-2345 repair among all aligned pattern-4 completions. The problems are open."

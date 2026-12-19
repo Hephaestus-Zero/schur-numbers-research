@@ -52,6 +52,7 @@ import ClassicalSchur.TriadRestriction
 import ClassicalSchur.MatchedSupport545
 import ClassicalSchur.LockedDistance545
 import ClassicalSchur.UnitImages545
+import ClassicalSchur.EarlyPins545
 import ClassicalSchur.UnitFeasibility545
 import ClassicalSchur.UnitOrbit545
 import ClassicalSchur.UnitSpectrum545

@@ -36,6 +36,10 @@ jobs:
         run: |
           python3 -I -B research/edit-bound-545/emit.py --check --raw-dir "$RUNNER_TEMP"/edit-trees
           python3 -I -B research/edit-bound-545/replay_edits.py "$RUNNER_TEMP"/edit-trees
+      - name: Rebuild and independently replay the prefix certificates
+        run: |
+          python3 -I -B research/edit-bound-545/early_pins.py
+          python3 -I -B research/edit-bound-545/replay_prefix.py research/edit-bound-545/early_pins.json
       - name: Check the release counts and maximal transfers for a pattern 4 example
         run: python3 -I -B research/edit-bound-545/release_counts.py
       - name: Check all six mask 2345 domains and their four-colour encodings
