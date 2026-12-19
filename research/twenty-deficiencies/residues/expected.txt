@@ -1,0 +1,28 @@
+first orbits 2805
+sets 21 1767132
+sets 22 419778
+sets 23 106422
+sets 24 64110
+sets 25 20358
+sets 26 10308
+sets 27 2928
+sets 28 1587
+sets 29 252
+sets 30 180
+sets 31 6
+sets 32 3
+sets 45 1
+pairs 387128058
+room 5694728
+peak 1603829
+extension 512435
+sizes 2437580
+weighted 989538
+partial 4939
+cliques 1568
+mod14 17
+mod26 757
+third 2597
+unions 417508
+triple weights 6481
+unresolved 0

@@ -1,0 +1,5 @@
+name = "TwentyDeficiencies"
+defaultTargets = ["Residues.Twenty"]
+
+[[lean_lib]]
+name = "Residues"
