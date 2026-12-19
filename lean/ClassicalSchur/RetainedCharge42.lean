@@ -23,19 +23,21 @@ private def pattern (x y z : ZMod 42) : ℕ :=
     2 ^ RowPlacement42.fold (z - x)
 
 /-- Record the distance patterns of triples that do not form a full column. -/
-private def patterns (bits : ℕ) : List ℕ :=
-  ((points bits).flatMap fun x => (points bits).flatMap fun y =>
+private def patternsFrom (bits : ℕ) (starts : List (ZMod 42)) : List ℕ :=
+  (starts.flatMap fun x => (points bits).flatMap fun y =>
     (points bits).filterMap fun z =>
       if x ≠ y ∧ x ≠ z ∧ y ≠ z ∧
           ¬ (columnResidue42 x = columnResidue42 y ∧ columnResidue42 y = columnResidue42 z)
       then some (pattern x y z) else none).eraseDups
+
+private def patterns (bits : ℕ) : List ℕ := patternsFrom bits (points bits)
 
 private theorem mem_patterns {bits : ℕ} {x y z : ZMod 42}
     (hx : x ∈ mask bits) (hy : y ∈ mask bits) (hz : z ∈ mask bits)
     (hne : x ≠ y ∧ x ≠ z ∧ y ≠ z)
     (hnoncolumn : ¬ (columnResidue42 x = columnResidue42 y ∧
       columnResidue42 y = columnResidue42 z)) : pattern x y z ∈ patterns bits := by
-  simp only [patterns, List.mem_eraseDups, List.mem_flatMap, List.mem_filterMap]
+  simp only [patterns, patternsFrom, List.mem_eraseDups, List.mem_flatMap, List.mem_filterMap]
   exact ⟨x, mem_points hx, y, mem_points hy, z, mem_points hz, ite_eq_left
     ⟨hne.1, hne.2.1, hne.2.2, hnoncolumn⟩⟩
 
@@ -95,10 +97,82 @@ private def checkedAssignment (r : ℕ × List ℕ) : Bool :=
   else if r.1 = 3237 then Swap42Certificate.patternClean (patterns 877837634763) r.2
   else true
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
+/-- Checking every assignment at once retains the full reduction of both
+masks. Group the starts of triangles into six blocks of seven residues.
+The next lemma proves the blocks cover the full pattern list. -/
+private def patternBucket (bits b : ℕ) : List ℕ :=
+  patternsFrom bits ((points bits).filter fun x => x.val / 7 == b)
+
+private theorem patternClean_of_buckets {bits : ℕ} {colours : List ℕ}
+    (hb : ∀ b < 6, Swap42Certificate.patternClean (patternBucket bits b) colours = true) :
+    Swap42Certificate.patternClean (patterns bits) colours = true := by
+  apply List.all_eq_true.mpr
+  intro p hp
+  simp only [patterns, patternsFrom, List.mem_eraseDups, List.mem_flatMap] at hp
+  obtain ⟨x, hx, hp⟩ := hp
+  have hxb : x.val / 7 < 6 := by
+    have := x.val_lt
+    omega
+  apply List.all_eq_true.mp (hb (x.val / 7) hxb) p
+  simp only [patternBucket, patternsFrom, List.mem_eraseDups, List.mem_flatMap]
+  exact ⟨x, List.mem_filter.mpr ⟨hx, beq_self_eq_true _⟩, hp⟩
+
+private def checkedBucket (signature bits b : ℕ) (r : ℕ × List ℕ) : Bool :=
+  if r.1 = signature then Swap42Certificate.patternClean (patternBucket bits b) r.2 else true
+
+private abbrev BucketChecked (signature bits b : ℕ) : Prop :=
+  Swap42Certificate.assignments.all (checkedBucket signature bits b) = true
+
+section
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+private theorem checked3109_0 : BucketChecked 3109 864147360987 0 := by decide +kernel
+private theorem checked3109_1 : BucketChecked 3109 864147360987 1 := by decide +kernel
+private theorem checked3109_2 : BucketChecked 3109 864147360987 2 := by decide +kernel
+private theorem checked3109_3 : BucketChecked 3109 864147360987 3 := by decide +kernel
+private theorem checked3109_4 : BucketChecked 3109 864147360987 4 := by decide +kernel
+private theorem checked3109_5 : BucketChecked 3109 864147360987 5 := by decide +kernel
+private theorem checked3237_0 : BucketChecked 3237 877837634763 0 := by decide +kernel
+private theorem checked3237_1 : BucketChecked 3237 877837634763 1 := by decide +kernel
+private theorem checked3237_2 : BucketChecked 3237 877837634763 2 := by decide +kernel
+private theorem checked3237_3 : BucketChecked 3237 877837634763 3 := by decide +kernel
+private theorem checked3237_4 : BucketChecked 3237 877837634763 4 := by decide +kernel
+private theorem checked3237_5 : BucketChecked 3237 877837634763 5 := by decide +kernel
+end
+
+private theorem buckets3109 (b : ℕ) (hb : b < 6) : BucketChecked 3109 864147360987 b := by
+  interval_cases b
+  · exact checked3109_0
+  · exact checked3109_1
+  · exact checked3109_2
+  · exact checked3109_3
+  · exact checked3109_4
+  · exact checked3109_5
+
+private theorem buckets3237 (b : ℕ) (hb : b < 6) : BucketChecked 3237 877837634763 b := by
+  interval_cases b
+  · exact checked3237_0
+  · exact checked3237_1
+  · exact checked3237_2
+  · exact checked3237_3
+  · exact checked3237_4
+  · exact checked3237_5
+
 private theorem assignments_checked : Swap42Certificate.assignments.all checkedAssignment = true := by
-  decide +kernel
+  apply List.all_eq_true.mpr
+  intro r hr
+  unfold checkedAssignment
+  split
+  · rename_i hs
+    apply patternClean_of_buckets
+    intro b hb
+    simpa only [checkedBucket, ite_eq_left hs] using List.all_eq_true.mp (buckets3109 b hb) r hr
+  · split
+    · rename_i hs
+      apply patternClean_of_buckets
+      intro b hb
+      simpa only [checkedBucket, ite_eq_left hs] using List.all_eq_true.mp (buckets3237 b hb) r hr
+    · rfl
 
 /-- The charged 3109 mask has only full-column forbidden triples on this list. -/
 theorem retained_vertical3109 {r : ℕ × List ℕ}

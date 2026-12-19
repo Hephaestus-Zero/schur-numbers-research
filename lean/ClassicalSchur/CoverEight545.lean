@@ -573,8 +573,56 @@ private def verify (j : ℕ) :=
   rs.length == 5 && separate rs &&
     rs.all fun r => r.all fun i => !(bits i).testBit j
 
-set_option maxHeartbeats 20000000 in
-private theorem verified : (List.range 144).all verify = true := by decide +kernel
+/-- Split a list check into separately reduced kernel proofs. The last
+proof covers the entire tail, so a change in length cannot skip entries. -/
+private theorem all_of_chunk {xs : List α} {p : α → Bool} {start width : ℕ}
+    (head : ((xs.drop start).take width).all p = true)
+    (tail : (xs.drop (start + width)).all p = true) : (xs.drop start).all p = true := by
+  rw [← List.take_append_drop width (xs.drop start)]
+  simp only [List.all_append, List.drop_drop, head, tail, Bool.and_self]
+
+section
+set_option maxHeartbeats 20000000
+private theorem verifiedChunk0 : (((List.range 144).drop 0).take 12).all verify = true := by
+  decide +kernel
+private theorem verifiedChunk1 : (((List.range 144).drop 12).take 12).all verify = true := by
+  decide +kernel
+private theorem verifiedChunk2 : (((List.range 144).drop 24).take 12).all verify = true := by
+  decide +kernel
+private theorem verifiedChunk3 : (((List.range 144).drop 36).take 12).all verify = true := by
+  decide +kernel
+private theorem verifiedChunk4 : (((List.range 144).drop 48).take 12).all verify = true := by
+  decide +kernel
+private theorem verifiedChunk5 : (((List.range 144).drop 60).take 12).all verify = true := by
+  decide +kernel
+private theorem verifiedChunk6 : (((List.range 144).drop 72).take 12).all verify = true := by
+  decide +kernel
+private theorem verifiedChunk7 : (((List.range 144).drop 84).take 12).all verify = true := by
+  decide +kernel
+private theorem verifiedChunk8 : (((List.range 144).drop 96).take 12).all verify = true := by
+  decide +kernel
+private theorem verifiedChunk9 : (((List.range 144).drop 108).take 12).all verify = true := by
+  decide +kernel
+private theorem verifiedChunk10 : (((List.range 144).drop 120).take 12).all verify = true := by
+  decide +kernel
+private theorem verifiedChunk11 : ((List.range 144).drop 132).all verify = true := by
+  decide +kernel
+end
+
+private theorem verified : (List.range 144).all verify = true := by
+  change ((List.range 144).drop 0).all verify = true
+  refine all_of_chunk verifiedChunk0 ?_
+  refine all_of_chunk verifiedChunk1 ?_
+  refine all_of_chunk verifiedChunk2 ?_
+  refine all_of_chunk verifiedChunk3 ?_
+  refine all_of_chunk verifiedChunk4 ?_
+  refine all_of_chunk verifiedChunk5 ?_
+  refine all_of_chunk verifiedChunk6 ?_
+  refine all_of_chunk verifiedChunk7 ?_
+  refine all_of_chunk verifiedChunk8 ?_
+  refine all_of_chunk verifiedChunk9 ?_
+  refine all_of_chunk verifiedChunk10 ?_
+  exact verifiedChunk11
 
 private def triple (x y z : ℕ) :=
   x != y && y != z && x != z && ((bits x &&& bits y &&& bits z) % 2^144 != 0)
@@ -592,9 +640,43 @@ private def cut : ℕ → ℕ → ℕ → Bool
     j != 0 && (row (j-1)).all fun z =>
       triple x y z || cut k x z || cut k y z
 
-set_option maxHeartbeats 20000000 in
+private def replayCheck (x : ℕ) :=
+  (row (hint 0 x - 1)).all fun y => cut 3 x y
+
+section
+set_option maxHeartbeats 20000000
+private theorem replayChunk0 : (((row 48).drop 0).take 4).all replayCheck = true := by
+  decide +kernel
+private theorem replayChunk1 : (((row 48).drop 4).take 4).all replayCheck = true := by
+  decide +kernel
+private theorem replayChunk2 : (((row 48).drop 8).take 4).all replayCheck = true := by
+  decide +kernel
+private theorem replayChunk3 : (((row 48).drop 12).take 4).all replayCheck = true := by
+  decide +kernel
+private theorem replayChunk4 : (((row 48).drop 16).take 4).all replayCheck = true := by
+  decide +kernel
+private theorem replayChunk5 : (((row 48).drop 20).take 4).all replayCheck = true := by
+  decide +kernel
+private theorem replayChunk6 : (((row 48).drop 24).take 4).all replayCheck = true := by
+  decide +kernel
+private theorem replayChunk7 : (((row 48).drop 28).take 4).all replayCheck = true := by
+  decide +kernel
+private theorem replayChunk8 : ((row 48).drop 32).all replayCheck = true := by
+  decide +kernel
+end
+
 private theorem replay : (row 48).all (fun x =>
-    (row (hint 0 x - 1)).all fun y => cut 3 x y) = true := by decide +kernel
+    (row (hint 0 x - 1)).all fun y => cut 3 x y) = true := by
+  change ((row 48).drop 0).all replayCheck = true
+  refine all_of_chunk replayChunk0 ?_
+  refine all_of_chunk replayChunk1 ?_
+  refine all_of_chunk replayChunk2 ?_
+  refine all_of_chunk replayChunk3 ?_
+  refine all_of_chunk replayChunk4 ?_
+  refine all_of_chunk replayChunk5 ?_
+  refine all_of_chunk replayChunk6 ?_
+  refine all_of_chunk replayChunk7 ?_
+  exact replayChunk8
 
 private def Hits (S : Finset ℕ) := ∀ r ∈ constraints, ∃ i ∈ S, i ∈ r
 
