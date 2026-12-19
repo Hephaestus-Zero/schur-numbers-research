@@ -67,6 +67,7 @@ import ClassicalSchur.ObstructionClosureProducers546
 import ClassicalSchur.SixClosure
 import ClassicalSchur.SevenIsolatedColumns
 import ClassicalSchur.FreeSetCapacity
+import ClassicalSchur.FreeSetMarks
 
 import ClassicalSchur.Multiplier162
 import ClassicalSchur.Threshold162Closure
